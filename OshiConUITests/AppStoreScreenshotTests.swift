@@ -65,16 +65,7 @@ final class AppStoreScreenshotTests: XCTestCase {
         capture("detail")
 
         // 画像でシェア: ピン留めのライブ（地の色がわかるようライトの外観）
-        app = launch(["-colorScheme", "light"])
-        let featured = featuredCard(in: app)
-        XCTAssertTrue(featured.waitForExistence(timeout: Self.timeout))
-        featured.tap()
-        let share = app.buttons["eventDetail.share"]
-        XCTAssertTrue(share.waitForExistence(timeout: Self.timeout))
-        share.tap()
-        // シートが上がりきり、カードの写真が描かれるのを待つ
-        Thread.sleep(forTimeInterval: 2)
-        capture("share-card")
+        captureShareCard()
 
         // 推し色のテーマ: 1 位の推しを替えて、ライトの外観のホームを 3 色撮る
         for (index, role) in Self.themeRoles.enumerated() {

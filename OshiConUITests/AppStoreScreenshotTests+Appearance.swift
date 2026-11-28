@@ -55,30 +55,60 @@ extension AppStoreScreenshotTests {
     /// Plus の推しごとの背景: 2 番目の推し（声優。`-sampleOshiBackground voice-actor`）の背景にその推しの写真を入れ、ホームをその推しで絞り込む。
     /// 絞り込みのボタンの名前は推しの名前（言語で変わる）なので、どの言語でも同じ名前の 1 番目の推し（LUMINA）のとなりのボタンを押す
     /// （推しの並びは、LUMINA・声優の推し・… の順。`SampleData.Role`）。
+    /// 押すと一覧が入れ替わり、並びの番号で引いたボタンは読み直せなくなるので、先に位置を控えて座標で押し、効いたかは UI テストの口で確かめる。
     @MainActor
     func captureOshiBackground() {
         let app = launch(["-sampleOshiBackground", "voice-actor"], plus: true)
         XCTAssertTrue(featuredCard(in: app).waitForExistence(timeout: Self.timeout))
         let first = app.buttons["LUMINA"].firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: Self.timeout))
-        let second = app.buttons.allElementsBoundByIndex
-            .filter { $0.exists && abs($0.frame.midY - first.frame.midY) < 4 && $0.frame.minX > first.frame.maxX }
-            .min { $0.frame.minX < $1.frame.minX }
-        guard let second else {
+        let firstFrame = first.frame
+        let frames = app.buttons.allElementsBoundByIndex.compactMap { $0.exists ? $0.frame : nil }
+        let secondFrame = frames
+            .filter { abs($0.midY - firstFrame.midY) < 4 && $0.minX > firstFrame.maxX }
+            .min { $0.minX < $1.minX }
+        guard let secondFrame else {
             XCTFail("絞り込みの 2 番目の推しのボタンが見つかりません")
             return
         }
-        for _ in 0..<3 where !second.isSelected {
-            second.tap()
-            _ = second.wait(for: \.isSelected, toEqual: true, timeout: 5)
-        }
-        // 推しの背景の写真が描かれるまで待つ（UI テストの口の値に `oshiPhoto` が入る）
+        // 推しの背景の写真が描かれたら、UI テストの口の値に `oshiPhoto` が入る。効かなければ押し直す
         let marker = app.descendants(matching: .any)["home.appearance"].firstMatch
-        let drawn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "oshiPhoto"), object: marker)
-        _ = XCTWaiter().wait(for: [drawn], timeout: Self.timeout)
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<3 where !marker.label.contains("oshiPhoto") {
+            origin.withOffset(CGVector(dx: secondFrame.midX, dy: secondFrame.midY)).tap()
+            let drawn = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "oshiPhoto"), object: marker)
+            _ = XCTWaiter().wait(for: [drawn], timeout: 10)
+        }
         XCTAssertTrue(marker.label.contains("oshiPhoto"), "ホームの地: \(marker.label)")
         Thread.sleep(forTimeInterval: 2)
         capture("appearance-oshi-home")
+    }
+
+    /// 画像でシェア（ライトの外観）。カードの画像を書き出し終えると、シェアのボタンを押せるようになる。
+    /// 重い Mac では書き出しに失敗する（「画像を作れませんでした」）ことがあるので、押せるようにならなければ起動し直して 3 回まで開き直す
+    @MainActor
+    func captureShareCard() {
+        for attempt in 1...3 {
+            let app = launch(["-colorScheme", "light"])
+            let featured = featuredCard(in: app)
+            XCTAssertTrue(featured.waitForExistence(timeout: Self.timeout))
+            featured.tap()
+            let share = app.buttons["eventDetail.share"]
+            XCTAssertTrue(share.waitForExistence(timeout: Self.timeout))
+            share.tap()
+            let button = app.buttons["shareCard.share"]
+            XCTAssertTrue(button.waitForExistence(timeout: Self.timeout))
+            let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: button)
+            _ = XCTWaiter().wait(for: [enabled], timeout: Self.timeout)
+            if button.isEnabled {
+                // シートが上がりきり、カードの写真が描かれるのを待つ
+                Thread.sleep(forTimeInterval: 2)
+                capture("share-card")
+                return
+            }
+            print("シェアのカードの画像を作れませんでした（\(attempt) 回目）")
+        }
+        XCTFail("シェアのカードの画像を作れませんでした")
     }
 
     /// 着せ替えの設定のトレーのタブ（`background`・`decoration`・`icon`）を選ぶ。選ばれていなければ押し直す。
