@@ -61,7 +61,13 @@ while IFS=$'\t' read -r name file; do
   base="${name%%_[0-9]*_*}"
   case "$file" in
     *.png) cp "$FOLDER/raw/$file" "$WORK/raw/$base.png" ;;
-    *.json) { printf 'window.HOME_LAYOUT = '; cat "$FOLDER/raw/$file"; printf ';\n'; } >"$WORK/raw/layout.js" ;;
+    # ホーム画面のアイコンの位置（home-screen-layout）と、画面の上に大きく重ねる部分の位置（<画面>-frames）
+    *.json)
+      case "$base" in
+        *-frames) { printf 'window.FRAMES = window.FRAMES || {};\nwindow.FRAMES["%s"] = ' "${base%-frames}"; cat "$FOLDER/raw/$file"; printf ';\n'; } >>"$WORK/raw/frames.js" ;;
+        *) { printf 'window.HOME_LAYOUT = '; cat "$FOLDER/raw/$file"; printf ';\n'; } >"$WORK/raw/layout.js" ;;
+      esac
+      ;;
   esac
 done < <(jq -r '.[].attachments[] | [.suggestedHumanReadableName, .exportedFileName] | @tsv' "$manifest")
 

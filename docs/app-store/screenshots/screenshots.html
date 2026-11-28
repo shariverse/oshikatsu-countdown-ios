@@ -4,18 +4,22 @@
   直接開くときは screenshots.html?slide=1&lang=ja&device=iphone のように指定する。同じフォルダに次のファイルが要る:
     raw/<名前>.png        UI テスト（AppStoreScreenshotTests）で撮った画面。名前は添付の名前（detail・home-screen など）
     raw/layout.js         ホーム画面のアイコンの位置（home-screen-layout の JSON を window.HOME_LAYOUT に入れたもの）
+    raw/frames.js         画面の上に大きく重ねる部分の位置（<画面>-frames の JSON を window.FRAMES[<画面>] に入れたもの）
     surfaces/<名前>.png   本物の View から描き出したウィジェット・ロック画面のアクセサリ・通知（AppStoreSurfaceRenderingTests）
     fonts/                Kaisei Decol（日本語の見出し）と Outfit（数字・ラテン文字の見出し）
-    copy.js               見出しと小見出し（12 言語）
+    copy.js               見出しの上の札・見出し・小見出し（14 言語）
 
   方針（Issue #282）
   - アプリの中の画面は Simulator で動かした実物の画面をそのまま使う（審査ガイドライン 2.3）。ここで描き直さない
   - アプリの外の面は、Simulator で撮ったホーム画面・ロック画面に、本物の View から描き出したウィジェットを、アイコンの並びに合わせて重ねる。
     ライブアクティビティ（ロック画面・Dynamic Island）は、Simulator で実際に出したものが写っている。通知は ReminderContent の実際の文面で描き出して重ねる
   - 地はテーマ（地雷系・ゴシック。docs/design/themes.md）のダークの地に十字とハートの模様。枚ごとに推し色を替え、ピンクに偏らせない。
-    10 枚目だけライトの地（ライトの外観の画面）
-  - 見出しは日本語だけ Kaisei Decol の太字（アプリの本文と同じく、ほかの言語はその言語の字形のある書体）。価格は入れない。Plus の枚には「PLUS」の印
-  - 配色・模様・印・端末の枠の描き方は、デザインキャンバス「推し活カウントダウン 画面デザイン」のストア画像の案（store.css）にそろえた
+    推しの一覧とシェアの枚（5・10 枚目）はライトの地（ライトの外観の画面）
+  - 見出しの上に、ハートの印と機能の名前の札（copy.js の e）を置く。見出しは日本語だけ Kaisei Decol の太字（アプリの本文と同じく、
+    ほかの言語はその言語の字形のある書体）。価格は入れない。Plus の枚には「PLUS」の印
+  - 1.4.0 の目玉（ホームのチケットのカード・推しの一覧の 1 位のカード）は、撮った画面のその部分を切り抜き、少し大きくして端末の上に浮かせる
+    （callout。描き直さず、実物の画面を拡大するだけ）
+  - 配色・模様・印・札・端末の枠の描き方は、デザインキャンバス「ストア画像の案（1.4.0 以降）」（store.css）にそろえた
 -->
 <html>
 <head>
@@ -55,11 +59,17 @@
   .plus { position: absolute; display: inline-flex; align-items: center; background: var(--brand); color: var(--onBrand);
     font-family: "Outfit", sans-serif; font-weight: 800; letter-spacing: 0.14em; }
   .plus svg { fill: var(--onBrand); }
-  .devices { display: inline-flex; align-items: center; justify-content: center; color: var(--brand); }
-  .devices svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  /* 見出しの上の札（ハートの印と機能の名前） */
+  .eyebrow { display: inline-flex; align-items: center; font-weight: 700; letter-spacing: 0.12em; color: var(--brand); }
+  .eyebrow svg { fill: var(--brand); flex: none; }
+  /* タイ語は字の上下に付く記号が離れて見えるので、字の間を空けない */
+  body[data-lang="th"] .eyebrow { letter-spacing: 0.02em; }
+  /* 撮った画面の一部を少し大きくして浮かせたもの */
+  .callout { position: absolute; }
 </style>
 <script src="copy.js"></script>
 <script src="raw/layout.js" onerror="window.HOME_LAYOUT = null"></script>
+<script src="raw/frames.js" onerror="window.FRAMES = null"></script>
 </head>
 <body>
 <div class="shot" id="shot"></div>
@@ -80,26 +90,28 @@
     navy: { bg: "#0E0E14", cross: "#262840", brand: "#8693F6", onBrand: "#12184A", muted: "#BFC2DD", glow: "rgba(134, 147, 246, 0.22)" },
     red: { bg: "#120D10", cross: "#3F2427", brand: "#FF817D", onBrand: "#3D0A08", muted: "#D9BABA", glow: "rgba(255, 129, 125, 0.2)" },
     orange: { bg: "#120E0C", cross: "#3D2A1E", brand: "#F5A66B", onBrand: "#3A1A05", muted: "#D9C2B0", glow: "rgba(245, 166, 107, 0.2)" },
-    // 10 枚目（ライトの外観）。出荷するテーマのライトの地（creative.html と同じ）
+    purple: { bg: "#100D15", cross: "#2E2540", brand: "#B79BFF", onBrand: "#241147", muted: "#C9C0DD", glow: "rgba(183, 155, 255, 0.2)" },
+    // ライトの外観の画面の枚。出荷するテーマのライトの地（creative.html と同じ）
     light: { bg: "#FFF0F5", cross: "#F6D3E2", brand: "#C2185B", onBrand: "#FFFFFF", muted: "#5A3A4C", glow: "rgba(194, 24, 91, 0.16)", title: "#1A0F16" },
   };
 
-  // 10 枚。layout が端末の並べ方、screens が使う画面（raw/ の名前）、overlays がホーム画面・ロック画面に重ねるもの
+  // 10 枚。layout が端末の並べ方、screens が使う画面（raw/ の名前）、overlays がホーム画面・ロック画面に重ねるもの、
+  // callout が端末の上に浮かせる部分（raw/frames.js の、いちばん前の端末の画面の中の名前）
+  // 1.4.0 で、ホーム（チケット）・推しの一覧（1 位のカード）・着せ替えの画面と全画面の試着・アイコンと推しごとの背景を見せる並びにした。
+  // 通知（lockNotifications）とライトの外観のホームの枚は外した（重ねる仕組みと撮る画面は残してある）
   const SLIDES = [
-    { palette: "pink", layout: "single", screens: ["home-screen"], overlays: "homeWidgets", island: false },
+    { palette: "pink", layout: "single", screens: ["home"], callout: "featured" },
+    { palette: "blue", layout: "single", screens: ["home-screen"], overlays: "homeWidgets", island: false },
+    { palette: "orange", layout: "single", screens: ["detail"] },
     { palette: "navy", layout: "single", screens: ["lock-screen"], overlays: "lockAccessories", island: false,
       // iPhone Duo は UI テストからロックできないので、ライブアクティビティが右の帯に出ているホーム画面を使う
       duo: { screens: ["home-screen"], overlays: "duoHome" } },
-    { palette: "orange", layout: "single", screens: ["detail"] },
+    { palette: "light", layout: "single", screens: ["oshi-list"], callout: "topOshi" },
     { palette: "chocomint", layout: "trio", screens: ["theme-2", "theme-1", "theme-3"] },
-    { palette: "red", layout: "pair", screens: ["appearance-home", "appearance-settings"], plus: true },
-    { palette: "blue", layout: "single", screens: ["home-screen"], overlays: "photoWidgets", island: false, plus: true },
-    { palette: "green", layout: "single", screens: ["share-card"] },
-    { palette: "navy", layout: "single", screens: ["lock-screen-plain"], overlays: "lockNotifications", island: false,
-      // iPhone Duo はロック画面を撮れないので、ホーム画面の上に通知のバナーを 1 つ重ねる
-      duo: { screens: ["home-screen"], overlays: "duoBannerNotification" } },
-    { palette: "pink", layout: "single", screens: ["oshi-list"] },
-    { palette: "light", layout: "single", screens: ["home-light"], devices: true },
+    { palette: "red", layout: "pair", screens: ["appearance-tryon", "appearance-editor"], plus: true },
+    { palette: "purple", layout: "pair", screens: ["appearance-icon", "appearance-oshi-home"], plus: true },
+    { palette: "green", layout: "single", screens: ["home-screen"], overlays: "photoWidgets", island: false, plus: true },
+    { palette: "light", layout: "single", screens: ["share-card"] },
   ];
 
   // 端末ごとの差し替え（duo など）があれば重ねる
@@ -146,6 +158,9 @@
     if (slide.overlays) {
       await OVERLAYS[slide.overlays](devices[0]);
     }
+    if (slide.callout) {
+      drawCallout(devices[0], slide.screens[0], slide.callout);
+    }
     if (slide.plus) {
       drawPlusBadge();
     }
@@ -161,13 +176,15 @@
       `</pattern></defs><rect width="100%" height="100%" fill="url(#pt)"></rect></svg>`);
   }
 
-  // 見出しと小見出し。中国語と日本語は <br> で改行し、ほかの言語は幅で折り返す。収まらなければ文字を縮める
+  // 札・見出し・小見出し。中国語と日本語は <br> で改行し、ほかの言語は幅で折り返す。収まらなければ文字を縮める
   function drawHead() {
     const isCJK = ["ja", "zh-Hans", "zh-Hant"].includes(lang);
     const title = isCJK ? text.t : text.t.replaceAll("<br>", " ");
     const width = Math.min(W - 48 * u, 400 * u);
-    const head = add(`<div class="head" style="top:${46 * u}px;gap:${12 * u}px">` +
-      (slide.devices ? `<div class="devices">${deviceIcons()}</div>` : "") +
+    const heart = `<svg viewBox="0 0 24 24" width="${12 * u}" height="${12 * u}" aria-hidden="true">` +
+      `<path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3C20.8 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z"></path></svg>`;
+    const head = add(`<div class="head" style="top:${42 * u}px;gap:${10 * u}px">` +
+      `<div class="eyebrow" style="font-size:${13 * u}px;gap:${6 * u}px;max-width:${width}px">${heart}${text.e}</div>` +
       `<h1 class="title" style="font-size:${34 * u}px;max-width:${width}px">${title}</h1>` +
       `<p class="sub" style="font-size:${14.5 * u}px;max-width:${width}px">${text.s}</p></div>`);
     const titleElement = head.querySelector(".title");
@@ -176,15 +193,6 @@
       titleElement.style.fontSize = `${size * u}px`;
     }
     return head.getBoundingClientRect().bottom;
-  }
-
-  // iPhone・iPad・iPhone Duo の線の絵（10 枚目）
-  function deviceIcons() {
-    const s = 26 * u, w = 1.8;
-    const phone = `<svg width="${s * 0.62}" height="${s}" viewBox="0 0 16 26" stroke-width="${w}"><rect x="1" y="1" width="14" height="24" rx="3.5"></rect></svg>`;
-    const tablet = `<svg width="${s * 0.86}" height="${s}" viewBox="0 0 22 26" stroke-width="${w}"><rect x="1" y="1" width="20" height="24" rx="2.5"></rect></svg>`;
-    const duo = `<svg width="${s * 1.1}" height="${s}" viewBox="0 0 28 26" stroke-width="${w}"><rect x="1" y="1" width="26" height="24" rx="3"></rect><path d="M14 2v22" stroke-dasharray="2 2.5"></path></svg>`;
-    return `<span style="display:inline-flex;gap:${14 * u}px;align-items:flex-end">${phone}${tablet}${duo}</span>`;
   }
 
   // 端末の枠の形（端末の画面の幅に対する割合）。iPhone は 6.9 inch の実物（画面の角 62pt / 440pt）、iPad は 13 inch、Duo は角を少し丸く
@@ -240,6 +248,32 @@
         `height:${islandHeight}px;border-radius:${islandHeight / 2}px"></i>`, screen);
     }
     return { element, screen, screenWidth, screenHeight, image };
+  }
+
+  // 撮った画面の一部（UI テストが <画面>-frames に位置を残した `key`。先頭のカードなど）を、元の位置で少し大きくして浮かせる。
+  // 実物の画面を切り抜いて拡大するだけで、描き直さない（審査ガイドライン 2.3）。位置が無ければ（古い撮影など）何も重ねない
+  const CALLOUT_ZOOM = 1.12;
+  const CALLOUT_CORNER_RADIUS = 18;
+  function drawCallout(target, screenName, key) {
+    const layout = (window.FRAMES || {})[screenName];
+    const frame = layout && layout.frames[key];
+    if (!frame) {
+      return;
+    }
+    // 端末の画面の上の 1pt あたりの px と、拡大した後の倍率
+    const scale = target.screenWidth / layout.screen.width;
+    const zoom = scale * CALLOUT_ZOOM;
+    const rect = target.screen.getBoundingClientRect();
+    const width = frame.width * zoom, height = frame.height * zoom;
+    // 元の部分と中心をそろえ、左右は地の端から出さない
+    const centerX = rect.left + (frame.x + frame.width / 2) * scale;
+    const centerY = rect.top + (frame.y + frame.height / 2) * scale;
+    const left = Math.max(16 * u, Math.min(W - 16 * u - width, centerX - width / 2));
+    add(`<div class="callout" style="left:${left}px;top:${centerY - height / 2}px;width:${width}px;height:${height}px;` +
+      `border-radius:${CALLOUT_CORNER_RADIUS * zoom}px;z-index:8;transform:rotate(-2.5deg);` +
+      `background:url('${target.image.src}') ${-frame.x * zoom}px ${-frame.y * zoom}px / ` +
+      `${target.screenWidth * CALLOUT_ZOOM}px ${target.screenHeight * CALLOUT_ZOOM}px no-repeat;` +
+      `box-shadow:0 0 0 ${1.5 * u}px var(--brand), 0 ${18 * u}px ${44 * u}px rgba(0, 0, 0, 0.5)"></div>`);
   }
 
   // Plus の印（王冠と PLUS）。右上に置く
