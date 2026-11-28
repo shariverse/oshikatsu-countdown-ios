@@ -91,6 +91,29 @@ nonisolated enum LaunchOptions {
         return SampleData.Role(rawValue: arguments[index + 1])
     }
 
+    /// 着せ替え（`-sampleAppearance`）の飾りの形を変える（`-sampleDecorationShape heart` のように `OshiPhotoDecorationShape` の生の値を続ける）。
+    /// スクリーンショットで、形ごとのホームと予定の詳細を撮る。`-sampleAppearance` が効くときだけ効く。
+    static let sampleDecorationShapeArgument = "-sampleDecorationShape"
+    /// 着せ替え（`-sampleAppearance`）の飾りの並べ方を変える（`-sampleDecorationArrangement scatter` のように `OshiPhotoDecorationArrangement` の生の値を続ける）。
+    static let sampleDecorationArrangementArgument = "-sampleDecorationArrangement"
+
+    static var sampleDecorationShape: OshiPhotoDecorationShape? {
+        value(after: sampleDecorationShapeArgument, in: ProcessInfo.processInfo.arguments).flatMap(OshiPhotoDecorationShape.init(rawValue:))
+    }
+
+    static var sampleDecorationArrangement: OshiPhotoDecorationArrangement? {
+        value(after: sampleDecorationArrangementArgument, in: ProcessInfo.processInfo.arguments)
+            .flatMap(OshiPhotoDecorationArrangement.init(rawValue:))
+    }
+
+    /// 引数 `argument` のすぐ後ろの値。引数が無い・後ろに値が無ければ nil。
+    static func value(after argument: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return arguments[index + 1]
+    }
+
     /// メモリ上のストアでも、見本の予定の当日のライブアクティビティを実際に出す（App Store 用スクリーンショット。ロック画面と Dynamic Island を撮る）。
     /// 見本を入れるときだけ効く。見本を入れて、この引数を渡さないときは、前に出したものを終える（ほかの画面に Dynamic Island が写らないように）。
     static let sampleLiveActivityArgument = "-sampleLiveActivity"
