@@ -13,6 +13,8 @@ enum AppearanceEditorTab: String, CaseIterable, Identifiable {
     case background
     /// 飾り（ON/OFF・濃さ・量・出す推し）。
     case decoration
+    /// ホームのカードの見た目（推し色・ガラス・推しの写真・透け具合・一覧のカードも透かす）。開くと、見本をホームにする。
+    case card
     /// ホーム画面のアプリアイコンの色（推し色の 12 色）。開いている間は、上の見本をアイコンの見本にする（`AppearanceIconPreview`）。
     case icon
 
@@ -26,6 +28,8 @@ enum AppearanceEditorTab: String, CaseIterable, Identifiable {
             "背景"
         case .decoration:
             "飾り"
+        case .card:
+            "カード"
         case .icon:
             "アイコン"
         }
@@ -38,6 +42,8 @@ enum AppearanceEditorTab: String, CaseIterable, Identifiable {
             "photo"
         case .decoration:
             "sparkles"
+        case .card:
+            "ticket"
         case .icon:
             "heart.square"
         }
@@ -46,7 +52,7 @@ enum AppearanceEditorTab: String, CaseIterable, Identifiable {
 
 /// 着せ替えの画面の設定のトレー。見本の下（上の角を丸める）か、見本の右（`AppearancePreviewLayout`）に置く。
 ///
-/// 上にタブ（「背景」「飾り」「アイコン」）を並べ、その下に選んだタブの設定をスクロールで出す。いちばん下に Plus の案内を添える。
+/// 上にタブ（「背景」「飾り」「カード」「アイコン」）を並べ、その下に選んだタブの設定をスクロールで出す。いちばん下に Plus の案内を添える。
 /// 見本はトレーの外にあるので、どの設定を変えているときも見える。選んでいるタブは画面が持つ（タブによって見本を替えるため）。
 struct AppearanceEditorTray: View {
     /// 登録した推し（推しの並び）。
@@ -105,6 +111,8 @@ struct AppearanceEditorTray: View {
             AppearanceBackgroundSettings(oshis: oshis, target: $backgroundOshiID)
         case .decoration:
             AppearanceDecorationSettings(oshis: oshis)
+        case .card:
+            AppearanceCardSettings(oshis: oshis)
         case .icon:
             AppearanceIconSettings()
         }
@@ -159,11 +167,14 @@ struct AppearanceEditorTray: View {
 
     /// いちばん下に添える Plus の案内。Plus でない人には試着できること、Plus の人には効いていることを伝える。
     /// アプリアイコンは、ホームと予定の詳細ではなくホーム画面に効くので、「アイコン」のタブでは文を替える。
+    /// カードの見た目はホームだけに効くので、「カード」のタブでも文を替える。
     @ViewBuilder private var plusNote: some View {
         VStack(alignment: .leading, spacing: 2) {
             if isPlusUnlocked {
                 if tab == .icon {
                     Text("選んだ色が、ホーム画面のアイコンになります")
+                } else if tab == .card {
+                    Text("選んだ見た目が、ホームのカードに効いています")
                 } else {
                     Text("ホームと予定の詳細に、着せ替えが効いています")
                 }
@@ -173,6 +184,8 @@ struct AppearanceEditorTray: View {
                     .foregroundStyle(theme.palette.onSurface.color)
                 if tab == .icon {
                     Text("Plus でなくても、色を選んで見本で試せます。Plus にすると、ホーム画面のアイコンが替わります")
+                } else if tab == .card {
+                    Text("Plus でなくても、見た目を選んで見本で試せます。Plus にすると、ホームのカードに映ります")
                 } else {
                     Text("Plus でなくても、写真を選んで試着し、保存しておけます。Plus にすると、ホームと予定の詳細に映ります")
                 }

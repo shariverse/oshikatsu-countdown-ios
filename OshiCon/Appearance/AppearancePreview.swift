@@ -65,6 +65,11 @@ nonisolated enum AppearancePreview {
             self != .share
         }
 
+        /// カードの見た目（`AppearanceCardStyle`）が見本に効くか。効くのはホームだけ。
+        var showsCardStyle: Bool {
+            self == .home
+        }
+
         /// 並びのとなりの見本（`offset` が 1 なら次、-1 なら前）。端では動かない。
         func advanced(by offset: Int) -> Self {
             let all = Self.allCases
@@ -188,6 +193,8 @@ nonisolated enum AppearancePreview {
     /// （`背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの濃さ 40%、飾りの量 25%`）。
     /// 推しごとの背景の写真を敷いているときは `推しの背景の写真あり` にする。
     /// シェアのカードは背景の写真だけを地に使うので、写真があるかだけを伝える（`背景の写真あり`）。
+    /// ホームは、カードの見た目を既定（推し色・一覧のカードは透かさない）から変えているときだけ、その見た目も伝える
+    /// （`…、カードの見た目 ガラス、透け具合 40%、一覧のカードも透かす`）。
     static func accessibilityValue(of rendering: AppearanceRendering, kind: Kind = .home, locale: Locale = .app) -> String {
         var parts: [String] = []
         if let photo = rendering.backgroundPhoto {
@@ -217,7 +224,27 @@ nonisolated enum AppearancePreview {
         } else {
             parts.append(String(localized: LocalizedStringResource("推しの写真の飾りなし", locale: locale)))
         }
+        if kind.showsCardStyle {
+            parts += cardStyleParts(of: rendering.card, locale: locale)
+        }
         return EventText.joinedForSpeech(parts, locale: locale)
+    }
+
+    /// ホームの見本の読み上げに足す、カードの見た目。既定（推し色・一覧のカードは透かさない）なら何も足さない。
+    private static func cardStyleParts(of card: AppearanceCardStyle, locale: Locale) -> [String] {
+        guard card != .default else {
+            return []
+        }
+        let look = card.look.title(locale: locale)
+        var parts = [String(localized: LocalizedStringResource("カードの見た目 \(look)", locale: locale))]
+        if card.usesTransparency {
+            let transparency = percentText(card.transparency, locale: locale)
+            parts.append(String(localized: LocalizedStringResource("透け具合 \(transparency)", locale: locale)))
+        }
+        if card.isListTranslucent {
+            parts.append(String(localized: LocalizedStringResource("一覧のカードも透かす", locale: locale)))
+        }
+        return parts
     }
 
     /// 全画面の試着の見本の読み上げの値。長押ししている間（`isComparing`）は `着せ替える前`、それ以外は見本に映しているもの。
