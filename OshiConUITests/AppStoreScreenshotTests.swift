@@ -397,19 +397,36 @@ private extension AppStoreScreenshotTests {
         return false
     }
 
+    /// ホーム画面のアイコンの位置（ポイント）とラベル。
+    struct HomeScreenIcon {
+        let frame: CGRect
+        let label: String
+    }
+
     /// 画面の中にあるホーム画面のアイコン（ほかのページのアイコンは除く）。ドックのアイコンも含む。
+    /// springboard のスナップショットから 1 回で読む（`icons.allElementsBoundByIndex` で 1 つずつ読むと、iOS 27.0 の Simulator では
+    /// 並びの番号で引き直せないアイコンがあり、`Failed to get matching snapshot` で落ちた）
     @MainActor
-    func iconsOnScreen(of springboard: XCUIApplication) -> [XCUIElement] {
+    func iconsOnScreen(of springboard: XCUIApplication) -> [HomeScreenIcon] {
         let bounds = CGRect(origin: .zero, size: XCUIScreen.main.screenshot().image.size)
-        return springboard.icons.allElementsBoundByIndex.filter { icon in
-            !icon.frame.isEmpty && bounds.contains(icon.frame)
+        guard let root = try? springboard.snapshot() else {
+            return []
         }
+        var icons: [HomeScreenIcon] = []
+        var pending: [any XCUIElementSnapshot] = [root]
+        while let node = pending.popLast() {
+            if node.elementType == .icon, !node.frame.isEmpty, bounds.contains(node.frame) {
+                icons.append(HomeScreenIcon(frame: node.frame, label: node.label))
+            }
+            pending.append(contentsOf: node.children)
+        }
+        return icons
     }
 
     /// アイコンの並びのアイコン。docs/app-store/screenshots/screenshots.html の `iconGrid()` が重ねる位置に使うものと同じく、
     /// ドック（iPhone・iPad は画面の下の 2 割、iPhone Duo の外側の画面は右の 2 割）と、縮んだアイコン（幅 40pt 未満）と、ウィジェット（幅 130pt 超）を除く
     @MainActor
-    func gridIcons(in icons: [XCUIElement], screen: CGSize) -> [XCUIElement] {
+    func gridIcons(in icons: [HomeScreenIcon], screen: CGSize) -> [HomeScreenIcon] {
         icons.filter { icon in
             let frame = icon.frame
             return frame.width >= 40 && frame.width <= 130 && frame.minY < screen.height * 0.8 && frame.maxX < screen.width * 0.8
