@@ -49,6 +49,12 @@ struct OshiCon: App {
            let directory = LaunchOptions.sampleOshiPhotosDirectory {
             Self.applySampleOshiBackground(to: appearance, role: role, oshiID: oshiID, photosIn: directory)
         }
+        if let look = LaunchOptions.sampleCardLook {
+            appearance.cardLook = look
+        }
+        if LaunchOptions.samplesTranslucentList {
+            appearance.isCardListTranslucent = true
+        }
     }
 
     /// 見本の推しと予定を入れる（メモリ上のストアのときだけ呼ぶ）。名前と予定名は画面の言語（`-AppleLanguages` で変えられる）で選ぶ。

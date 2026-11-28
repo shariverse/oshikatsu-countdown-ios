@@ -91,6 +91,30 @@ nonisolated enum LaunchOptions {
         return SampleData.Role(rawValue: arguments[index + 1])
     }
 
+    /// 着せ替えのカードの見た目を入れておく（`-sampleCardLook glass` のように `AppearanceCardLook` の生の値を続ける。スクリーンショット）。
+    /// メモリ上のストアのときだけ効く（着せ替えの設定は起動のたびに空になる）。
+    static let sampleCardLookArgument = "-sampleCardLook"
+
+    static var sampleCardLook: AppearanceCardLook? {
+        sampleCardLook(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleCardLook(arguments: [String]) -> AppearanceCardLook? {
+        guard arguments.contains(inMemoryStoreArgument),
+              let index = arguments.firstIndex(of: sampleCardLookArgument),
+              arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return AppearanceCardLook(rawValue: arguments[index + 1])
+    }
+
+    /// 着せ替えで、ホームの予定の一覧のカードも透かしておく（スクリーンショット）。メモリ上のストアのときだけ効く。
+    static let sampleTranslucentListArgument = "-sampleTranslucentList"
+
+    static var samplesTranslucentList: Bool {
+        usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleTranslucentListArgument)
+    }
+
     /// メモリ上のストアでも、見本の予定の当日のライブアクティビティを実際に出す（App Store 用スクリーンショット。ロック画面と Dynamic Island を撮る）。
     /// 見本を入れるときだけ効く。見本を入れて、この引数を渡さないときは、前に出したものを終える（ほかの画面に Dynamic Island が写らないように）。
     static let sampleLiveActivityArgument = "-sampleLiveActivity"
