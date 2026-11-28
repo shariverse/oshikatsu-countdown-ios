@@ -65,3 +65,9 @@
 ## 古い OS（iOS 17・18）
 
 - CI の Build は iOS 26 の Simulator でしか流れないので、iOS 17・18 でだけ起きる不具合に気づけない。1.2.0 から、iOS 17 では起動した直後に dyld が止めていた（#330）。Xcode 26.6 の SDK が `ActivityStyle` を `@available(iOS 16.1, *)` と宣言している（実際は iOS 18 から）ため、`#available(iOS 26.0, *)` の中で `.standard` を使っても強いリンクになる。ActivityKit を `-weak_framework` にして直した。新しい OS の API を使ったら、iOS 17.5 の Simulator（`xcodebuild -downloadPlatform iOS -buildVersion 17.5`）で起動を確かめ、`xcrun nm -m` で `(undefined) external`（weak でない）の記号に古い OS に無いものが無いかを見る（2026-11-26）
+- iOS 17・18 の iPad の縦向きでは、`NavigationSplitView` のサイドバーは右の列に重ねて出て（`UISplitViewController` の `oneOverSecondary`）、サイドバーの `List` で選んでも閉じない。
+  閉じないまま右の列の行を押すと、最初のひと押しはサイドバーを閉じるだけになる（#339。iOS 26 の iPad は縦向きでも並べて出すか自分で閉じるので起きない）。
+  行を `NavigationLink(value:)` にする・選択を `@State` に結ぶ・サイドバーの列で `dismiss` を呼ぶ、のどれでも閉じなかった。`NavigationSplitView(columnVisibility:)` の Binding を持つと、
+  縦向きで閉じた後に横向きにしてもサイドバーが隠れたままになる。サイドバーの背景の UIView から `splitViewController` を引き、重ねているときだけ `hide(.primary)` する（`SidebarOverlayDismissal`）（2026-11-29）
+- iOS 17.5 の Simulator には、`mcp__Claude_Code_iOS_Simulator__control` のタップが届かない（画面が変わらない。18.6 には届く）。17.5 の操作は UI テストで行う。
+  手元の Xcode 26.6 のテストのランナーが Simulator につながらないときは、Xcode 26.6 で `build-for-testing` し、Xcode 27.1（`DEVELOPER_DIR`）の `xcodebuild test-without-building -xctestrun <.xctestrun>` で流すと、出荷と同じ道具で作ったアプリを iOS 17.5・18.6 でテストできる（2026-11-29）
