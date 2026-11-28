@@ -22,6 +22,8 @@ struct MainNavigationView: View {
                 }
                 .navigationTitle("推し活カウントダウン")
                 .navigationBarTitleDisplayMode(.inline)
+                // iOS 17・18 の縦向きでは、選んでもサイドバーが右の列に重なったまま残るので閉じる（#339）
+                .background(SidebarOverlayDismissal(selection: router.selectedTab))
             } detail: {
                 // 右の列の NavigationStack は 1 つにして、タブの最初の画面と経路だけを替える。
                 // タブごとに別の NavigationStack を入れ替えると、ホームの経路（詳細を積んだまま）に結び付いた列で SwiftUI が落ちる（#331）
