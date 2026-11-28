@@ -28,10 +28,10 @@ K-Pop Konzert & Geburtstag
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Neu: Mit Oshi Countdown Plus kommt das Foto deines Oshi auf Widgets und den App-Hintergrund (jährlich: 1 Woche gratis). Als Bild teilen ist gratis. Gratis bleibt gratis.
+Neuer Look für Start, Termine und Oshi-Liste – gratis. Plus (kostenpflichtig): ein Hintergrund pro Oshi und 12 Symbolfarben, vorher anprobieren. Gratis bleibt gratis.
 ```
 
-（169 文字）
+（166 文字）
 
 ## 説明文（4,000 文字まで）
 
@@ -42,10 +42,10 @@ Zähl die Tage bis zu Konzerten, Geburtstagen, Releases und Streams deines Oshi.
 Bei Terminen mit Startzeit startet die Live-Aktivität 3 Stunden vorher. So siehst du die verbleibende Zeit, ohne die App zu öffnen.
 
 ◆ Countdowns in der Farbe deines Oshi
-Füge deinen Oshi (deinen Bias) mit Namen und Member-Farbe hinzu – seine Termine und Countdowns erscheinen in dieser Farbe. Nutze ein Foto deines Oshi als Avatar und sortiere deine Oshis, wie du willst: App und Widgets nehmen die Farbe des Oshi ganz oben an.
+Füge deinen Oshi (deinen Bias) mit Namen und Member-Farbe hinzu – seine Termine und Countdowns erscheinen in dieser Farbe. Nutze ein Foto deines Oshi als Avatar und sortiere deine Oshis, wie du willst: App und Widgets nehmen die Farbe des Oshi ganz oben an. Im Tab „Oshis“ bekommt dein Top-Oshi eine große Karte „Top-Oshi!“.
 
 ◆ Dein nächster Termin, auf die Sekunde
-Der nächste Termin wird groß oben im Tab „Start“ angezeigt. Öffne einen Termin und sieh Tage, Stunden, Minuten und Sekunden herunterlaufen. Pinne deinen wichtigsten Termin an und filtere nach Oshi.
+Der nächste Termin wird groß oben im Tab „Start“ als Ticket angezeigt, mit dem Foto deines Oshi als Sofortbild im Cheki-Stil. Öffne einen Termin und sieh „Noch 10 Tage“ und Kacheln für Stunden, Minuten und Sekunden herunterlaufen, dazu ein Herz, das zeigt, wie weit du bist. Pinne deinen wichtigsten Termin an und filtere nach Oshi.
 
 ◆ Jährlich wiederkehrende Termine
 Stell Geburtstage und Jahrestage auf „Jährlich wiederholen“: Die App zählt dann bis zum selben Datum im nächsten Jahr. Termine am 29. Februar werden in Nicht-Schaltjahren am 28. Februar gezählt.
@@ -62,7 +62,11 @@ Mach aus „Noch 10 Tage“ eine quadratische Karte mit dem Foto und der Farbe d
 
 ◆ Oshi Countdown Plus (kostenpflichtig)
 • Oshi-Foto-Widget: das Foto deines Oshi hinter den verbleibenden Tagen
-• Eigene Hintergründe und Deko: gestalte die App mit den Fotos deines Oshi
+• Gestaltung: gestalte „Start“ und die Termindetails mit Fotos deines Oshi als Hintergrund und Deko – auf Wunsch mit eigenem Hintergrund pro Oshi
+• Formen und Anordnung der Deko: Kreise, Herzen, Sterne, Buttons oder Sofortbilder, in Reihen oder verstreut
+• Kartenstil: Mitgliedsfarbe, Glas oder das Foto deines Oshi für die oberste Karte auf „Start“
+• App-Symbol: wähle das Symbol auf dem Home-Bildschirm aus den 12 Mitgliedsfarben
+Probiere alles vorher im Vollbild an – auch ohne Plus.
 Wähle ein Monats- oder Jahresabo (das Jahresabo enthält 1 Woche gratis zum Testen) oder einen Einmalkauf, der auch künftige Plus-Funktionen umfasst.
 Alles, was heute kostenlos ist – Countdowns, Widgets, Erinnerungen, Live-Aktivitäten und Teilen –, bleibt kostenlos. Wir verschieben es nicht zu Plus.
 
@@ -80,7 +84,7 @@ Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes
 Datenschutzerklärung: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3326 文字）
+（3940 文字）
 
 ## キーワード（100 文字まで・カンマ区切り）
 

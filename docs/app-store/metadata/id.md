@@ -28,10 +28,10 @@ Hitung mundur konser K-pop
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Baru: Oshi Countdown Plus memasang foto oshi-mu di widget dan latar aplikasi (tahunan: gratis 1 minggu). Berbagi sebagai gambar juga gratis. Fitur gratis tetap gratis.
+Tampilan baru untuk Beranda, detail, dan daftar oshi, gratis. Plus (berbayar) menambah latar per oshi dan 12 warna ikon, bisa dicoba dulu. Fitur gratis tetap gratis.
 ```
 
-（167 文字）
+（165 文字）
 
 ## 説明文（4,000 文字まで）
 
@@ -42,10 +42,10 @@ Hitung hari menuju konser, ulang tahun, hari rilis, dan live streaming oshi-mu. 
 Untuk jadwal yang punya waktu mulai, Aktivitas Langsung muncul 3 jam sebelumnya, jadi kamu bisa melihat sisa waktu tanpa membuka aplikasi.
 
 ◆ Hitung mundur dengan warna oshi-mu
-Tambahkan oshi-mu (bias-mu) beserta nama dan warna member-nya, maka jadwal dan hitung mundurnya tampil dengan warna itu. Pakai foto oshi sebagai avatar dan urutkan oshi sesukamu: aplikasi dan widget memakai warna oshi yang ada di urutan teratas.
+Tambahkan oshi-mu (bias-mu) beserta nama dan warna member-nya, maka jadwal dan hitung mundurnya tampil dengan warna itu. Pakai foto oshi sebagai avatar dan urutkan oshi sesukamu: aplikasi dan widget memakai warna oshi yang ada di urutan teratas. Di tab Oshi, oshi nomor 1 tampil di kartu besar "Oshi No. 1!", lengkap dengan jadwal berikutnya dan sisa hari tiap oshi.
 
 ◆ Jadwal berikutnya, sampai hitungan detik
-Jadwal terdekat ditampilkan besar di bagian atas Beranda. Buka jadwal untuk melihat hari, jam, menit, dan detik yang terus berkurang. Sematkan jadwal paling penting dan saring per oshi.
+Jadwal terdekat ditampilkan besar di bagian atas Beranda dalam bentuk tiket, dengan foto oshi-mu sebagai foto instan ala cheki. Buka jadwal untuk melihat "10 hari lagi" dan kotak jam, menit, dan detik yang terus berkurang, dengan hati yang menunjukkan progresnya. Sematkan jadwal paling penting dan saring per oshi.
 
 ◆ Jadwal yang berulang setiap tahun
 Atur ulang tahun dan hari jadi agar "Berulang setiap tahun": aplikasi menghitung ke tanggal yang sama tahun berikutnya. Jadwal 29 Februari dihitung pada 28 Februari di tahun bukan kabisat.
@@ -62,7 +62,11 @@ Ubah "10 hari lagi" menjadi kartu persegi dengan foto dan warna oshi-mu, lalu ba
 
 ◆ Oshi Countdown Plus (berbayar)
 • Widget foto oshi: foto oshi-mu di belakang sisa hari
-• Ganti latar dan hiasan: hias aplikasi dengan foto oshi-mu
+• Ganti Tampilan: hias Beranda dan detail jadwal dengan foto oshi-mu sebagai latar dan hiasan, bahkan dengan latar berbeda untuk tiap oshi
+• Bentuk dan susunan hiasan: lingkaran, hati, bintang, pin badge, atau foto instan, berjajar atau bertebaran
+• Gaya kartu: warna member, kaca, atau foto oshi-mu untuk kartu teratas di Beranda
+• Ikon aplikasi: pilih warna ikon di Layar Utama dari 12 warna member
+Coba semuanya dengan pratinjau besar dan di layar penuh sebelum dipakai, meski tanpa Plus.
 Pilih langganan bulanan atau tahunan (tahunan ada uji coba gratis 1 minggu) atau beli sekali, yang juga mencakup fitur Plus yang ditambahkan nanti.
 Semua yang gratis sekarang (hitung mundur, widget, pengingat, Aktivitas Langsung, dan berbagi) tetap gratis. Kami tidak akan memindahkannya ke Plus.
 
@@ -80,7 +84,7 @@ Ketentuan Penggunaan (EULA): https://www.apple.com/legal/internet-services/itune
 Kebijakan Privasi: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3144 文字）
+（3827 文字）
 
 ## キーワード（100 文字まで・カンマ区切り）
 

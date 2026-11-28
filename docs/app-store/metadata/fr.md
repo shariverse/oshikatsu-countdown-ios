@@ -28,7 +28,7 @@ Compte à rebours concert K-pop
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Nouveau : Oshi Countdown Plus met la photo de votre oshi sur les widgets et le fond de l'app (annuel : 1 semaine gratuite). Partage en image gratuit. Le gratuit le reste.
+Nouveau look pour l'Accueil, le détail et la liste des oshis, gratuit. Plus (payant) ajoute un fond par oshi et 12 couleurs d'icône, à essayer avant. Le gratuit le reste.
 ```
 
 （170 文字）
@@ -42,10 +42,10 @@ Comptez les jours jusqu'aux concerts, anniversaires, sorties et streams de votre
 Pour les événements avec une heure de début, l'Activité en direct démarre 3 heures avant : vous voyez le temps restant sans ouvrir l'app.
 
 ◆ Un compte à rebours aux couleurs de votre oshi
-Ajoutez votre oshi (votre bias) avec son nom et sa couleur de membre : ses événements et ses comptes à rebours s'affichent dans cette couleur. Utilisez une photo de votre oshi comme avatar et classez vos oshis comme vous voulez : l'app et les widgets prennent la couleur de l'oshi en tête de liste.
+Ajoutez votre oshi (votre bias) avec son nom et sa couleur de membre : ses événements et ses comptes à rebours s'affichent dans cette couleur. Utilisez une photo de votre oshi comme avatar et classez vos oshis comme vous voulez : l'app et les widgets prennent la couleur de l'oshi en tête de liste. Dans l'onglet Oshis, votre oshi n° 1 a sa grande carte « Oshi n° 1 ! ».
 
 ◆ Votre prochain événement, à la seconde près
-L'événement le plus proche s'affiche en grand en haut de l'Accueil. Ouvrez un événement pour voir les jours, heures, minutes et secondes défiler. Épinglez votre événement le plus important et filtrez par oshi.
+L'événement le plus proche s'affiche en grand en haut de l'Accueil, en forme de billet. Ouvrez un événement pour voir « J-10 » et des tuiles heures, minutes et secondes défiler. Épinglez votre événement le plus important et filtrez par oshi.
 
 ◆ Des événements qui reviennent chaque année
 Réglez les anniversaires sur « Chaque année » : l'app compte jusqu'à la même date l'année suivante. Les événements du 29 février sont comptés au 28 février les années non bissextiles.
@@ -62,7 +62,11 @@ Transformez « J-10 » en carte carrée avec la photo et la couleur de votre osh
 
 ◆ Oshi Countdown Plus (payant)
 • Widget photo de votre oshi : sa photo derrière les jours restants
-• Fonds et décorations personnalisés : habillez l'app avec les photos de votre oshi
+• Personnalisation : fond et décorations avec les photos de votre oshi, et un fond par oshi
+• Formes des décorations : cercles, cœurs, étoiles, badges ou photos instantanées, alignés ou dispersés
+• Style des cartes : couleur de membre, verre ou photo de votre oshi
+• Icône de l'app : 12 couleurs de membre au choix
+Essayez tout en plein écran avant, même sans Plus.
 Choisissez un abonnement mensuel ou annuel (l'annuel inclut 1 semaine d'essai gratuit) ou un achat unique, qui comprend aussi les futures fonctionnalités Plus.
 Tout ce qui est gratuit aujourd'hui (comptes à rebours, widgets, rappels, Activités en direct, partage) reste gratuit. Nous ne le réserverons pas à Plus.
 
@@ -80,7 +84,7 @@ Conditions d'utilisation (EULA) : https://www.apple.com/legal/internet-services/
 Politique de confidentialité : https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3484 文字）
+（3870 文字）
 
 ## キーワード（100 文字まで・カンマ区切り）
 
