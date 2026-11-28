@@ -101,6 +101,24 @@ final class AppearanceStore {
         set { update { $0.appIconColor = newValue } }
     }
 
+    /// ホームの先頭の予定のカードの見た目。Plus でなくても選んで残せる（ホームに効くかは `AppearanceRendering`）。
+    var cardLook: AppearanceCardLook {
+        get { settings.cardStyle.look }
+        set { update { $0.cardStyle.look = newValue } }
+    }
+
+    /// ガラスのカードと透かした一覧のカードの透け具合（スライダーの位置）。範囲の外の値は範囲に収める。
+    var cardTransparency: Double {
+        get { settings.cardStyle.transparency }
+        set { update { $0.cardStyle.transparency = newValue } }
+    }
+
+    /// ホームの予定の一覧のカードも透かすか。
+    var isCardListTranslucent: Bool {
+        get { settings.cardStyle.isListTranslucent }
+        set { update { $0.cardStyle.isListTranslucent = newValue } }
+    }
+
     /// 背景の写真に掛ける暗幕の濃さ（スライダーの位置）。範囲の外の値は範囲に収める。
     var backgroundScrim: Double {
         get { settings.backgroundStyle.scrim }

@@ -221,6 +221,12 @@ nonisolated enum AppStorageKey {
     static let appearanceOshiBackgroundPhotos = "appearanceOshiBackgroundPhotos"
     /// 着せ替え: ホーム画面のアプリアイコンの色（`OshiColor` の生の値。`AppIconRule`。既定はピンク）。
     static let appearanceAppIcon = "appearanceAppIcon"
+    /// 着せ替え: ホームの先頭の予定のカードの見た目（`AppearanceCardLook` の生の値。`AppearanceCardStyle`。既定は推し色）。
+    static let appearanceCardLook = "appearanceCardLook"
+    /// 着せ替え: ガラスのカードと透かした一覧のカードの透け具合（スライダーの位置 0〜1。`AppearanceCardStyle`。既定は 0.4）。
+    static let appearanceCardTransparency = "appearanceCardTransparency"
+    /// 着せ替え: ホームの予定の一覧のカードも透かす（既定は OFF。`AppearanceCardStyle`）。
+    static let appearanceCardListTranslucent = "appearanceCardListTranslucent"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {
