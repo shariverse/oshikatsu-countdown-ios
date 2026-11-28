@@ -12,6 +12,8 @@ import XCTest
 /// ロック画面は、まれに壁紙が暗くなっていく途中の状態で写る（1.3.0 の iPad 13 inch で、ほとんど黒いものと半分ほど暗いものがあった。#313）。
 /// どの操作で起きるかは分かっていない（手元で同じ流れをまねても再現しなかった）ので、撮った画面の壁紙の部分の明るさで見分け、
 /// 暗ければロックし直して撮り直す。
+/// 壁紙そのものが暗い（iOS 27.0 の Simulator の既定の壁紙は 35.7）ときは、ロックし直しても同じ明るさで写るので、
+/// 2 回続けてほぼ同じ明るさなら、暗くなる途中ではないとみなして残す（暗くなる途中なら、撮るたびに明るさが変わる）。
 extension XCTestCase {
     /// ロック画面を撮って `name` の添付に残す。壁紙が暗ければ `relock` でロックし直して 2 回まで撮り直し、それでも暗ければ失敗にする
     /// （スクリプトがこのテストを撮り直す）。`relock` が false を返したら（撮れる状態に戻せなかった）そこでやめる。
@@ -19,10 +21,11 @@ extension XCTestCase {
     @MainActor
     func captureLockScreen(_ name: String, relock: () -> Bool) -> Bool {
         let isIPhoneDuo = ProcessInfo.processInfo.environment["APP_STORE_DISPLAY_TYPE"] == "APP_IPHONE_DUO"
+        var previous: Double?
         for attempt in 1...3 {
             let screenshot = XCUIScreen.main.screenshot()
             let brightness = screenshot.image.cgImage.flatMap(LockScreenWallpaper.brightness(of:))
-            if isIPhoneDuo || brightness.map({ $0 >= LockScreenWallpaper.minimumBrightness }) ?? true {
+            if isIPhoneDuo || LockScreenWallpaper.isSettled(brightness, previous: previous) {
                 let attachment = XCTAttachment(screenshot: screenshot)
                 attachment.name = name
                 attachment.lifetime = .keepAlways
@@ -30,6 +33,7 @@ extension XCTestCase {
                 return true
             }
             print("\(name) の壁紙が暗く写りました（明るさ \(brightness.map { String(format: "%.1f", $0) } ?? "-")、\(attempt) 回目）")
+            previous = brightness
             guard attempt < 3, relock() else {
                 break
             }
@@ -44,6 +48,26 @@ enum LockScreenWallpaper {
     /// 壁紙の部分の明るさ（0〜255）の下限。これより暗ければ撮り直す。
     /// 普段は 61.9〜81.7（1.3.0 の iPhone 6.9・6.1 inch と iPad 13 inch の既定の壁紙）、暗く写ったものは 6.9 と 33.2 だった
     static let minimumBrightness = 45.0
+
+    /// 前に撮ったものと、これより明るさの差が小さければ、同じ壁紙がそのまま写っているとみなす（0〜255）
+    static let settledDifference = 1.0
+
+    /// 2 回続けて同じ明るさでも、これより暗ければ残さない（画面が消えかけてほとんど黒いまま。1.3.0 の 7.4 など）
+    static let settledMinimumBrightness = 20.0
+
+    /// 撮った画面を残してよいか。明るさを測れない・下限より明るいか、前に撮ったもの（`previous`）とほぼ同じ明るさなら残す。
+    static func isSettled(_ brightness: Double?, previous: Double?) -> Bool {
+        guard let brightness else {
+            return true
+        }
+        if brightness >= minimumBrightness {
+            return true
+        }
+        guard let previous, brightness >= settledMinimumBrightness else {
+            return false
+        }
+        return abs(brightness - previous) < settledDifference
+    }
 
     /// 縮めて測る幅（px）。明るさの平均を見るだけなので、細かさは要らない
     private static let sampleWidth = 64
