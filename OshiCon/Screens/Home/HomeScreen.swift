@@ -35,7 +35,9 @@ struct HomeScreen: View {
         // 背景の写真・推しの丸い写真の飾りの上では、地の上に直接描く案内の後ろに板を敷く（`appearanceTextPlate()`）。
         // 見出しはリボンの札で、自分の地を持つので板は敷かない
         .environment(\.isOverAppearancePhoto, rendering.drawsPhotosOnGround)
-        .appearanceUITestMarker(AppearanceUITestMarker.homeIdentifier, rendering: rendering)
+        // Plus の着せ替えのカードの見た目（先頭の予定のカード・一覧のカード）。Plus でなければ推し色のまま
+        .environment(\.appearanceCardStyle, rendering.card)
+        .appearanceUITestMarker(AppearanceUITestMarker.homeIdentifier, rendering: rendering, includesCard: true)
         // Plus の着せ替え（背景の写真・推しの丸い写真の飾り）。Plus でなければテーマの地のまま。購入・解約・期限切れ・絞り込みでその場で切り替わる
         .background(
             AppearanceScreenBackground(
@@ -229,11 +231,13 @@ struct HomeScreen: View {
 }
 
 /// ホームの見出しつきのまとまり。見出しはリボンの札（`RibbonLabel`）で、中身はカードの地に並べる。
+/// Plus の着せ替えで一覧のカードを透かしているとき（`\.appearanceCardStyle`）は、カードの地を透かし（`TranslucentListGround`）、縁取りを外の線だけにする。
 struct HomeSection<Content: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder var content: () -> Content
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.appearanceCardStyle) private var cardStyle
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -241,11 +245,18 @@ struct HomeSection<Content: View>: View {
             // 見出しの前の印（テーマのハート）は、札の中に札の文字の色で置く
             RibbonLabel(title: Text(title), systemImage: theme.decoration.headingOrnament.symbolName)
                 .accessibilityAddTraits(.isHeader)
+            let shape = RoundedRectangle(cornerRadius: theme.shape.section)
             VStack(spacing: 0) {
                 content()
             }
-            .background(theme.palette.surface.color, in: RoundedRectangle(cornerRadius: theme.shape.section))
-            .themeCardBorder(RoundedRectangle(cornerRadius: theme.shape.section))
+            .background {
+                if cardStyle.isListTranslucent {
+                    TranslucentListGround(transparency: cardStyle.transparency, shape: shape)
+                } else {
+                    shape.fill(theme.palette.surface.color)
+                }
+            }
+            .appearanceCardBorder(shape, isSingleLine: cardStyle.isListTranslucent)
         }
     }
 }

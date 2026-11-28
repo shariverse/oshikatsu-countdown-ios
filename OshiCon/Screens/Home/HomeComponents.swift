@@ -64,6 +64,9 @@ struct OshiFilterBar: View {
 /// 左右に半円の切り欠きを入れ、点線のミシン目で本体と半券に分ける（`TicketShape`）。
 /// 本体は札（「ピン留め」か「いちばん近い予定」・予定の種類）・推しの名前・タイトル・残り日数で、写真のある推しはチェキ風の写真を右に載せる。
 /// 半券は日付・開始の時刻・会場。切り欠き・ミシン目・チェキは飾りで、読み上げは置く側がカード全体に付ける。
+///
+/// Plus の着せ替えでカードの見た目（`\.appearanceCardStyle`）を選んでいれば、地をガラス・推しの写真にする（`FeaturedCardGround`）。
+/// 推しの写真の地ではチェキを載せない（同じ写真が重なるため）。ガラス・推しの写真では、縁取りを外の線だけにし、札の地を暗くする。
 struct FeaturedEventCard: View {
     /// チェキの枠の幅。
     private static let chekiWidth: CGFloat = 84
@@ -79,8 +82,14 @@ struct FeaturedEventCard: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.appTheme) private var theme
+    @Environment(\.appearanceCardStyle) private var cardStyle
     /// 半券の高さ。切り欠きの位置を、半券の上の端（ミシン目）に合わせる。
     @State private var stubHeight: CGFloat = 0
+
+    /// このカードで使う見た目。推しの写真は、推しがいない・写真の無い予定では推し色に戻す。
+    private var look: AppearanceCardLook {
+        cardStyle.look.resolved(for: item.oshi)
+    }
 
     var body: some View {
         let shape = TicketShape(cornerRadius: theme.shape.heroCard, stubHeight: stubHeight)
@@ -105,14 +114,17 @@ struct FeaturedEventCard: View {
         }
         .foregroundStyle(item.color.onFill)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(item.color.fill, in: shape)
-        .themeCardBorder(shape)
+        .background {
+            FeaturedCardGround(look: look, color: item.color, oshi: item.oshi, transparency: cardStyle.transparency, shape: shape)
+        }
+        .appearanceCardBorder(shape, isSingleLine: look != .oshiColor)
         .contentShape(RoundedRectangle(cornerRadius: theme.shape.heroCard))
     }
 
     /// チェキを載せるか。写真のある推しの予定だけ。とても大きな文字では、タイトルと残り日数の幅を空けるため載せない。
+    /// 推しの写真の地では、同じ写真が重なるので載せない。
     private var showsCheki: Bool {
-        item.oshi?.photoFileName != nil && !dynamicTypeSize.isAccessibilitySize
+        item.oshi?.photoFileName != nil && !dynamicTypeSize.isAccessibilitySize && look != .oshiPhoto
     }
 
     /// 本体。札と推しの名前、タイトル、残り日数。右にチェキ。
@@ -169,8 +181,8 @@ struct FeaturedEventCard: View {
 
     /// 「ピン留め」か「いちばん近い予定」の札と、予定の種類の札。
     @ViewBuilder private var tags: some View {
-        TicketTag(text: item.featuredBadgeText, systemImage: item.event.isPinned ? "pin.fill" : nil)
-        TicketTag(text: item.event.kind.label(locale: item.locale), systemImage: nil)
+        TicketTag(text: item.featuredBadgeText, systemImage: item.event.isPinned ? "pin.fill" : nil, isOnDarkenedGround: look != .oshiColor)
+        TicketTag(text: item.event.kind.label(locale: item.locale), systemImage: nil, isOnDarkenedGround: look != .oshiColor)
     }
 
     @ViewBuilder private var oshiName: some View {
@@ -240,9 +252,11 @@ struct FeaturedEventCard: View {
 }
 
 /// チケットの本体に置く小さな札（「ピン留め」・予定の種類）。推し色の塗りの上に、白を薄く重ねた地で置く。
+/// ガラス・推しの写真の地（`isOnDarkenedGround`）では、文字の後ろを明るくしないよう黒を薄く重ねる（`AppearanceCardContrast.darkTagPlateOpacity`）。
 private struct TicketTag: View {
     let text: String
     let systemImage: String?
+    var isOnDarkenedGround = false
 
     @Environment(\.appTheme) private var theme
 
@@ -260,11 +274,14 @@ private struct TicketTag: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(.white.opacity(0.2), in: Capsule())
+        .background(isOnDarkenedGround ? .black.opacity(AppearanceCardContrast.darkTagPlateOpacity) : .white.opacity(0.2), in: Capsule())
     }
 }
 
 /// ホームの予定の行。缶バッジ風のアバター・タイトル・補足と、右に残り日数を推し色で出す（当日は「今日！」の札）。
+///
+/// Plus の着せ替えで一覧のカードを透かしているとき（`\.appearanceCardStyle`）は、推し色の残り日数をカードの地の色の札に載せる。
+/// 透かした地では推し色の文字の読みやすさを保てない（推し色の文字が 4.5:1 以上なのはカードの地の上。`PaletteContrastTests`）ため。
 struct HomeEventRow: View {
     /// アバターの一辺。
     private static let avatarSize: CGFloat = 44
@@ -272,6 +289,7 @@ struct HomeEventRow: View {
     let item: HomeContent.Item
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.appearanceCardStyle) private var cardStyle
 
     var body: some View {
         HStack(spacing: 12) {
@@ -288,19 +306,32 @@ struct HomeEventRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            DaysCountdownView(
-                scheduled: item.scheduled,
-                color: item.color.text(in: theme).color,
-                mutedColor: theme.palette.onSurfaceVariant.color,
-                numberFont: theme.typography.countdownSmall,
-                unitFont: theme.typography.text(.caption, weight: .bold),
-                showsPrefix: false,
-                todayPillColor: item.color
-            )
+            days
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .contentShape(Rectangle())
+    }
+
+    /// 残り日数。一覧のカードを透かしているときは、これからの予定（推し色の数字）をカードの地の色の札に載せる。
+    @ViewBuilder private var days: some View {
+        let countdown = DaysCountdownView(
+            scheduled: item.scheduled,
+            color: item.color.text(in: theme).color,
+            mutedColor: theme.palette.onSurfaceVariant.color,
+            numberFont: theme.typography.countdownSmall,
+            unitFont: theme.typography.text(.caption, weight: .bold),
+            showsPrefix: false,
+            todayPillColor: item.color
+        )
+        if cardStyle.isListTranslucent, item.scheduled.status == .upcoming {
+            countdown
+                .padding(.horizontal, 10)
+                .padding(.vertical, 2)
+                .background(theme.palette.surface.color, in: Capsule())
+        } else {
+            countdown
+        }
     }
 
     @ViewBuilder private var avatar: some View {
