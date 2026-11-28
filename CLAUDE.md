@@ -58,9 +58,15 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   - ナビゲーションバーのタイトルも日本語だけテーマの書体の太字。書体を決めるのは `Shared/Design/BarTitleFace.swift`、バーの外観に入れるのは `OshiCon/App/NavigationBarAppearance.swift`（起動時に 1 回。`.font` だけを替え、地には触れない）。ホームのバーはタイトルの文字を出さない（`.navigationTitle` は読み上げ用に残す。Discussion #148）
   - 装飾は値の型（`AppTheme.Decoration`）で持ち、描くのは `Shared/Design/ThemeDecorations.swift` の差し込み口（`ThemeScreenBackground`・`themeCardBorder(_:)`・`themeHeadingOrnament()`・`ThemePhotoPlaceholder`）。`accessibilityHidden(true)`・`allowsHitTesting(false)` で、読み上げ・押せる範囲・並びを変えず、文字の上に重ねない。
     画像の素材は使わず、SwiftUI の図形・`Canvas`・SF Symbols で描く
-  - 出荷するテーマの書体（Kaisei Decol）は `Shared/Resources/Fonts/` に置き、アプリと Widget Extension の `UIAppFonts` で登録する。書体を足したらオープンソースライセンスの画面（`OpenSourceLicense.all`）にも足す。見方は README の「テーマ」
+  - 出荷するテーマの書体（Kaisei Decol）は `Shared/Resources/Fonts/` に置き、アプリと Widget Extension の `UIAppFonts` で登録する。書体を足したらオープンソースライセンスの画面（`OpenSourceLicense.all`）にも足す。見方は `docs/design/themes.md` の「見方」
   - Form・List の行の地は `themeRowBackground()` でテーマのカードの地（`surface`）にする（システムの既定の地のままにしない）
   - 出荷するテーマの狙い・配色・書体・コントラストと、採用でしたこと・残っていること（デザインキャンバスなど）は `docs/design/themes.md`（テーマの仕様の正は `docs/spec/design/jirai-gothic.md`）
+  - 推し活のモチーフ（1.4.0 から。無料）: チケット（ホームの先頭のカード。`TicketShape`）・チェキ（`ChekiPhoto`）・缶バッジ（`canBadgeStyle(color:size:)`）・リボンの札（`RibbonLabel`）・「今日！」の札（`TodayPill`）。
+    部品は `OshiCon/Screens/Common/` に置き、アプリの画面だけで使う（`Shared/` の `OshiAvatar` とウィジェット・ライブアクティビティ・シェアのカードは変えない）。
+    世界観（地雷系・ゴシック）・推し色の役割・規則・文言は変えず、SwiftUI の図形で描く。決まりは `docs/design/themes.md` の「推し活のモチーフ」
+    - 推しの一覧は、1 位の推しを大きいカード（チェキ・「最推し！」のリボン・次の予定と残り日数・予定の件数）、2 位からを行（缶バッジ・次の予定と日付・残り日数）で出す。
+      推しごとの「次の予定」（当日とこれからの予定のうちいちばん近いもの。ピン留めは見ない）の規則は `OshiCon/Screens/Oshi/OshiListContent.swift`。
+      並べ替えの間は、カードをやめて今までのリスト（順位・名前・予定の件数）に切り替える（ドラッグでの入れ替えは `List` が要るため）
 - 推しの写真は、選んだら調整画面（拡大・縮小・移動・回転）で丸の範囲を決め、正方形に切り抜いた画像だけを保存する（スキーマは変えない）。仕様の正は `docs/spec/features/07-photo-crop.md`。コードの場所・テストの口（`-useTestPhoto`）・iOS だけの実装の参考は `docs/photo-crop.md`
 - 予定の通知（ローカル通知）は `OshiCon/Reminder/`。どの予定にいつ出すかの規則は `ReminderPlan`、文面は `ReminderContent`、予約・許可・押された通知は `ReminderScheduler`。
   設定はアプリ全体で 1 つ（UserDefaults。予定ごとには持たないのでスキーマは変えない）で、画面は `OshiCon/Screens/Settings/ReminderSettingsSection.swift`。
@@ -74,16 +80,24 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   共有シートには画像だけを渡す（`ShareCardImage` が Transferable）。会場は既定で載せず、写真は既定で載せる。透かしは catalog のキー「推し活カウントダウン」（App Store の名前のコロンより前）。
   共有シートの「画像を保存」のため Info.plist に `NSPhotoLibraryAddUsageDescription` を置く（`NSPhotoLibraryUsageDescription` は置かない）。
   仕様・テストの口（`OshiConTests/Share/`・`ShareCardUITests`・`eventDetail.share`・`shareCard.*`）は `docs/share-card.md`
-- Plus の着せ替え（背景の写真と推しの写真の飾り）は、規則・ストア・地の View が `OshiCon/Appearance/`、着せ替えの画面とホームの見本が `OshiCon/Screens/Appearance/`。
-  着せ替えの画面の見本は設定の Form の外に置き、縦向きの iPhone では上に固定、iPad・横向きでは左に並べる（並べ方と大きさは `AppearancePreviewLayout`。#269）。
+- Plus の着せ替え（背景の写真と推しの写真の飾り）は、規則・ストア・地の View が `OshiCon/Appearance/`、着せ替えの画面・見本（ホーム・予定の詳細・シェアのカード）・全画面の試着が `OshiCon/Screens/Appearance/`。
+  着せ替えの画面は、見本の舞台（横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、設定のトレー（タブ「背景」「飾り」）に分ける（#323）。
+  見本はスクロールする設定の外に置き、縦向きの iPhone では上に大きく、iPad・横向きでは左に並べる（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
+  タブを足すときは `AppearanceEditorTab` に case を足し、`AppearanceEditorTray` に中身を足す。選んでいるタブは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。
   効かせるのはホームと予定の詳細の地だけ（詳細は上の写真より下）で、`ThemeScreenBackground`（課金画面・シェアのカード・テーマの見本）は変えない。
-  設定（背景・飾りの ON/OFF、暗幕の濃さとぼかしの強さ、背景の写真のファイル名、飾りの濃さ・量・出さない推し）はアプリだけの UserDefaults（`AppStorageKey.appearance*`）に `AppearanceSettings` で、背景の写真は推しの写真と同じ置き場所（App Group）に置く（スキーマは変えない）。
+  設定（背景・飾りの ON/OFF、暗幕の濃さとぼかしの強さ、背景の写真のファイル名（共通と推しごと）、飾りの濃さ・量・出さない推し）はアプリだけの UserDefaults（`AppStorageKey.appearance*`）に `AppearanceSettings` で、背景の写真は推しの写真と同じ置き場所（App Group）に置く（スキーマは変えない）。
+  背景の写真は共通の 1 枚と推しごとの写真を持ち（#335）、画面の推し（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）の写真があればそれ、無ければ共通の写真を敷く（`AppearanceRendering.init(settings:isPlusUnlocked:oshiID:)`）。
+  「背景」のタブの「共通」と推しの枠で選び、推しを削除したらその推しの写真も消す（`OshiEditing.delete(oshiID:)`）。
   画面は `@Environment(AppearanceStore.self)` と `@Environment(\.isPlusUnlocked)` から `store.rendering(isPlusUnlocked:)`（`AppearanceRendering`。Plus でなければ標準）で描くものを決め、背景の写真は `store.photos` から読む（メモリ上のストアでは置き場所が違う）。
-  幕とぼかし（`AppearanceBackgroundStyle`）は着せ替えの画面の 2 つのスライダーで別々に変え、背景の推しが見えるよう、いちばん濃く・強くしても幕 0.6・ぼかし 10pt までにする（#264・#268）。文字の読みやすさは幕で守らない。背景の写真か飾りを描いているときは、地の上に直接描く文字（ホームの見出し・案内）の後ろにカードの地の色の板を敷いて 4.5:1 以上にする（`OshiCon/Appearance/AppearanceTextPlate.swift`。敷くかは `@Environment(\.isOverAppearancePhoto)`）。地の上に文字を足したら `appearanceTextPlate()` を付ける。幕は飾りを重ねるときだけ少し濃くする（`scrimOpacity(isDark:isDecorated:)`）。
+  幕とぼかし（`AppearanceBackgroundStyle`）は着せ替えの画面の 2 つのスライダーで別々に変え、背景の推しが見えるよう、いちばん濃く・強くしても幕 0.6・ぼかし 10pt までにする（#264・#268）。文字の読みやすさは幕で守らない。背景の写真か飾りを描いているときは、地の上に直接描く文字（ホームの案内）の後ろにカードの地の色の板を敷いて 4.5:1 以上にする（`OshiCon/Appearance/AppearanceTextPlate.swift`。敷くかは `@Environment(\.isOverAppearancePhoto)`）。地の上に文字を足したら `appearanceTextPlate()` を付ける（ホームの見出しはリボンの札 `RibbonLabel` で、自分の地を持つので付けない）。幕は飾りを重ねるときだけ少し濃くする（`scrimOpacity(isDark:isDecorated:)`）。
   飾りは、選んだ推し（既定はすべて）のうち写真のある推しの丸い写真を互い違いの並びで並べ、濃さ（10〜100%）と量（少なめ〜埋め尽くす）を着せ替えの画面のスライダーで変える（`OshiPhotoDecorationStyle`・`OshiPhotoDecorationLayout`。#266）。
   飾りも濃くできるので、板とホームの上の端のグラデーションは、背景の写真か飾りを描いているとき（`AppearanceRendering.drawsPhotosOnGround`）に掛ける。設定の「着せ替え」の行は Plus の行と同じく `PlusEntryPolicy.showsEntry(in:)` で出す（1.3.0 から App Store 版でも出す）。
-  メモリ上のストアでは別の UserDefaults と一時ディレクトリを起動のたびに空にして使い、ホームと詳細に描いているものを UI テストに見せる口（`home.appearance`・`eventDetail.appearance`。`AppearanceUITestMarker`）を置く。
-  仕様・コードの場所・テストの口（`AppearanceUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
+  メモリ上のストアでは別の UserDefaults と一時ディレクトリを起動のたびに空にして使い、ホームと詳細に描いているもの（共通の写真は `photo`、推しの写真は `oshiPhoto`）を UI テストに見せる口（`home.appearance`・`eventDetail.appearance`。`AppearanceUITestMarker`）を置く。
+  アプリアイコンの色替え（推し色の 12 色。#336）は、規則と色が `OshiCon/Appearance/AppIcon.swift`（`AppIconRule`・`AppIconPalette`）、ホーム画面のアイコンを合わせる係が `AppIconSynchronizer.swift`、タブの中身と見本が `OshiCon/Screens/Appearance/AppearanceIconSettings.swift`。
+  ピンクは主アイコン `OshiCon/AppIcon.icon`、ほかの 11 色は代替アイコン `OshiCon/AlternateAppIcons/AppIcon-<色>.icon`（`scripts/make-alternate-app-icons.py` で作る）で、名前は `Configs/Project.xcconfig` の `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`（Info.plist の `CFBundleAlternateIcons` は Xcode が書くので、手で書かない）。
+  ホーム画面のアイコンを替えるのは Plus のときだけで、出したいアイコンが今と違うときだけ、前面で `setAlternateIconName` を呼ぶ（替えるたびにシステムが利用者に知らせる）。解約・期限切れで主アイコンに戻し、選んだ色（`AppStorageKey.appearanceAppIcon`）は残す。
+  メモリ上のストアではシステムの API を呼ばず（`InMemoryAppIconSwitcher`）、UI テストはホーム画面のアイコンの色を `appearance.icon.homeScreen` で確かめる。
+  仕様・コードの場所・テストの口（`AppearanceUITests`・`AppearanceIconUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、
   Widget Extension が UserDefaults の `1C8F.1` だけを申告している（`PrivacyManifestTests` で確かめる）。App Group の UserDefaults に置くのは Plus が使えるかの判定の結果と期限だけ（`PlusStatusStorage`）。
@@ -129,7 +143,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   - 今ある無料の機能（数える・ウィジェット・通知・ライブアクティビティ・ロック画面）は有料に移さない。Plus が使えるのは、サブスクリプションが有効か、買い切りを買ったとき
   - 課金は StoreKit だけで行い、自前のサーバー・解析は使わない（通信しない方針はそのまま）。App のプライバシーは「データの収集なし」のまま
   - 解約・期限切れで見た目を標準に戻す。選んだ画像は消さずに残す（また入ったら戻る）
-  - 商品（productId・価格・12 言語の表示名）の正は `docs/app-store/in-app-purchases.json`。App Store Connect への登録はワークフロー「App Store In-App Purchases」（README の「課金の商品の登録」）。productId は一度作ると変えられない
+  - 商品（productId・価格・12 言語の表示名）の正は `docs/app-store/in-app-purchases.json`。App Store Connect への登録はワークフロー「App Store In-App Purchases」（`docs/app-store/in-app-purchases.md`）。productId は一度作ると変えられない
   - 審査ガイドライン 3.1.2(a)（続く価値）に備え、テーマや飾りを定期的に足していく
 - **シェア（1.3.0 から。無料）**: 予定の「あと○日」をカードの画像にして共有シートで渡す（端末の中で作り、通信しない）。透かし（アプリ名）は全員に小さく入れ、会場は既定で載せない
 - 技術: SwiftUI / SwiftData / `PhotosPicker` / WidgetKit + App Intents / Swift Testing（Unit）/ XCTest（UI テスト）。外部ライブラリは原則足さない
@@ -174,7 +188,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
 - コミット: `[type] 日本語の説明`（type は `feat` / `fix` / `refactor` / `chore` / `update`、補助的に `docs` / `test` / `ci`）。1 コミット = 1 つの論理的変更
 - PR タイトル: `【TYPE】日本語の説明`。本文は `.github/pull_request_template.md` に従い、Assignee に自分を設定する
 - コミットメッセージ・PR 本文・コメントに `Co-Authored-By` や「Generated with Claude Code」などの AI の帰属行を入れない
-- UI の見た目が変わる PR は、Simulator のスクリーンショットを `gh pr create --attach` で添付する（README の「PR 本文のスクリーンショット」）
+- UI の見た目が変わる PR は、Simulator のスクリーンショットを `gh pr create --attach` で添付する（`docs/pr-screenshots.md`）
 
 ## コードレビュー観点
 

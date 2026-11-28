@@ -75,17 +75,16 @@ final class OshiConUITests: XCTestCase {
     @MainActor
     func testTabsSwitchBetweenHomeOshiAndSettings() throws {
         let app = launch(hasCompletedOnboarding: true)
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
         assertShowsHome(app)
 
-        tabBar.buttons["推し"].tap()
+        app.selectTab("推し")
         XCTAssertTrue(app.navigationBars["推し"].waitForExistence(timeout: 2))
 
-        tabBar.buttons["設定"].tap()
+        app.selectTab("設定")
         XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 2))
 
-        tabBar.buttons["ホーム"].tap()
+        app.selectTab("ホーム")
         assertShowsHome(app)
     }
 
@@ -101,9 +100,7 @@ final class OshiConUITests: XCTestCase {
     @MainActor
     func testRegisterEditAndDeleteOshi() throws {
         let app = launch(hasCompletedOnboarding: true)
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        tabBar.buttons["推し"].tap()
+        app.selectTab("推し")
         XCTAssertTrue(app.staticTexts["推しを登録しよう"].waitForExistence(timeout: 2))
 
         // 登録する
@@ -144,9 +141,7 @@ final class OshiConUITests: XCTestCase {
     @MainActor
     func testReorderOshis() throws {
         let app = launch(hasCompletedOnboarding: true, arguments: ["-seedSampleData"])
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        tabBar.buttons["推し"].tap()
+        app.selectTab("推し")
         let rows = app.buttons.matching(identifier: "oshiList.row")
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(rows.element(boundBy: 0).label.contains("LUMINA"))
@@ -172,9 +167,11 @@ final class OshiConUITests: XCTestCase {
         let cells = app.cells.containing(.button, identifier: "oshiList.row")
         let handle = cells.element(boundBy: 2).coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
         let top = cells.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.2))
-        handle.press(forDuration: 0.5, thenDragTo: top)
+        // ゆっくり引き、いちばん上で止めてから離す。遅い CI の Simulator では、着いてすぐ指を離すと、
+        // ほかの行がよける前に落ちて 2 位に入った（#317）。落とした後に一覧が並べ替えた順になるまでも、4 秒ほどかかった
+        handle.press(forDuration: 0.5, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 1)
         let first = rows.element(boundBy: 0)
-        let deadline = Date().addingTimeInterval(5)
+        let deadline = Date().addingTimeInterval(10)
         while !first.label.contains("レオ"), Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.2))
         }
@@ -188,7 +185,7 @@ final class OshiConUITests: XCTestCase {
         XCTAssertTrue(guide.waitForNonExistence(timeout: 2))
 
         // ホームの推しの絞り込みも、並べ替えた順になる
-        tabBar.buttons["ホーム"].tap()
+        app.selectTab("ホーム")
         let leo = app.buttons["レオ"]
         XCTAssertTrue(leo.waitForExistence(timeout: 5))
         XCTAssertLessThan(leo.frame.minX, app.buttons["LUMINA"].frame.minX)
@@ -197,9 +194,7 @@ final class OshiConUITests: XCTestCase {
     @MainActor
     func testSettingsShowsPastEventsToggleAndLicenses() throws {
         let app = launch(hasCompletedOnboarding: true)
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        tabBar.buttons["設定"].tap()
+        app.selectTab("設定")
         XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 2))
 
         let showsPast = app.switches.matching(NSPredicate(format: "label CONTAINS %@", "終わった予定も表示する")).firstMatch
@@ -222,9 +217,7 @@ final class OshiConUITests: XCTestCase {
     @MainActor
     func testSettingsReminderTimings() throws {
         let app = launch(hasCompletedOnboarding: true)
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 5))
-        tabBar.buttons["設定"].tap()
+        app.selectTab("設定")
         XCTAssertTrue(app.navigationBars["設定"].waitForExistence(timeout: 2))
 
         // 既定は通知を ON にし、5 つのタイミングをすべて出す
@@ -246,12 +239,9 @@ final class OshiConUITests: XCTestCase {
         app.swipeDown()
         app.swipeDown()
         scrollIntoView(reminders, in: app, upward: false)
-        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        reminders.waitUntilStill()
         XCTAssertTrue(reminders.isHittable)
-        reminders.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        let turnedOff = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "0"), object: reminders)
-        XCTAssertEqual(XCTWaiter().wait(for: [turnedOff], timeout: 2), .completed)
-        XCTAssertEqual(reminders.value as? String, "0")
+        reminders.setSwitch(to: "0")
         XCTAssertTrue(app.switches["settings.reminderTiming.thirtyDaysBefore"].waitForNonExistence(timeout: 2))
         XCTAssertFalse(app.datePickers.firstMatch.exists)
     }
@@ -358,5 +348,43 @@ final class OshiConUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["まだ予定がありません"].waitForExistence(timeout: 3))
         // 詳細から戻っても、バーにタイトルの文字は出ない
         assertShowsHome(app)
+    }
+
+    /// iPad のサイドバーで、予定の詳細を開いたまま推し・設定に切り替えても落ちない（#331）。ホームに戻ると最初の画面になる。
+    /// サイドバーは iPad の広い画面だけなので、iPhone（CI の Simulator）では飛ばす
+    @MainActor
+    func testSidebarSwitchWhileEventDetailIsOpen() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "サイドバーは iPad の広い画面だけ")
+        let app = launch(hasCompletedOnboarding: true, arguments: ["-seedSampleData"])
+        let featured = app.buttons["home.featuredEvent"].firstMatch
+        XCTAssertTrue(featured.waitForExistence(timeout: 5))
+        featured.tap()
+        XCTAssertTrue(app.buttons["eventDetail.pin"].waitForExistence(timeout: 5))
+
+        selectSidebarItem(at: 1, in: app)
+        XCTAssertTrue(app.buttons["oshiList.row"].firstMatch.waitForExistence(timeout: 5))
+        selectSidebarItem(at: 2, in: app)
+        XCTAssertTrue(app.switches["settings.reminders"].waitForExistence(timeout: 5))
+
+        selectSidebarItem(at: 0, in: app)
+        XCTAssertTrue(featured.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["eventDetail.pin"].exists)
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    /// サイドバーの `index` 番目（ホーム・推し・設定の順）を押す。行の ID（`sidebar.<タブ>`）で探す。
+    /// 並びの位置では探さない（右の列の一覧もセルを持つので、取り違える）。縦向きでサイドバーが隠れていたら出してから押す
+    @MainActor
+    private func selectSidebarItem(at index: Int, in app: XCUIApplication) {
+        // 行の ID は、行の文字にもアイコンの画像にも付く（画像は押せない）ので、文字を探す
+        let item = app.staticTexts["sidebar.\(["home", "oshi", "settings"][index])"].firstMatch
+        if !(item.exists && item.isHittable) {
+            let toggle = app.buttons["ToggleSidebar"].firstMatch
+            if toggle.exists {
+                toggle.tap()
+            }
+        }
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
     }
 }
