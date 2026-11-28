@@ -52,6 +52,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   - テーマのピンク（地・装飾・アクセント）は、推しの一覧のいちばん上の推し（1 位の推し）の推し色で染める（`AppTheme.shipping(themeColor:)`。#209。無料）。
     アプリは `RootView`、ホーム画面のウィジェットはエントリで染めたテーマを入れる。推しがいない・1 位がピンクなら元の配色のまま。染め方とコントラストは `docs/design/themes.md` の「テーマカラー」
   - 推し色の役割（先頭のカードの塗り・写真が無いときの模様の色・残り日数の文字・印）はテーマで置き換えない。テーマが変えるのは地・形・装飾・書体と、推し色の文字を地に合わせる割合（`OshiColor.text(in:)` など）だけ。
+    ただし Plus の着せ替えの「カード」のタブで使う人が選んだときだけ、ホームの先頭のカードの塗りをガラス・推しの写真にする（#348。下の「Plus の着せ替え」）
     写真が無いときの模様（出荷するテーマは十字とハート）は、推し色で塗ることを変えずに形だけテーマで変えられる（`ThemePhotoPlaceholder`）
     推し色の文字が地とカードの上で 4.5:1 以上（`PaletteContrastTests` が出荷するテーマと 12 色で染めたテーマで回る）
   - 日本語の本文だけテーマの書体にし、ほかの言語はシステムの書体（`AppFont.usesBundledTextFace(locale:)`）
@@ -97,6 +98,9 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   ピンクは主アイコン `OshiCon/AppIcon.icon`、ほかの 11 色は代替アイコン `OshiCon/AlternateAppIcons/AppIcon-<色>.icon`（`scripts/make-alternate-app-icons.py` で作る）で、名前は `Configs/Project.xcconfig` の `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`（Info.plist の `CFBundleAlternateIcons` は Xcode が書くので、手で書かない）。
   ホーム画面のアイコンを替えるのは Plus のときだけで、出したいアイコンが今と違うときだけ、前面で `setAlternateIconName` を呼ぶ（替えるたびにシステムが利用者に知らせる）。解約・期限切れで主アイコンに戻し、選んだ色（`AppStorageKey.appearanceAppIcon`）は残す。
   メモリ上のストアではシステムの API を呼ばず（`InMemoryAppIconSwitcher`）、UI テストはホーム画面のアイコンの色を `appearance.icon.homeScreen` で確かめる。
+  カードの見た目（#348）は、ホームの先頭の予定のカードを推し色（既定）・ガラス・推しの写真から選び（推しの写真の無い予定は推し色）、透け具合と「一覧のカードも透かす」を選ぶ。効くのはホームと見本のホームだけ（予定の詳細・シェアのカード・ウィジェットは変えない）。
+  設定と規則は `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardStyle`。`AppearanceSettings.cardStyle`・`AppearanceRendering.card`）、描くのは `OshiCon/Screens/Home/HomeCardAppearance.swift`（Environment の `appearanceCardStyle` をホームと見本のホームが入れる）、タブの中身は `AppearanceCardSettings.swift`。
+  後ろがどんな色でもカードの上の文字が 4.5:1 以上になるよう、文字の後ろ（カードの地）を自動で濃くする（`AppearanceCardContrast`。`AppearanceCardContrastTests` が 12 色・テーマ・ライトとダーク・透け具合で回る）。透かした一覧のカードでは推し色の残り日数をカードの地の色の札に載せる。UI テストの口はホームの `home.appearance` の `cardGlass`・`cardPhoto`・`listGlass`。
   仕様・コードの場所・テストの口（`AppearanceUITests`・`AppearanceIconUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、
