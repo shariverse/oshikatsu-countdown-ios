@@ -225,6 +225,42 @@ struct AppearancePreviewTests {
         }
     }
 
+    @Test("ホームの見本の読み上げは、カードの見た目を変えているときだけ、見た目・透け具合・一覧のカードを透かすかを足す")
+    func accessibilityValueOfCard() {
+        let glass = AppearanceRendering(
+            backgroundPhoto: nil,
+            decoration: nil,
+            card: AppearanceCardStyle(look: .glass, transparency: 0.4, isListTranslucent: true)
+        )
+        #expect(
+            AppearancePreview.accessibilityValue(of: glass, kind: .home, locale: DomainFixtures.japanese)
+                == "背景の写真なし、推しの写真の飾りなし、カードの見た目 ガラス、透け具合 40%、一覧のカードも透かす"
+        )
+        #expect(
+            AppearancePreview.accessibilityValue(of: glass, kind: .home, locale: DomainFixtures.english)
+                == "No background photo, No oshi photo decorations, Card look Glass, Transparency 40%, Make list cards translucent too"
+        )
+        // 推しの写真は透け具合が効かないので伝えない
+        let photoCard = AppearanceRendering(
+            backgroundPhoto: nil,
+            decoration: nil,
+            card: AppearanceCardStyle(look: .oshiPhoto, transparency: 0.9)
+        )
+        #expect(
+            AppearancePreview.accessibilityValue(of: photoCard, kind: .home, locale: DomainFixtures.japanese)
+                == "背景の写真なし、推しの写真の飾りなし、カードの見た目 推しの写真"
+        )
+        // カードの見た目が効かない予定の詳細とシェアのカードの見本では伝えない
+        #expect(
+            AppearancePreview.accessibilityValue(of: glass, kind: .eventDetail, locale: DomainFixtures.japanese)
+                == "背景の写真なし、推しの写真の飾りなし"
+        )
+        #expect(AppearancePreview.accessibilityValue(of: glass, kind: .share, locale: DomainFixtures.japanese) == "背景の写真なし")
+        #expect(AppearancePreview.Kind.home.showsCardStyle)
+        #expect(!AppearancePreview.Kind.eventDetail.showsCardStyle)
+        #expect(!AppearancePreview.Kind.share.showsCardStyle)
+    }
+
     @Test("暗幕・ぼかし・濃さ・量は百分率で読む（端数は丸める）")
     func percentText() {
         #expect(AppearancePreview.percentText(0.4, locale: DomainFixtures.japanese) == "40%")
