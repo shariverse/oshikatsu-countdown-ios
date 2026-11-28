@@ -108,7 +108,7 @@
       duo: { screens: ["home-screen"], overlays: "duoHome" } },
     { palette: "light", layout: "single", screens: ["oshi-list"], callout: "topOshi" },
     { palette: "chocomint", layout: "trio", screens: ["theme-2", "theme-1", "theme-3"] },
-    { palette: "red", layout: "pair", screens: ["appearance-tryon", "appearance-editor"], plus: true },
+    { palette: "red", layout: "pair", screens: ["appearance-editor", "appearance-tryon"], plus: true },
     { palette: "purple", layout: "pair", screens: ["appearance-icon", "appearance-oshi-home"], plus: true },
     { palette: "green", layout: "single", screens: ["home-screen"], overlays: "photoWidgets", island: false, plus: true },
     { palette: "light", layout: "single", screens: ["share-card"] },
@@ -219,7 +219,7 @@
       return [center];
     }
     if (slide.layout === "pair") {
-      // 左の前に着せ替えたホーム、右の後ろに着せ替えの画面
+      // 左の前に 1 つ目の画面（着せ替えの画面など）、右の後ろに 2 つ目の画面
       const width = fit(W * 0.7, available * 0.93);
       const y = top + Math.max(0, (available * 0.93 - width / aspect) / 2);
       const front = device(images[0], W / 2 - width * 0.24, y, width, 2, -3, frame);
