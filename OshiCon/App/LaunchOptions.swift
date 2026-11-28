@@ -217,6 +217,10 @@ nonisolated enum AppStorageKey {
     static let appearanceDecorationAmount = "appearanceDecorationAmount"
     /// 着せ替え: 飾りに出さない推しの id（UUID の文字列の配列。既定は空で、すべての推しを出す）。
     static let appearanceDecorationExcludedOshis = "appearanceDecorationExcludedOshis"
+    /// 着せ替え: 飾りの形（`OshiPhotoDecorationShape` の生の値。既定は丸 `circle`）。
+    static let appearanceDecorationShape = "appearanceDecorationShape"
+    /// 着せ替え: 飾りの並べ方（`OshiPhotoDecorationArrangement` の生の値。既定は「ならべる」`grid`）。
+    static let appearanceDecorationArrangement = "appearanceDecorationArrangement"
     /// 着せ替え: 推しごとの背景の写真のファイル名（推しの id の UUID の文字列 → `OshiPhotoLibrary` の中のファイル名の辞書。写真を選んだ推しだけ。既定は空）。
     static let appearanceOshiBackgroundPhotos = "appearanceOshiBackgroundPhotos"
     /// 着せ替え: ホーム画面のアプリアイコンの色（`OshiColor` の生の値。`AppIconRule`。既定はピンク）。
