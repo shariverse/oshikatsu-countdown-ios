@@ -86,12 +86,13 @@ nonisolated struct AppearanceCardStyle: Equatable, Sendable {
 
 /// 着せ替えのカード（先頭の予定のカード・一覧のカード）の上の文字を読めるようにする規則。画面から切り離してテストする（`AppearanceCardContrastTests`）。
 ///
-/// カードの後ろには、背景の写真・推しの丸い写真の飾り・テーマの地のどれもが来る（ぼかしの `Material` も挟む）。写真の色は決まらないので、
-/// 後ろがどんな色（真っ白から真っ黒まで）でも、カードの上の文字が 4.5:1 以上になるよう、文字の後ろ（カードの地）を自動で濃くする。
-/// 色を混ぜる計算はチャンネルごとの重み付きの平均なので、後ろが白のときと黒のときの両方で 4.5:1 以上で、
-/// 文字より明るいか暗いかがそろっていれば、その間のどの色でも 4.5:1 以上になる（`passes(text:on:)`）。
+/// カードの後ろには、背景の写真・推しの丸い写真の飾り・テーマの地のどれもが来る（ガラスと一覧のカードは、それを小さくぼかして映す）。写真の色は決まらないので、
+/// 後ろがどんな色（真っ白から真っ黒まで）でも、カードの上の文字が 4.5:1 以上になるようにする。
+/// 地の色はどのチャンネルも後ろの色のチャンネルについて増える（減らない）ので、明るさ（相対輝度）がいちばん大きくなるのは後ろが白、
+/// いちばん小さくなるのは後ろが黒のとき。両方で 4.5:1 以上で、文字より明るいか暗いかがそろっていれば、どの色の後ろでも 4.5:1 以上になる（`passes(text:on:)`）。
 ///
-/// - ガラス: 推し色の塗りを透け具合に応じて薄くし（`glassFillOpacity`）、その上に黒を重ねて白い文字を読めるようにする（`glassShadeOpacity`）
+/// - ガラス: 後ろを白へ寄せてから、推し色の塗りを掛け合わせる（乗算。`glassGround`）。どのチャンネルも推し色の塗りより明るくならないので、
+///   白い文字は推し色の塗りの上（4.5:1 以上。`PaletteContrastTests`）と同じかそれ以上のコントラストになる。黒は重ねない
 /// - 推しの写真: 写真の上に暗いグラデーションを重ねる。デザインの濃さより、白い文字に要る濃さ（`photoShadeMinimum`）が濃ければそこまで濃くする
 /// - 一覧のカード: カードの地の色の不透明度に下限（`minimumListSurfaceOpacity`）を付ける。推し色の残り日数は、カードの地の色の札に載せる（`HomeEventRow`）
 nonisolated enum AppearanceCardContrast {
@@ -100,8 +101,12 @@ nonisolated enum AppearanceCardContrast {
     /// 後ろに来うる色の端。どちらでも 4.5:1 以上なら、その間のどの色でも 4.5:1 以上。
     static let backdropExtremes: [RGBColor] = [.white, .black]
 
-    /// 透け具合がいちばん大きいときの、推し色の塗り（ガラス）とカードの地の色（一覧）の不透明度。推し色が分かるだけ残す。
+    /// 透け具合がいちばん大きいときの、推し色の塗りを残す割合（ガラス）とカードの地の色の不透明度（一覧）。推し色が分かるだけ残す。
     static let minimumFillOpacity = 0.2
+    /// ガラスのカードの後ろに掛けるぼかしの半径（pt。デザイン案の `backdrop-filter: blur(10px)`）。後ろの写真の色と形が分かる強さにとどめる。
+    static let glassBlurRadius: CGFloat = 10
+    /// 透かした一覧のカードの後ろに掛けるぼかしの半径（pt。デザイン案の `backdrop-filter: blur(12px)`）。
+    static let listBlurRadius: CGFloat = 12
     /// ガラス・推しの写真のカードの札（「ピン留め」・予定の種類）の地に重ねる黒の不透明度。
     /// 推し色のカードは白を重ねるが、文字の後ろを明るくすると読みにくくなるので、透かす・写真を敷くカードでは黒を重ねる。
     static let darkTagPlateOpacity = 0.2
@@ -129,26 +134,23 @@ nonisolated enum AppearanceCardContrast {
 
     // MARK: - ガラス
 
-    /// ガラスのカードの推し色の塗りの不透明度。
-    static func glassFillOpacity(transparency: Double) -> Double {
+    /// ガラスのカードで、後ろ（ぼかした地）に重ねる白の不透明度。後ろの色を白へ寄せる割合で、透け具合 0 で 1（推し色の塗りのまま）、
+    /// いちばん透けて `minimumFillOpacity`（後ろが真っ黒でも推し色の塗りの明るさを 2 割残す）。
+    static func glassLiftOpacity(transparency: Double) -> Double {
         fillOpacity(transparency: transparency)
     }
 
-    /// ガラスのカードで、推し色の塗りの上に重ねる黒の不透明度。後ろがどんな色でも白い文字が 4.5:1 以上になるいちばん薄い濃さ（0.01 刻みに切り上げる）。
-    /// 透けない（透け具合 0）なら推し色の塗りのままで読めるので 0。
-    static func glassShadeOpacity(color: OshiColor, transparency: Double) -> Double {
-        smallestValue { shade in
-            passes(text: .white, on: glassGrounds(color: color, transparency: transparency, shade: shade))
-        }
+    /// 後ろの色 `backdrop` の上の、ガラスのカードの地の色。後ろを白へ `glassLiftOpacity` だけ寄せてから、推し色の塗りを掛け合わせる（乗算）。
+    /// 推し色の色ガラス越しに後ろを見る形で、後ろの写真の明暗と色の違いを映したまま、どのチャンネルも推し色の塗りより明るくならない。
+    static func glassGround(color: OshiColor, transparency: Double, backdrop: RGBColor) -> RGBColor {
+        let lifted = backdrop.mixed(with: .white, fraction: glassLiftOpacity(transparency: transparency))
+        let fill = color.rgb
+        return RGBColor(red: fill.red * lifted.red, green: fill.green * lifted.green, blue: fill.blue * lifted.blue)
     }
 
-    /// ガラスのカードの文字の後ろの色（後ろが白のときと黒のとき）。`shade` を省くと、自動で決めた濃さ（`glassShadeOpacity`）。
-    static func glassGrounds(color: OshiColor, transparency: Double, shade: Double? = nil) -> [RGBColor] {
-        let fill = glassFillOpacity(transparency: transparency)
-        let shade = shade ?? glassShadeOpacity(color: color, transparency: transparency)
-        return backdropExtremes.map { backdrop in
-            backdrop.mixed(with: color.rgb, fraction: fill).mixed(with: .black, fraction: shade)
-        }
+    /// ガラスのカードの文字の後ろの色（後ろが白のときと黒のとき）。
+    static func glassGrounds(color: OshiColor, transparency: Double) -> [RGBColor] {
+        backdropExtremes.map { glassGround(color: color, transparency: transparency, backdrop: $0) }
     }
 
     // MARK: - 推しの写真

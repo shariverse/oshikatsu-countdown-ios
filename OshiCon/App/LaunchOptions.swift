@@ -138,6 +138,21 @@ nonisolated enum LaunchOptions {
         usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleTranslucentListArgument)
     }
 
+    /// 着せ替えのカードの透け具合を入れておく（`-sampleCardTransparency 1` のように 0〜1 の数を続ける。スクリーンショット）。
+    /// メモリ上のストアのときだけ効く。範囲の外の値は、入れるときに範囲に収める（`AppearanceCardStyle`）。
+    static let sampleCardTransparencyArgument = "-sampleCardTransparency"
+
+    static var sampleCardTransparency: Double? {
+        sampleCardTransparency(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleCardTransparency(arguments: [String]) -> Double? {
+        guard arguments.contains(inMemoryStoreArgument) else {
+            return nil
+        }
+        return value(after: sampleCardTransparencyArgument, in: arguments).flatMap(Double.init)
+    }
+
     /// メモリ上のストアでも、見本の予定の当日のライブアクティビティを実際に出す（App Store 用スクリーンショット。ロック画面と Dynamic Island を撮る）。
     /// 見本を入れるときだけ効く。見本を入れて、この引数を渡さないときは、前に出したものを終える（ほかの画面に Dynamic Island が写らないように）。
     static let sampleLiveActivityArgument = "-sampleLiveActivity"

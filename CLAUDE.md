@@ -101,7 +101,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   メモリ上のストアではシステムの API を呼ばず（`InMemoryAppIconSwitcher`）、UI テストはホーム画面のアイコンの色を `appearance.icon.homeScreen` で確かめる。
   カードの見た目（#348）は、ホームの先頭の予定のカードを推し色（既定）・ガラス・推しの写真から選び（推しの写真の無い予定は推し色）、透け具合と「一覧のカードも透かす」を選ぶ。効くのはホームと見本のホームだけ（予定の詳細・シェアのカード・ウィジェットは変えない）。
   設定と規則は `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardStyle`。`AppearanceSettings.cardStyle`・`AppearanceRendering.card`）、描くのは `OshiCon/Screens/Home/HomeCardAppearance.swift`（Environment の `appearanceCardStyle` をホームと見本のホームが入れる）、タブの中身は `AppearanceCardSettings.swift`。
-  後ろがどんな色でもカードの上の文字が 4.5:1 以上になるよう、文字の後ろ（カードの地）を自動で濃くする（`AppearanceCardContrast`。`AppearanceCardContrastTests` が 12 色・テーマ・ライトとダーク・透け具合で回る）。透かした一覧のカードでは推し色の残り日数をカードの地の色の札に載せる。UI テストの口はホームの `home.appearance` の `cardGlass`・`cardPhoto`・`listGlass`。
+  ガラスと透かした一覧のカードは、ホームの地をカードの中に同じ位置で描き直して小さくぼかす（`Material` は色が濁るので使わない。#368）。後ろがどんな色でもカードの上の文字が 4.5:1 以上になるよう、ガラスは推し色の塗りを掛け合わせ（乗算。推し色の塗りより明るくならない）、一覧のカードは地の色の濃さに下限を付ける（`AppearanceCardContrast`。`AppearanceCardContrastTests` が 12 色・テーマ・ライトとダーク・透け具合で回る）。透かした一覧のカードでは推し色の残り日数をカードの地の色の札に載せる。UI テストの口はホームの `home.appearance` の `cardGlass`・`cardPhoto`・`listGlass`。
   仕様・コードの場所・テストの口（`AppearanceUITests`・`AppearanceIconUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、

@@ -96,6 +96,8 @@ private struct AppearanceCardLookChoice: View {
     private static let stackedSampleWidth: CGFloat = 96
     /// 見本の角の丸み（pt）。
     private static let cornerRadius: CGFloat = 12
+    /// ガラスの見本の後ろのぼかし（pt）。見本はホームのカードの 5 分の 1 ほどの大きさなので、ホームのぼかし（`glassBlurRadius`）もその割合にする。
+    private static let glassBlurRadius = AppearanceCardContrast.glassBlurRadius / 5
 
     var body: some View {
         Button(action: action) {
@@ -138,16 +140,17 @@ private struct AppearanceCardLookChoice: View {
                 color.fill
                 number
             case .glass:
-                // 後ろに写真（無ければテーマの模様）を置き、内側にガラスのカードを重ねる
+                // 後ろに写真（無ければテーマの模様）を置き、内側だけを、同じ写真に推し色を掛け合わせたガラスのカードの塗りにする
                 photoOrPattern
-                FeaturedCardGround(
-                    look: .glass,
-                    color: color,
-                    oshi: oshi,
-                    transparency: transparency,
-                    shape: RoundedRectangle(cornerRadius: 8)
-                )
-                .padding(7)
+                ZStack {
+                    photoOrPattern
+                }
+                .blur(radius: Self.glassBlurRadius, opaque: true)
+                .appearanceGlassTint(color: color, transparency: transparency)
+                .mask {
+                    RoundedRectangle(cornerRadius: 8)
+                        .padding(7)
+                }
                 number
             case .oshiPhoto:
                 photoOrPattern
