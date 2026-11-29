@@ -69,7 +69,7 @@ while IFS= read -r -u 3 language; do
   # 書き出したファイル名は UUID なので、添付の名前（「detail_0_…」）で探し、creative.html が読む screens/<言語>/<名前>.png として置く。
   # ホームはライトの外観のもの（暗い地の上で、中央の端末を目立たせる）
   mkdir -p "$WORK/screens/$language"
-  for name in home-light detail oshi-list share-card appearance-home; do
+  for name in home detail oshi-list share-card appearance-home; do
     file=$(jq -r --arg name "$name" '[.[].attachments[] | select(.suggestedHumanReadableName | startswith($name + "_"))][0].exportedFileName // empty' "$manifest")
     if [[ -z "$file" ]]; then
       echo "${manifest} に ${name} の画面がありません" >&2

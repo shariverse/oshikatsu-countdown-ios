@@ -21,6 +21,7 @@ import XCTest
 /// 言語は `APP_STORE_LANGUAGE`（`-AppleLanguages` の値）と `APP_STORE_LOCALE`（`-AppleLocale` の値）で受け取る。
 /// 表示サイズ（`APP_IPHONE_67` など）は `APP_STORE_DISPLAY_TYPE` で受け取る（iPhone Duo ではロック画面を確かめない）。
 /// 文言は言語で変わるので、要素はアクセシビリティ ID と並びの位置で探す。
+/// Plus の着せ替えの画面と、画面の上に大きく重ねる部分の位置（`attachFrames`）は `AppStoreScreenshotTests+Appearance.swift`。
 /// 戻るボタンやサイドバーの並びは iPhone と iPad で違うので、画面ごとに起動し直してから開く。
 final class AppStoreScreenshotTests: XCTestCase {
     override func setUpWithError() throws {
@@ -32,7 +33,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     }
 
     /// 画面が出るのを待つ秒数。CI や重い Mac では、起動したばかりのアプリの最初の画面が 5 秒では出ないことがある
-    private static let timeout: TimeInterval = 30
+    static let timeout: TimeInterval = 30
 
     /// 1 位の推しを替えて撮るテーマの色（`SampleData.Role` の生の値）。ピンク（既定の 1 位）に偏らないよう、ほかの 3 色にする。
     private static let themeRoles = ["singer", "voice-actor", "streamer"]
@@ -42,6 +43,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     func testCaptureScreensInApp() throws {
         captureScreensInApp()
         capturePlusAppearance()
+        captureOshiBackground()
     }
 
     /// アプリの外の面（ホーム画面・ロック画面）。ステータスバーを上書きしているとロック画面の日付が 1 月 1 日になるので、
@@ -62,17 +64,8 @@ final class AppStoreScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["eventDetail.pin"].waitForExistence(timeout: Self.timeout))
         capture("detail")
 
-        // 画像でシェア: ピン留めのライブ
-        app = launch()
-        let featured = featuredCard(in: app)
-        XCTAssertTrue(featured.waitForExistence(timeout: Self.timeout))
-        featured.tap()
-        let share = app.buttons["eventDetail.share"]
-        XCTAssertTrue(share.waitForExistence(timeout: Self.timeout))
-        share.tap()
-        // シートが上がりきり、カードの写真が描かれるのを待つ
-        Thread.sleep(forTimeInterval: 2)
-        capture("share-card")
+        // 画像でシェア: ピン留めのライブ（地の色がわかるようライトの外観）
+        captureShareCard()
 
         // 推し色のテーマ: 1 位の推しを替えて、ライトの外観のホームを 3 色撮る
         for (index, role) in Self.themeRoles.enumerated() {
@@ -82,36 +75,24 @@ final class AppStoreScreenshotTests: XCTestCase {
             capture("theme-\(index + 1)")
         }
 
-        // 推しの一覧
-        app = launch()
-        XCTAssertTrue(featuredCard(in: app).waitForExistence(timeout: Self.timeout))
-        openSection(.oshi, in: app)
-        XCTAssertTrue(app.buttons["oshiList.row"].firstMatch.waitForExistence(timeout: Self.timeout))
-        capture("oshi-list")
-
-        // ライトの外観のホーム
+        // 推しの一覧（ライトの外観）。1 位の推しのカードを大きく重ねるため、その位置を残す
         app = launch(["-colorScheme", "light"])
         XCTAssertTrue(featuredCard(in: app).waitForExistence(timeout: Self.timeout))
-        capture("home-light")
-    }
-
-    /// Plus の着せ替え。
-    @MainActor
-    private func capturePlusAppearance() {
-        // Plus: 着せ替え（背景の写真と飾り）のホームと、着せ替えの画面
-        let app = launch(["-sampleAppearance"], plus: true)
-        XCTAssertTrue(featuredCard(in: app).waitForExistence(timeout: Self.timeout))
-        XCTAssertTrue(app.descendants(matching: .any)["home.appearance"].firstMatch.waitForExistence(timeout: Self.timeout))
-        // 背景の写真の取り込みと、ぼかしが描かれるのを待つ
-        Thread.sleep(forTimeInterval: 2)
-        capture("appearance-home")
-        openSection(.settings, in: app)
-        let appearanceRow = app.buttons["settings.appearance"]
-        XCTAssertTrue(appearanceRow.waitForExistence(timeout: Self.timeout))
-        appearanceRow.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["appearance.preview"].firstMatch.waitForExistence(timeout: Self.timeout))
+        openSection(.oshi, in: app)
+        let topOshi = app.buttons["oshiList.row"].firstMatch
+        XCTAssertTrue(topOshi.waitForExistence(timeout: Self.timeout))
+        // チェキの写真が描かれるのを待つ
         Thread.sleep(forTimeInterval: 1)
-        capture("appearance-settings")
+        capture("oshi-list")
+        attachFrames("oshi-list-frames", ["topOshi": topOshi])
+
+        // ホーム（チケットのカード）。先頭のカードを大きく重ねるため、その位置を残す
+        app = launch()
+        let home = featuredCard(in: app)
+        XCTAssertTrue(home.waitForExistence(timeout: Self.timeout))
+        Thread.sleep(forTimeInterval: 1)
+        capture("home")
+        attachFrames("home-frames", ["featured": home])
     }
 
     /// アプリの外の面。
@@ -295,7 +276,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     /// `plus` のときは、Plus を使える状態にする（`-plusUnlocked`）。
     /// 見本の推しには、このテストのバンドルにある写真（`SampleOshiPhotos/`）を付ける（`OSHICON_SAMPLE_OSHI_PHOTOS`）。
     @MainActor
-    private func launch(_ extraArguments: [String] = [], plus: Bool = false) -> XCUIApplication {
+    func launch(_ extraArguments: [String] = [], plus: Bool = false) -> XCUIApplication {
         let environment = ProcessInfo.processInfo.environment
         let language = environment["APP_STORE_LANGUAGE"] ?? "ja"
         let locale = environment["APP_STORE_LOCALE"] ?? "ja_JP"
@@ -330,12 +311,12 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     /// 先頭のカード（ピン留めした予定へのリンク）。
     @MainActor
-    private func featuredCard(in app: XCUIApplication) -> XCUIElement {
+    func featuredCard(in app: XCUIApplication) -> XCUIElement {
         app.buttons["home.featuredEvent"].firstMatch
     }
 
     /// タブ（並びは AppTab と同じ）。
-    private enum Section: Int {
+    enum Section: Int {
         case home
         case oshi
         case settings
@@ -352,7 +333,7 @@ final class AppStoreScreenshotTests: XCTestCase {
 
     /// iPhone はタブバー、iPad はサイドバー、iPhone Duo（iOS 27）は縦のタブで切り替える。サイドバーが隠れていたら出してから押す。
     @MainActor
-    private func openSection(_ section: Section, in app: XCUIApplication) {
+    func openSection(_ section: Section, in app: XCUIApplication) {
         let tabBar = app.tabBars.firstMatch
         if tabBar.exists {
             tabBar.buttons.element(boundBy: section.rawValue).tap()
@@ -392,7 +373,7 @@ final class AppStoreScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func capture(_ name: String) {
+    func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -416,19 +397,36 @@ private extension AppStoreScreenshotTests {
         return false
     }
 
+    /// ホーム画面のアイコンの位置（ポイント）とラベル。
+    struct HomeScreenIcon {
+        let frame: CGRect
+        let label: String
+    }
+
     /// 画面の中にあるホーム画面のアイコン（ほかのページのアイコンは除く）。ドックのアイコンも含む。
+    /// springboard のスナップショットから 1 回で読む（`icons.allElementsBoundByIndex` で 1 つずつ読むと、iOS 27.0 の Simulator では
+    /// 並びの番号で引き直せないアイコンがあり、`Failed to get matching snapshot` で落ちた）
     @MainActor
-    func iconsOnScreen(of springboard: XCUIApplication) -> [XCUIElement] {
+    func iconsOnScreen(of springboard: XCUIApplication) -> [HomeScreenIcon] {
         let bounds = CGRect(origin: .zero, size: XCUIScreen.main.screenshot().image.size)
-        return springboard.icons.allElementsBoundByIndex.filter { icon in
-            !icon.frame.isEmpty && bounds.contains(icon.frame)
+        guard let root = try? springboard.snapshot() else {
+            return []
         }
+        var icons: [HomeScreenIcon] = []
+        var pending: [any XCUIElementSnapshot] = [root]
+        while let node = pending.popLast() {
+            if node.elementType == .icon, !node.frame.isEmpty, bounds.contains(node.frame) {
+                icons.append(HomeScreenIcon(frame: node.frame, label: node.label))
+            }
+            pending.append(contentsOf: node.children)
+        }
+        return icons
     }
 
     /// アイコンの並びのアイコン。docs/app-store/screenshots/screenshots.html の `iconGrid()` が重ねる位置に使うものと同じく、
     /// ドック（iPhone・iPad は画面の下の 2 割、iPhone Duo の外側の画面は右の 2 割）と、縮んだアイコン（幅 40pt 未満）と、ウィジェット（幅 130pt 超）を除く
     @MainActor
-    func gridIcons(in icons: [XCUIElement], screen: CGSize) -> [XCUIElement] {
+    func gridIcons(in icons: [HomeScreenIcon], screen: CGSize) -> [HomeScreenIcon] {
         icons.filter { icon in
             let frame = icon.frame
             return frame.width >= 40 && frame.width <= 130 && frame.minY < screen.height * 0.8 && frame.maxX < screen.width * 0.8
