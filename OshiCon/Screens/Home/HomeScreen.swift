@@ -53,8 +53,9 @@ struct HomeScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: Self.hiddenToolbarTitle)
         .toolbar {
-            if #unavailable(iOS 18.0) {
-                // iOS 17 は `toolbar(removing: .title)` が無いので、見えない要素でタイトルの文字を置き換える
+            if #unavailable(iOS 26.0) {
+                // iOS 17 は `toolbar(removing: .title)` が無いので、見えない要素でタイトルの文字を置き換える。
+                // iOS 18 の iPad では、右の列の最初の画面を推し・設定に替えた後もバーのタイトルが外れたまま残る（#361）ので、iOS 18 も同じく置き換える
                 ToolbarItem(placement: .principal) {
                     Color.clear
                         .frame(width: 1, height: 1)
@@ -103,9 +104,10 @@ struct HomeScreen: View {
         }
     }
 
-    /// バーから外すタイトル。iOS 17 には無いので外さない（代わりに `.principal` の見えない要素で置き換える）。
+    /// バーから外すタイトル。iOS 26 から外す。それより前は外さず、`.principal` の見えない要素で置き換える
+    /// （iOS 17 には無い。iOS 18 の iPad の右の列では、推し・設定に替えた後もタイトルが外れたまま残る。#361）。
     private static var hiddenToolbarTitle: ToolbarDefaultItemKind? {
-        if #available(iOS 18.0, *) {
+        if #available(iOS 26.0, *) {
             return .title
         }
         return nil

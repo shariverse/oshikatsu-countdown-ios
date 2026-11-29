@@ -53,6 +53,8 @@
 ## SwiftUI
 
 - タブバーを隠す `toolbar(.hidden, for: .tabBar)`（`hidesTabBar()`）は、その画面の `toolbar { }` と `fullScreenCover` より後（いちばん外側）に付ける。着せ替えの画面で `navigationBarTitleDisplayMode` の直後に付けたら、iOS 26.5 の Simulator でタブバーが出たままだった（2026-11-26）
+- iOS 18 の `toolbar(removing: .title)` は、`NavigationStack` の最初の画面を別の画面に替えても（同じスタックの根の画面を入れ替えても）外したまま残り、替えた後の画面のタイトルがバーに出ない（iPad の右の列で、ホームから推し・設定に替えたとき。#361）。
+  iOS 17 と同じく `.principal` の見えない要素でタイトルを置き換えると出る。iOS 26 では残らない。外したタイトルも読み上げ用に UI テストの階層には残るので、`navigationBars["…"]` やバーの `staticTexts` の有無では見分けられない（画面を撮って確かめる）（2026-11-29）
 - `scrollPosition(id:)` で止めた横の `ScrollView` は、回転で中身の大きさが変わると、スクロールの位置が前の大きさのまま残り、選んでいる要素がまん中からずれる（縦向きと横向きで見本の大きさが変わる iPhone で起きた）。大きさが変わった後に `ScrollViewReader` の `scrollTo(_:anchor:)` で送り直す（2026-11-26）
 - `ignoresSafeArea()` で広げた `GeometryReader` の `safeAreaInsets` は 0 になる。安全領域の幅が要るときは、広げる前の `GeometryReader` で測り、中身だけを `ignoresSafeArea()` で広げる（着せ替えの全画面の試着）（2026-11-26）
 
