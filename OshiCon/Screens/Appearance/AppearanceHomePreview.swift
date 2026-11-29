@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// 着せ替えの見本のホーム（試着）。ホームの部品（絞り込み・先頭のカード・予定の行）を組み、地に選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す。
+/// 着せ替えの見本のホーム（試着）。ホームの部品（絞り込み・先頭のカード・予定の行）を組み、地に選んだ写真・ON/OFF・暗幕とぼかし・飾りと、カードの見た目をその場で映す。
 /// 「背景」で推しを選んでいるときは、その推しで絞り込んだホームを出す（`HomeContent.selectedOshiID`。絞り込みの選択にも映す）。
 ///
 /// 着せ替えの画面では iPhone の縦の画面の大きさで組んで縮め（`AppearancePhoneFrame`）、全画面の試着では画面の大きさのまま出す。
@@ -26,6 +26,8 @@ struct AppearanceHomePreview: View {
         home
             // 実際のホームと同じく、背景の写真・飾りの上では見出しの後ろに板を敷く
             .environment(\.isOverAppearancePhoto, rendering.drawsPhotosOnGround)
+            // 実際のホームと同じく、カードの見た目（先頭の予定のカード・一覧のカード）を映す
+            .environment(\.appearanceCardStyle, rendering.card)
             // 実際のホームと同じく、広い画面でも読みやすい幅に収める
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

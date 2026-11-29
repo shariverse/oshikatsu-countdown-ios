@@ -7,6 +7,7 @@
   1.4.0 から、写真の形（丸・ハート・星・缶バッジ・チェキ）と並べ方（ならべる・ちらす）を選べる（#353）
 
 1.4.0 から、ホーム画面の**アプリアイコン**の色も、推し色の 12 色から選べる（#336。「アプリアイコン」の節）。
+ホームの**カードの見た目**（先頭の予定のカードを推し色・ガラス・推しの写真から選び、一覧のカードも透かせる）も選べる（#348。「カードの見た目」の節）。
 
 AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
@@ -19,7 +20,7 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
 - 背景の写真と飾りを効かせるのは**ホームと予定の詳細だけ**。課金画面・シェアのカード・テーマの見本・ウィジェット・ライブアクティビティの地は今のまま（`ThemeScreenBackground` は変えていない）
 - 予定の詳細では、上の横長の写真の部分には敷かず、その下の地にだけ敷く。上の写真はスクロールで動くので、その下端を測って追う
-- カード・推し色の役割・書体・テーマ（`AppTheme.jiraiGothic`）は変えない
+- カード・推し色の役割・書体・テーマ（`AppTheme.jiraiGothic`）は変えない。ただし、ホームのカードの見た目は「カード」のタブで選んだときだけ変わる（「カードの見た目」の節）
 - 背景と飾りの両方を ON にしたときは、暗幕とぼかしを掛けた写真の上に飾りを重ねる
 - 背景と飾りは `accessibilityHidden(true)`・`allowsHitTesting(false)` で、読み上げ・押せる範囲・並びを変えず、文字の上に重ねない
 - どの背景の写真を敷くかは、画面の推しで決める（「推しごとの背景」）。共通の写真と推しの写真で、暗幕とぼかし・板・上の端の覆いの扱いは変えない
@@ -113,6 +114,33 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   - 画像を作り直すのは、推しの写真・出す推し・形・画面の倍率が変わったとき（缶バッジとチェキは外観のライト・ダークも）。並べ方・濃さ・量では作り直さない。作り直す間は前の画像を前の形のまま描く
   - 写真はすべて 1 枚の `Canvas` に描き、まとめて濃さの不透明度にする（ちらす・チェキで重なっても、重なったところだけ濃くならない）。地はスクロールしないので、ホームのスクロールでは描き直さない
 
+### カードの見た目
+
+1.4.0 で足した（#348。画面デザイン案 B3）。
+
+- ホームの先頭の予定のカード（チケットのカード）の見た目を 3 つから選ぶ（`AppearanceCardLook`）。既定は推し色（今までの見た目）
+  - **推し色**: 推し色の塗り（今までのまま）
+  - **ガラス**: 後ろをぼかし（`Material` の `.ultraThinMaterial`）、推し色の塗りを透け具合に応じて薄くして、後ろの背景の写真・飾りを透かす。
+    塗りの不透明度は透け具合 0% で 1、100% で 0.2（推し色が分かるだけ残す）。縁取りは外の線だけにする（内の細い線は透けた後ろの上でうるさいため）
+  - **推しの写真**: その予定の推しの写真をカードの地に敷き、下ほど濃いグラデーションを重ねて、文字は白のまま。チェキは載せない（同じ写真が重なるため）。縁取りは外の線だけ。
+    写真はカードを埋めるよう拡大し、横はまん中、縦は上から 22% の位置を合わせる（`AppearanceCardPhotoFraming`）。推しがいない・写真の無い予定は推し色に戻す（`AppearanceCardLook.resolved(for:)`）。
+    写真を読むまでと読めないときは、推し色の塗りにグラデーションを重ねたまま
+- **透け具合**（0〜100%。既定 40%）: ガラスのカードと、透かした一覧のカードに効く。どちらも無い（推し色か推しの写真で、一覧も透かさない）ときは、値を見せたまま押せなくする
+- **一覧のカードも透かす**（既定 OFF）: ホームの予定の一覧のカード（「これからの予定」「終わった予定」）の地を、後ろをぼかしたカードの地の色の半透明にする。縁取りは外の線だけ。
+  先頭のカードの見た目とは別に選べる
+- **文字の読みやすさ**（`AppearanceCardContrast`）: カードの後ろには背景の写真・飾り・テーマの地のどれもが来るので、後ろがどんな色（真っ白から真っ黒まで）でも、
+  カードの上の文字が 4.5:1 以上になるよう、文字の後ろ（カードの地）を自動で濃くする。背景の写真も飾りも無い（標準の地の）ときも同じ規則で描く
+  - ガラス: 推し色の塗りの上に黒を重ねる。濃さは、後ろが白でも黒でも白い文字が 4.5:1 以上になるいちばん薄い濃さ（推し色と透け具合で決まる。0.01 刻みに切り上げ。既定の 40% で 0.02〜0.25、100% で 0.45〜0.48）。透け具合 0% なら重ねない。後ろが見える割合は、既定で約 25%、100% で約 42%
+  - 推しの写真: グラデーション（#0A0408）の濃さはデザイン案の上 0.6・まん中 0.3・下 0.78 のうち、写真が真っ白でも白い文字が 4.5:1 以上になる濃さ（0.55）より薄いところをそこまで濃くする（上 0.6・まん中 0.55・下 0.78）
+  - ガラス・推しの写真の札（「ピン留め」・予定の種類）は、白ではなく黒を薄く（0.2）重ねる（白を重ねると文字の後ろが明るくなるため）
+  - 一覧のカード: カードの地の色の不透明度を、透け具合の不透明度と、後ろが白でも黒でも本文と補助テキストが 4.5:1 以上になる下限の濃いほうにする（下限はライトで約 0.7、ダークで約 0.76）。
+    推し色の残り日数（これからの予定）は、透かした地では 4.5:1 を保てないので、カードの地の色の札（カプセル）に載せる。「今日！」の札・終わった予定の「N 日前」（補助テキストの色）はそのまま
+  - 後ろが白のときと黒のときの両方で 4.5:1 以上で、文字より明るいか暗いかがそろっていれば、その間のどの色でも 4.5:1 以上になる（色を混ぜる計算はチャンネルごとの重み付きの平均のため）
+- 効くのは**ホームだけ**（と着せ替えの見本・全画面の試着のホーム）。予定の詳細・シェアのカード・ウィジェット・推しの一覧のカードは変えない。
+  ホーム（`HomeScreen`）と見本のホーム（`AppearanceHomePreview`）が Environment（`\.appearanceCardStyle`）に入れ、`FeaturedEventCard`・`HomeSection`・`HomeEventRow` が読む
+- **Plus の扱い**: Plus でない人も選べ、見本に映り、保存する（試着）。ホームに効くのは Plus の人だけ。解約・期限切れで推し色に戻し、選んだ見た目は消さない
+- 読み上げは変えない（地は `accessibilityHidden(true)`）。見本の読み上げの値には、既定から変えているときだけ「カードの見た目 ガラス、透け具合 40%、一覧のカードも透かす」のように足す（ホームの見本だけ）
+
 ### アプリアイコン
 
 1.4.0 で足した（#336。画面デザイン案 B5）。
@@ -150,6 +178,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   | `appearanceDecorationArrangement` | 飾りの並べ方（`OshiPhotoDecorationArrangement` の生の値: `grid`・`scatter`。知らない値はならべる） | `grid` |
   | `appearanceOshiBackgroundPhotos` | 推しごとの背景の写真（推しの id の UUID の文字列 → ファイル名の辞書。写真を選んだ推しだけ） | 無し |
   | `appearanceAppIcon` | ホーム画面のアプリアイコンの色（`OshiColor` の生の値。知らない値はピンク） | `pink` |
+  | `appearanceCardLook` | ホームの先頭の予定のカードの見た目（`AppearanceCardLook` の生の値。知らない値は推し色） | `oshiColor` |
+  | `appearanceCardTransparency` | ガラスのカードと透かした一覧のカードの透け具合（0〜1） | 0.4 |
+  | `appearanceCardListTranslucent` | ホームの予定の一覧のカードも透かす | OFF |
 
 - 範囲の外の暗幕・ぼかし・濃さ・量は範囲に収め、UUID でない id は読まない。出さない推しの id は、推しを切り替えたときに、もういない推しの分を外す
 - 推しごとの背景の写真は、推しの id が UUID として読め、ファイル名が写真の置き場所の中を指す項目だけを読む。1 つも無ければキーを消す
@@ -227,6 +258,10 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     読み上げは並べ方の名前のボタンで、選んでいるほうに「選択中」が付く（`appearance.decorationArrangement.<並べ方の生の値>`）
   - 飾りに出す推しは、推しごとの切り替え（丸い写真と名前）を横に並べる。出す推しには印を付け、出さない推しは薄くする。写真の無い推しは「写真がありません」を添える。推しがいなければ出さない。
     読み上げと UI テストには、名前の付いたスイッチとして見せる（`accessibilityRepresentation`）
+- 「カード」のタブ（`AppearanceCardSettings`）: 見た目の 3 つのボタン（小さな見本と名前。選んでいる見た目はアクセントの色の線と太字。大きな文字では縦に並べる）、
+  透け具合のスライダー（透けない〜よく透ける）、「一覧のカードも透かす」のスイッチ、注記（「透かしても、文字の後ろは自動で濃くして読みやすさを保ちます」。推しの写真を選んでいるときは「推しの写真の無い予定は、推し色で出します」も）。
+  見本は 1 位の推しのうち写真のある推し（いなければ 1 位の推し）の推し色と写真で描く
+  - このタブを開くと、カードの見た目が効くホームの見本にする（予定の詳細・シェアの見本を出していても）
 - 「アイコン」のタブ（`AppearanceIconSettings`）: 推し色の 12 色のアイコンを 6 列の格子に並べ（一辺は 64pt まで）、押した色を選ぶ。選んでいる色はアクセントの輪で囲む。下に説明の文を添える。
   読み上げは色の名前（`OshiColor.label`）のボタンで、選んでいる色に「選択中」が付く
   - このタブを開いている間は、見本の舞台（ホーム・予定の詳細・シェア）の代わりに、アイコンの見本（`AppearanceIconPreview`）を同じ場所・同じ大きさに置く（タブを替えてもトレーの高さは変わらない）。
@@ -234,7 +269,8 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     大きさは舞台の大きさから決める（`AppIconPreviewMetrics`）。読み上げでは 1 つの要素（名前は「アイコンの見本」、値は色の名前）
   - アイコンの見本は、アセットカタログのアイコン（`.icon`）をアプリから画像として読めないので、同じ図柄を SwiftUI の図形で描く（`AppIconImage`。ハートは `heart.svg` と同じ形と大きさ）
   - 選んでいるタブは画面（`AppearanceSettingsScreen`）が持ち、トレーには `Binding` で渡す
-- どのタブも、いちばん下に Plus の案内を添える（Plus でない人には試着できること、Plus の人には効いていること）。「アイコン」のタブでは、ホーム画面のアイコンについての文にする
+- どのタブも、いちばん下に Plus の案内を添える（Plus でない人には試着できること、Plus の人には効いていること）。「アイコン」のタブでは、ホーム画面のアイコンについての文にする。
+  「カード」のタブでは、ホームのカードについての文にする
 - スライダー（暗幕・ぼかし・飾りの濃さ・量）は同じ部品（`AppearanceSlider`）。値は 5% ずつに丸め、百分率で出す。幅に収まれば 1 行（名前・スライダー・値）にして、トレーの行を低くする。
   収まらないとき（長い訳）は 2 行にして、両端の言葉をスライダーの左右に添える。アクセシビリティの大きな文字では、両端の言葉をスライダーの下に置く
 - 文言は 12 言語（`Shared/Resources/Localizable.xcstrings`）
@@ -284,6 +320,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 | 見本（ホーム・予定の詳細・シェアのカード）と、iPhone の縦の画面に縮める枠 | `OshiCon/Screens/Appearance/AppearanceHomePreview.swift`・`AppearanceDetailPreview.swift`・`AppearanceSharePreview.swift`・`AppearancePhoneFrame.swift` |
 | 設定のトレー（タブ）と、「背景」（共通と推しの枠を含む）「飾り」のタブの中身・スライダーの部品 | `OshiCon/Screens/Appearance/AppearanceEditorTray.swift`（`AppearanceEditorTab`・`AppearanceEditorTray`）・`AppearanceBackgroundSettings.swift`・`AppearanceDecorationSettings.swift`・`AppearanceSlider.swift` |
 | 全画面の試着 | `OshiCon/Screens/Appearance/AppearanceTryOnScreen.swift` |
+| カードの見た目の設定（見た目・透け具合・一覧のカード）・推しの写真が無いときの戻し方・文字の読みやすさの規則（ガラスの黒・写真のグラデーション・一覧のカードの不透明度）・写真の敷き方 | `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardLook`・`AppearanceCardStyle`・`AppearanceCardContrast`・`AppearanceCardPhotoFraming`） |
+| ホームのカードの描き方（Environment `appearanceCardStyle`・先頭のカードの地・推しの写真・外の線だけの縁取り・透かした一覧のカードの地） | `OshiCon/Screens/Home/HomeCardAppearance.swift`（`FeaturedCardGround`・`AppearanceCardOshiPhoto`・`appearanceCardBorder(_:isSingleLine:)`・`TranslucentListGround`）。使う側は `HomeComponents.swift`（`FeaturedEventCard`・`HomeEventRow`）・`HomeScreen.swift`（`HomeSection`） |
+| 「カード」のタブの中身 | `OshiCon/Screens/Appearance/AppearanceCardSettings.swift`（`AppearanceCardSettings`） |
 | アプリアイコンの名前の規則（色 ↔ 代替アイコンの名前・ホーム画面に出すアイコン・替えるか）と色（ライトとダーク） | `OshiCon/Appearance/AppIcon.swift`（`AppIconRule`・`AppIconRequest`・`AppIconPalette`） |
 | ホーム画面のアイコンを合わせる係（システムの API とメモリ上の代わり・替える回数をまとめる・前面にある間だけ合わせる） | `OshiCon/Appearance/AppIconSynchronizer.swift`（`AppIconSynchronizer`・`AppIconSwitching`・`synchronizesAppIcon(_:plus:appearance:)`。`OshiCon.swift` で入れる） |
 | 「アイコン」のタブの中身とアイコンの見本・UI テストの口 | `OshiCon/Screens/Appearance/AppearanceIconSettings.swift`（`AppearanceIconSettings`・`AppearanceIconPreview`・`AppIconPreviewMetrics`・`appIconUITestMarker(_:)`）・`AppIconImage.swift` |
@@ -321,6 +360,11 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     ダークの色（ライトの地より暗く、ハートと 7:1 以上・ピンクは今のアイコンのまま）、アプリの Info.plist（iPhone と iPad）に 11 色の代替アイコンが入っていること、
     リポジトリの Icon Composer のファイルの色が `AppIconPalette` と同じで、図柄・影・透け方が主アイコンのままであること（`.icon` はアプリに入らないので、リポジトリから読む）。
     アイコンの見本の大きさ（`AppIconPreviewMetricsTests`）
+  - `AppearanceCardStyleTests`: カードの見た目の読み書き（既定・知らない値・範囲の外の透け具合）、透け具合が効くとき、描くときの値（Plus でなければ推し色・カードだけでは板と覆いを足さない）、
+    推しの写真が無いときに推し色に戻すこと、見た目の名前、写真の敷き方、ストア（永続化・ほかの設定を変えない）
+  - `OshiConTests/Design/AppearanceCardContrastTests`: ガラス（12 色 × 透け具合 0〜100% を 5% 刻み。後ろが白・黒・灰色・原色・テーマの地）・推しの写真（グラデーションのどこでも）・札・
+    一覧のカード（出荷するテーマと 12 色で染めたテーマ × ライトとダーク × 透け具合）の文字が 4.5:1 以上、黒と下限がいちばん薄い濃さであること、透けるほど後ろが見えること、
+    透け具合 0% で推し色のまま・100% で推し色の塗りを 20% 残すこと、地が文字の明るさをまたぐときは通さないこと
   - `AppIconSynchronizerTests`: 同じアイコンには替えない、解約で主アイコンに戻して Plus に戻ったら選んだ色に戻す、Plus でなければ替えない、替えている間に続けて選んだら終わってから最後の色に 1 回だけ替える、
     替えられなかった色は選び直すまで替え直さない、代替アイコンを使えない端末では替えない、メモリ上のストアではシステムの API を呼ばない
   - ほかに `OshiConTests/Photo/OshiEditingTests`（推しの写真の差し替え・削除で背景の写真が消えない）、`PhotoCropRectangleTests`・`PhotoResizerRectangleCropTests`（縦長の枠）、
@@ -340,6 +384,11 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
       ホーム画面のアイコンは `pink` のまま → ほかのタブに戻ると、ホーム・予定の詳細・シェアの見本に戻り、選んだ色は残る
     - `-plusUnlocked`: 色を選ぶとホーム画面のアイコンも替わり、ピンクで戻る
     - メモリ上のストアではシステムの API を呼ばない（`InMemoryAppIconSwitcher`）ので、ホーム画面に出ているアイコンの色は「アイコン」のタブに置く 1pt の口（`appearance.icon.homeScreen`。`OshiColor` の生の値）で確かめる
+  - `AppearanceCardUITests`
+    - `-plusUnlocked -seedSampleData`: 予定の詳細の見本を出していても、「カード」のタブ（`appearance.tab.card`）を開くとホームの見本になる → 推し色のときは透け具合（`appearance.cardTransparency`）を押せない →
+      ガラス（`appearance.cardLook.glass`）にすると見本に映り、透け具合を動かせる → 「一覧のカードも透かす」（`appearance.cardListToggle`）→ ホームに効き（`home.appearance` が `cardGlass,listGlass`）、
+      予定の詳細は `standard` のまま → 推しの写真（`appearance.cardLook.oshiPhoto`）にして一覧のカードを戻すと透け具合を押せなくなり、ホームは `cardPhoto`
+    - `-plusLocked -seedSampleData`: 見た目を選ぶと見本に映るが、ホームは `standard` のまま
   - `AppearanceTryOnUITests`（`-plusLocked -seedSampleData`）
     - 見本の切り替え: 下の切り替え（`appearance.previewKind.home`・`.eventDetail`・`.share`）と横のスワイプで見本が替わり（見本の読み上げの名前）、切り替えの選択も付いてくる。選んだ写真が、シェアのカードの見本にも予定の詳細の見本にも映る
     - 全画面の試着: 「全画面」（`appearance.fullScreen`）で、映していた見本のまま全画面（`appearance.tryOn.preview`）を出す → 全画面でも切り替えられる
@@ -359,7 +408,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     その推しの写真を選ぶと見本（ホーム・予定の詳細）が「推しの背景の写真あり」→ 共通の枠に戻すと共通の写真 → ホームで、すべては `photo`、その推しで絞り込むと `oshiPhoto`、ほかの推しは `photo` →
     その推しの予定の詳細は `oshiPhoto`、ほかの推しの予定の詳細は `photo`
   - ホームと詳細の地は読み上げから外しているので、メモリ上のストアのときだけ 1pt の透明な要素（`home.appearance`・`eventDetail.appearance`。`AppearanceUITestMarker`）を置き、
-    そのラベル（`standard`・背景の写真（共通は `photo`、推しごとは `oshiPhoto`）・飾り（`decoration:<形>:<並べ方>`。例 `decoration:heart:scatter`）を `,` でつないだもの）で描いているものを確かめる（暗幕とぼかしの値は見本の読み上げの値で確かめる）。端末のストアで動くアプリには置かない
+    そのラベル（`standard`・背景の写真（共通は `photo`、推しごとは `oshiPhoto`）・飾り（`decoration:<形>:<並べ方>`。例 `decoration:heart:scatter`）と、ホームだけはカードの見た目（`cardGlass`・`cardPhoto`）と `listGlass` を `,` でつないだもの）で描いているものを確かめる
+    （暗幕とぼかしの値・透け具合は見本の読み上げの値で確かめる）。端末のストアで動くアプリには置かない
+  - スクリーンショット用に、起動引数 `-sampleCardLook <AppearanceCardLook の生の値>`・`-sampleTranslucentList` でカードの見た目を入れておける（メモリ上のストアのときだけ）
   - メモリ上のストアでは、着せ替えの設定は別の UserDefaults（`jp.shilokuma.OshiCon.InMemoryAppearance`）、写真は一時ディレクトリに置き、起動のたびに空にする。
     そのため 1 回の起動の中で写真を選んでから確かめる
 - iPad Pro 13-inch (M5) でビルドし、横向き・大きな文字・ダークは #Preview（着せ替えの画面・見本の舞台・見本・切り替え・トレー・全画面の試着・背景の写真・飾り・詳細の地）で見る
@@ -384,6 +435,10 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 - **推しごとの背景**: ホームで絞り込みを続けて切り替えたときに、写真の切り替わりが引っかからないか・前の写真が残って見えるのが不自然でないか（大きな写真・古い端末）。
   推しを削除した後に、その推しの写真が端末に残っていないか（App Group のコンテナ）
 - VoiceOver で、ホームと詳細の読み上げ・並びが変わらないこと
+- **カードの見た目**（#348）
+  - ガラスと透かした一覧のカードのぼかし（`Material`）で、ホームのスクロール・着せ替えの画面で透け具合のスライダーを動かしたときに、引っかかり・発熱が無いか（古い端末・iPad を含む）
+  - ガラスの透け具合を上げたときの見え方（後ろの写真が見えるか・推し色が残るか・黒が重すぎないか）、推しの写真の見え方（グラデーションで顔が暗くなりすぎないか・22% の位置で顔が切れないか）、ライトとダーク
+  - 透かした一覧のカードの残り日数の札が、大きな文字・iPad で崩れないか
 - **アプリアイコン**（#336）
   - Plus で色を選んだとき、システムの知らせ（「"推し活カウント"のアイコンを変更しました」）が 1 回だけ出て、ホーム画面・App スイッチャー・Spotlight・設定のアイコンが替わるか。色を続けて押したときに知らせが重ならないか
   - ダーク・ティント・クリアの外観（iOS 26 のホーム画面のカスタマイズ）で、12 色のアイコンが今のピンクのアイコンと同じように見えるか。iOS 17・18（平らな画像）でも見る

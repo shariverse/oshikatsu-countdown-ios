@@ -10,8 +10,8 @@ import SwiftUI
 ///
 /// - 見本の舞台（`AppearancePreviewStage`）: ホーム・予定の詳細・シェアのカードの見本を大きく置き、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す
 ///   （Plus でなくても試着できる）。見本の下の切り替えと横のスワイプで見本を替え、「全画面」で全画面の試着（`AppearanceTryOnScreen`）を開く
-/// - 設定のトレー（`AppearanceEditorTray`）: 「背景」「飾り」「アイコン」のタブに分けた設定。「アイコン」のタブの間は、
-///   見本の舞台の代わりにアプリアイコンの見本（`AppearanceIconPreview`）を置く
+/// - 設定のトレー（`AppearanceEditorTray`）: 「背景」「飾り」「カード」「アイコン」のタブに分けた設定。「アイコン」のタブの間は、
+///   見本の舞台の代わりにアプリアイコンの見本（`AppearanceIconPreview`）を置く。「カード」のタブを開くと、カードの見た目が効くホームの見本にする
 /// - 見本はスクロールする設定の外に置き、どの設定を変えているときも見えるようにする。幅の狭い画面では見本を上、トレーを下に置き、
 ///   幅の広い画面では見本を左、トレーを右に並べる（`AppearancePreviewLayout`）
 /// - Plus でない人も写真と設定を保存でき（`AppearanceStore`）、バーの「Plus で使う」から課金画面（`\.openPlusPaywall`）を開ける。Plus の人には使えていることを示す
@@ -80,6 +80,12 @@ struct AppearanceSettingsScreen: View {
             AppearanceTryOnScreen(oshis: oshis, backgroundOshiID: backgroundOshiID, kind: $previewKind) {
                 opensPaywallAfterTryOn = true
                 isTryingOn = false
+            }
+        }
+        // カードの見た目はホームだけに効くので、「カード」のタブを開いたらホームの見本にする
+        .onChange(of: editorTab) { _, tab in
+            if tab == .card {
+                previewKind = .home
             }
         }
         // 見本とトレーに場所を空けるため、開いている間はタブバーを隠す

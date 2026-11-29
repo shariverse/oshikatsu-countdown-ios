@@ -16675,6 +16675,210 @@
         "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้ไม่มี Plus ก็เลือกสีและลองดูในตัวอย่างได้ เมื่อใช้ Plus ไอคอนบนหน้าจอโฮมจะเปลี่ยนไป" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Tanpa Plus pun kamu bisa memilih warna dan mencobanya di pratinjau. Dengan Plus, ikon di Layar Utama ikut berganti." } }
       }
+    },
+    "カード" : {
+      "comment" : "着せ替えの画面。設定のタブ（ホームのカードの見た目の設定）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Card" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カード" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卡片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "卡片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Carte" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Karte" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tarjeta" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cartão" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Scheda" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การ์ด" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kartu" } }
+      }
+    },
+    "ガラス" : {
+      "comment" : "着せ替えの画面。カードの見た目の名前（推し色の塗りを半透明にして後ろを透かす）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Glass" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ガラス" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "玻璃" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "玻璃" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "유리" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Verre" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Glas" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cristal" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Vidro" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Vetro" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "กระจก" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kaca" } }
+      }
+    },
+    "透け具合" : {
+      "comment" : "着せ替えの画面。ガラスのカードと透かした一覧のカードの透け具合のスライダーの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transparency" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "透け具合" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "透明度" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "透明度" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "투명도" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transparence" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Transparenz" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Transparencia" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Transparência" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Trasparenza" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ความโปร่งใส" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Transparansi" } }
+      }
+    },
+    "透けない" : {
+      "comment" : "着せ替えの画面。透け具合のスライダーの左端（透けない）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Solid" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "透けない" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "不透明" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "不透明" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "불투명" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Opaque" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Deckend" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Opaco" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Opaco" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Opaco" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ทึบ" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tak tembus" } }
+      }
+    },
+    "よく透ける" : {
+      "comment" : "着せ替えの画面。透け具合のスライダーの右端（よく透ける）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "よく透ける" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通透" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通透" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "투명하게" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transparent" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Durchsichtig" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Transparente" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Transparente" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Trasparente" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "โปร่งใส" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tembus" } }
+      }
+    },
+    "一覧のカードも透かす" : {
+      "comment" : "着せ替えの画面。ホームの予定の一覧のカードも透かすスイッチ（ホームの見本の読み上げの値にも使う）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Make list cards translucent too" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一覧のカードも透かす" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "列表卡片也设为透明" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "列表卡片也設為透明" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "목록 카드도 투명하게" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rendre aussi les cartes de la liste translucides" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch Listenkarten durchscheinend" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hacer también translúcidas las tarjetas de la lista" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Deixar os cartões da lista translúcidos também" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Rendi traslucide anche le schede dell'elenco" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ทำให้การ์ดในรายการโปร่งใสด้วย" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Buat kartu daftar juga transparan" } }
+      }
+    },
+    "透かしても、文字の後ろは自動で濃くして読みやすさを保ちます" : {
+      "comment" : "着せ替えの画面。カードのタブの注記（透かしても文字は読める）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Even when translucent, the area behind text is adjusted automatically so it stays readable." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "透かしても、文字の後ろは自動で濃くして読みやすさを保ちます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "即使设为透明，文字后方也会自动加深，保持清晰易读。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "即使設為透明，文字後方也會自動加深，保持清晰易讀。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "투명하게 해도 글자 뒤는 자동으로 진하게 해서 읽기 쉽게 유지해요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Même en transparence, le fond derrière le texte est renforcé automatiquement pour rester lisible." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch durchscheinend wird der Bereich hinter dem Text automatisch verstärkt, damit er lesbar bleibt." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aunque sea translúcida, la zona detrás del texto se refuerza automáticamente para que se lea bien." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mesmo translúcido, o fundo atrás do texto é reforçado automaticamente para continuar legível." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Anche se traslucida, lo sfondo dietro il testo viene rinforzato automaticamente per restare leggibile." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้จะโปร่งใส ด้านหลังตัวอักษรจะถูกปรับให้เข้มขึ้นโดยอัตโนมัติเพื่อให้อ่านง่าย" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Meski transparan, area di belakang teks otomatis dipertebal agar tetap mudah dibaca." } }
+      }
+    },
+    "推しの写真の無い予定は、推し色で出します" : {
+      "comment" : "着せ替えの画面。カードのタブの注記（推しの写真の見た目で、推しの写真の無い予定は推し色になる）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Events without an oshi photo use the member color." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しの写真の無い予定は、推し色で出します" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有本命照片的日程会以应援色显示。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "沒有我推照片的行程會以應援色顯示。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애 사진이 없는 일정은 멤버 컬러로 표시해요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les événements sans photo de l'oshi utilisent la couleur du membre." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Termine ohne Oshi-Foto erscheinen in der Mitgliedsfarbe." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los eventos sin foto del oshi usan el color del miembro." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Eventos sem foto do oshi usam a cor do membro." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Gli eventi senza foto dell'oshi usano il colore del membro." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "กิจกรรมที่ไม่มีรูปโอชิจะแสดงด้วยสีประจำตัว" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Acara tanpa foto oshi memakai warna member." } }
+      }
+    },
+    "選んだ見た目が、ホームのカードに効いています" : {
+      "comment" : "着せ替えの画面。カードのタブの Plus の案内（Plus の人）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your chosen look is applied to the cards on Home" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "選んだ見た目が、ホームのカードに効いています" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "所选外观已应用于主页的卡片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "所選外觀已套用到主頁的卡片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "고른 모양이 홈의 카드에 적용되어 있어요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le style choisi s'affiche sur les cartes de l'accueil" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der gewählte Stil gilt für die Karten auf Start" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El estilo elegido se aplica a las tarjetas del inicio" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O visual escolhido aparece nos cartões do início" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lo stile scelto è applicato alle schede della Home" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ใช้รูปแบบที่เลือกกับการ์ดในหน้าหลักแล้ว" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilan pilihanmu diterapkan di kartu Beranda" } }
+      }
+    },
+    "Plus でなくても、見た目を選んで見本で試せます。Plus にすると、ホームのカードに映ります" : {
+      "comment" : "着せ替えの画面。カードのタブの Plus の案内（Plus でない人）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can choose a look and try it in the preview without Plus. With Plus, it appears on the cards on Home." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Plus でなくても、見た目を選んで見本で試せます。Plus にすると、ホームのカードに映ります" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有 Plus 也可以选择外观并在预览中试看。开通 Plus 后，会显示在主页的卡片上。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "沒有 Plus 也可以選擇外觀並在預覽中試看。開通 Plus 後，會顯示在主頁的卡片上。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Plus가 없어도 모양을 골라 미리보기에서 확인할 수 있어요. Plus를 이용하면 홈의 카드에 적용돼요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Sans Plus, vous pouvez déjà choisir un style et l'essayer dans l'aperçu. Avec Plus, il s'affiche sur les cartes de l'accueil." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch ohne Plus kannst du einen Stil wählen und in der Vorschau ausprobieren. Mit Plus erscheint er auf den Karten auf Start." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sin Plus puedes elegir un estilo y probarlo en la vista previa. Con Plus, se aplica a las tarjetas del inicio." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mesmo sem o Plus, você pode escolher um visual e experimentar na prévia. Com o Plus, ele aparece nos cartões do início." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Anche senza Plus puoi scegliere uno stile e provarlo nell'anteprima. Con Plus, appare sulle schede della Home." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้ไม่มี Plus ก็เลือกรูปแบบและลองดูในตัวอย่างได้ เมื่อใช้ Plus จะแสดงบนการ์ดในหน้าหลัก" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tanpa Plus pun kamu bisa memilih tampilan dan mencobanya di pratinjau. Dengan Plus, tampilan itu muncul di kartu Beranda." } }
+      }
+    },
+    "カードの見た目 %@" : {
+      "comment" : "着せ替えの画面。ホームの見本の読み上げの値（カードの見た目。%@ は「ガラス」などの見た目の名前）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Card look %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カードの見た目 %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卡片外观 %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "卡片外觀 %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드 모양 %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Style des cartes %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kartenstil %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estilo de tarjeta %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Visual do cartão %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Stile della scheda %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปแบบการ์ด %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilan kartu %@" } }
+      }
+    },
+    "透け具合 %@" : {
+      "comment" : "着せ替えの画面。ホームの見本の読み上げの値（透け具合。%@ は 40% などの百分率）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transparency %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "透け具合 %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "透明度 %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "透明度 %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "투명도 %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Transparence %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Transparenz %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Transparencia %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Transparência %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Trasparenza %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ความโปร่งใส %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Transparansi %@" } }
+      }
     }
   },
   "version" : "1.0"

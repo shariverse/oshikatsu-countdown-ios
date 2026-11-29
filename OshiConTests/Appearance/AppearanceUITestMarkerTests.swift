@@ -51,4 +51,30 @@ struct AppearanceUITestMarkerTests {
         let hearts = AppearanceRendering(backgroundPhoto: nil, decoration: OshiPhotoDecorationStyle(shape: .heart, arrangement: .scatter))
         #expect(AppearanceUITestMarker.value(of: hearts) == "decoration:heart:scatter")
     }
+
+    @Test("ホームはカードの見た目（cardGlass・cardPhoto）と一覧のカードを透かすか（listGlass）も表す。推し色は表さない", arguments: [
+        (AppearanceCardLook.oshiColor, false, "standard"),
+        (.glass, false, "cardGlass"),
+        (.oshiPhoto, false, "cardPhoto"),
+        (.oshiColor, true, "listGlass"),
+        (.glass, true, "cardGlass,listGlass")
+    ])
+    func card(look: AppearanceCardLook, isListTranslucent: Bool, expected: String) {
+        let card = AppearanceCardStyle(look: look, isListTranslucent: isListTranslucent)
+        let rendering = AppearanceRendering(backgroundPhoto: nil, decoration: nil, card: card)
+        #expect(AppearanceUITestMarker.value(of: rendering, includesCard: true) == expected)
+        // カードの見た目が効かない画面（予定の詳細）では表さない
+        #expect(AppearanceUITestMarker.value(of: rendering) == "standard")
+    }
+
+    @Test("カードの見た目は、背景の写真と飾りの後ろにつなぐ")
+    func cardAfterGround() {
+        let rendering = AppearanceRendering(
+            backgroundPhoto: .init(fileName: photo, style: .default),
+            decoration: .default,
+            card: AppearanceCardStyle(look: .oshiPhoto, isListTranslucent: true)
+        )
+        #expect(AppearanceUITestMarker.value(of: rendering, includesCard: true) == "photo,decoration:circle:grid,cardPhoto,listGlass")
+        #expect(AppearanceUITestMarker.value(of: rendering) == "photo,decoration:circle:grid")
+    }
 }

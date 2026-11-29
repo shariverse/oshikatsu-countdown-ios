@@ -114,6 +114,30 @@ nonisolated enum LaunchOptions {
         return arguments[index + 1]
     }
 
+    /// 着せ替えのカードの見た目を入れておく（`-sampleCardLook glass` のように `AppearanceCardLook` の生の値を続ける。スクリーンショット）。
+    /// メモリ上のストアのときだけ効く（着せ替えの設定は起動のたびに空になる）。
+    static let sampleCardLookArgument = "-sampleCardLook"
+
+    static var sampleCardLook: AppearanceCardLook? {
+        sampleCardLook(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleCardLook(arguments: [String]) -> AppearanceCardLook? {
+        guard arguments.contains(inMemoryStoreArgument),
+              let index = arguments.firstIndex(of: sampleCardLookArgument),
+              arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return AppearanceCardLook(rawValue: arguments[index + 1])
+    }
+
+    /// 着せ替えで、ホームの予定の一覧のカードも透かしておく（スクリーンショット）。メモリ上のストアのときだけ効く。
+    static let sampleTranslucentListArgument = "-sampleTranslucentList"
+
+    static var samplesTranslucentList: Bool {
+        usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleTranslucentListArgument)
+    }
+
     /// メモリ上のストアでも、見本の予定の当日のライブアクティビティを実際に出す（App Store 用スクリーンショット。ロック画面と Dynamic Island を撮る）。
     /// 見本を入れるときだけ効く。見本を入れて、この引数を渡さないときは、前に出したものを終える（ほかの画面に Dynamic Island が写らないように）。
     static let sampleLiveActivityArgument = "-sampleLiveActivity"
@@ -248,6 +272,12 @@ nonisolated enum AppStorageKey {
     static let appearanceOshiBackgroundPhotos = "appearanceOshiBackgroundPhotos"
     /// 着せ替え: ホーム画面のアプリアイコンの色（`OshiColor` の生の値。`AppIconRule`。既定はピンク）。
     static let appearanceAppIcon = "appearanceAppIcon"
+    /// 着せ替え: ホームの先頭の予定のカードの見た目（`AppearanceCardLook` の生の値。`AppearanceCardStyle`。既定は推し色）。
+    static let appearanceCardLook = "appearanceCardLook"
+    /// 着せ替え: ガラスのカードと透かした一覧のカードの透け具合（スライダーの位置 0〜1。`AppearanceCardStyle`。既定は 0.4）。
+    static let appearanceCardTransparency = "appearanceCardTransparency"
+    /// 着せ替え: ホームの予定の一覧のカードも透かす（既定は OFF。`AppearanceCardStyle`）。
+    static let appearanceCardListTranslucent = "appearanceCardListTranslucent"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {
