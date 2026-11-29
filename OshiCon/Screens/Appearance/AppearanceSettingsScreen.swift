@@ -106,6 +106,9 @@ struct AppearanceSettingsScreen: View {
             .labelStyle(.titleAndIcon)
             .font(theme.typography.text(.footnote, weight: .bold))
             .foregroundStyle(theme.palette.brand.color)
+            // バーの項目に与えられる幅が狭いと「Pl / us」と折れるので、1 行で自分の幅を取る
+            .lineLimit(1)
+            .fixedSize()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Plus をお使いいただけます")
             .accessibilityIdentifier("appearance.plusActive")

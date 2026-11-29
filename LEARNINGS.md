@@ -72,3 +72,5 @@
   縦向きで閉じた後に横向きにしてもサイドバーが隠れたままになる。サイドバーの背景の UIView から `splitViewController` を引き、重ねているときだけ `hide(.primary)` する（`SidebarOverlayDismissal`）（2026-11-29）
 - iOS 17.5 の Simulator には、`mcp__Claude_Code_iOS_Simulator__control` のタップが届かない（画面が変わらない。18.6 には届く）。17.5 の操作は UI テストで行う。
   手元の Xcode 26.6 のテストのランナーが Simulator につながらないときは、Xcode 26.6 で `build-for-testing` し、Xcode 27.1（`DEVELOPER_DIR`）の `xcodebuild test-without-building -xctestrun <.xctestrun>` で流すと、出荷と同じ道具で作ったアプリを iOS 17.5・18.6 でテストできる（2026-11-29）
+- iOS 17 の `scrollPosition(id:)` は、`scrollTargetLayout()` を付けた並びが `HStack`（遅延でない並び）だと、スワイプで送っても Binding に位置を書き戻さない（値を変えて送るほうは効く）。iOS 18 からは書き戻す。
+  `LazyHStack` にすると iOS 17.5 でも書き戻した（着せ替えの見本の舞台。#360）。get/set の Binding か `@State` か、`contentMargins` と `safeAreaPadding`、`scrollClipDisabled`・`scrollTransition`・`offset`・`accessibilityHidden` は関係なかった（2026-11-29）
