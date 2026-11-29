@@ -51,6 +51,25 @@ struct OshiPhotoDecorationTests {
         #expect(decoration.photoFileNames == [photoA, photoC])
         #expect(decoration.opacity == OshiPhotoDecorationStyle.defaultOpacity)
         #expect(decoration.amount == OshiPhotoDecorationStyle.defaultAmount)
+        #expect(decoration.shape == .circle)
+        #expect(decoration.arrangement == .grid)
+    }
+
+    @Test("写真ごとに推し色を持ち、形と並べ方は設定のとおり")
+    func photoColorsAndShape() {
+        let decoration = OshiPhotoDecoration(
+            oshis: [
+                Oshi(name: "A", color: .navy, photoFileName: photoA),
+                Oshi(name: "C", color: .yellow, photoFileName: photoC)
+            ],
+            style: OshiPhotoDecorationStyle(shape: .canBadge, arrangement: .scatter)
+        )
+        #expect(decoration.photos == [
+            OshiPhotoDecoration.Photo(fileName: photoA, color: .navy),
+            OshiPhotoDecoration.Photo(fileName: photoC, color: .yellow)
+        ])
+        #expect(decoration.shape == .canBadge)
+        #expect(decoration.arrangement == .scatter)
     }
 
     @Test("出さない推しは使わない。出す推しに写真のある推しがいなければ、テーマの模様のまま")
@@ -88,11 +107,12 @@ struct OshiPhotoDecorationTests {
         #expect(!OshiPhotoDecoration(oshis: [Oshi(name: "A", photoFileName: "photo.png")]).hasPhotos)
     }
 
-    @Test("写真はいちばん大きい丸（64pt）の直径を画素にした大きさで読む")
+    @Test("写真はいちばん大きい枠（量 1 でちらしたときの 64pt × 1.2）の一辺を画素にした大きさで読む")
     func decodePixelLength() {
-        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 3) == 192)
-        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 2) == 128)
-        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 0) == 64)
+        #expect(OshiPhotoDecorationLayout.maxSlotLength == 76.8)
+        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 3) == 231)
+        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 2) == 154)
+        #expect(OshiPhotoDecoration.decodePixelLength(displayScale: 0) == 77)
     }
 
     @Test("写真は縦横比を保って丸を覆い、中央に置く")
@@ -106,24 +126,8 @@ struct OshiPhotoDecorationTests {
         #expect(OshiPhotoDecoration.imageRect(imageSize: .zero, filling: circle) == circle)
     }
 
-    @Test("丸い写真は指定の一辺の正方形で、丸の外は透明、中は写真の色")
-    func circularImage() throws {
-        let source = try #require(Self.solidImage(width: 300, height: 200, red: 255))
-        let circular = try #require(OshiPhotoDecoration.circularImage(from: source, pixelLength: 64))
-        #expect(circular.width == 64)
-        #expect(circular.height == 64)
-        let pixels = try #require(Self.rgbaPixels(of: circular))
-        // 角は丸の外なので透明
-        #expect(pixels.alpha(x: 0, y: 0) == 0)
-        #expect(pixels.alpha(x: 63, y: 63) == 0)
-        // 中央は写真の色（不透明な赤）
-        #expect(pixels.alpha(x: 32, y: 32) == 255)
-        #expect(pixels.red(x: 32, y: 32) == 255)
-        #expect(OshiPhotoDecoration.circularImage(from: source, pixelLength: 0) == nil)
-    }
-
     /// 1 色で塗った画像。
-    private static func solidImage(width: Int, height: Int, red: CGFloat) -> CGImage? {
+    static func solidImage(width: Int, height: Int, red: CGFloat) -> CGImage? {
         guard let context = CGContext(
             data: nil,
             width: width,
@@ -141,7 +145,7 @@ struct OshiPhotoDecorationTests {
     }
 
     /// 画像を RGBA の画素に描き直したもの。
-    private struct RGBAPixels {
+    struct RGBAPixels {
         let width: Int
         let bytes: [UInt8]
 
@@ -149,12 +153,20 @@ struct OshiPhotoDecorationTests {
             bytes[(y * width + x) * 4]
         }
 
+        func green(x: Int, y: Int) -> UInt8 {
+            bytes[(y * width + x) * 4 + 1]
+        }
+
+        func blue(x: Int, y: Int) -> UInt8 {
+            bytes[(y * width + x) * 4 + 2]
+        }
+
         func alpha(x: Int, y: Int) -> UInt8 {
             bytes[(y * width + x) * 4 + 3]
         }
     }
 
-    private static func rgbaPixels(of image: CGImage) -> RGBAPixels? {
+    static func rgbaPixels(of image: CGImage) -> RGBAPixels? {
         var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
             guard let context = CGContext(
@@ -201,9 +213,18 @@ struct OshiPhotoDecorationLayoutTests {
         #expect(coverages[4] > 0.85, "\(coverages)")
     }
 
+    @Test("ならべるときは、どの枠も量の大きさで、傾けない", arguments: [0.0, 0.5, 1.0])
+    func gridIsUniform(amount: Double) {
+        let items = OshiPhotoDecorationLayout.items(in: CGSize(width: 390, height: 845), amount: amount)
+        let diameter = OshiPhotoDecorationLayout.diameter(amount: amount)
+        #expect(!items.isEmpty)
+        #expect(items.allSatisfy { $0.rotation == 0 && $0.rect.width == diameter && $0.rect.height == diameter })
+        #expect(items == OshiPhotoDecorationLayout.items(in: CGSize(width: 390, height: 845), amount: amount, arrangement: .grid))
+    }
+
     @Test("どの量でも、丸どうしは重ならない", arguments: [0.0, 0.25, 0.5, 0.75, 1.0])
     func circlesDoNotOverlap(amount: Double) {
-        let circles = OshiPhotoDecorationLayout.circles(in: CGSize(width: 400, height: 500), amount: amount)
+        let circles = OshiPhotoDecorationLayout.items(in: CGSize(width: 400, height: 500), amount: amount)
         #expect(!circles.isEmpty)
         for (index, circle) in circles.enumerated() {
             for other in circles[(index + 1)...] {
@@ -216,20 +237,22 @@ struct OshiPhotoDecorationLayoutTests {
     @Test("地に少しでもかかる丸だけを置き、地の外の丸は置かない", arguments: [0.0, 1.0])
     func circlesIntersectGround(amount: Double) {
         let size = CGSize(width: 390, height: 845)
-        let circles = OshiPhotoDecorationLayout.circles(in: size, amount: amount)
+        let circles = OshiPhotoDecorationLayout.items(in: size, amount: amount)
         let ground = CGRect(origin: .zero, size: size)
         #expect(circles.allSatisfy { $0.rect.intersects(ground) })
     }
 
     @Test("大きさが 0 の地には丸を置かない")
     func emptyGround() {
-        #expect(OshiPhotoDecorationLayout.circles(in: .zero, amount: 1).isEmpty)
-        #expect(OshiPhotoDecorationLayout.circles(in: CGSize(width: 400, height: 0), amount: 1).isEmpty)
+        for arrangement in OshiPhotoDecorationArrangement.allCases {
+            #expect(OshiPhotoDecorationLayout.items(in: .zero, amount: 1, arrangement: arrangement).isEmpty)
+            #expect(OshiPhotoDecorationLayout.items(in: CGSize(width: 400, height: 0), amount: 1, arrangement: arrangement).isEmpty)
+        }
     }
 
     @Test("推しが 3 人以上なら、となり合う丸はどれも別の推し", arguments: [3, 4, 5, 7])
     func neighborsDiffer(count: Int) {
-        let circles = OshiPhotoDecorationLayout.circles(in: CGSize(width: 600, height: 800), amount: 1)
+        let circles = OshiPhotoDecorationLayout.items(in: CGSize(width: 600, height: 800), amount: 1)
         let spacing = OshiPhotoDecorationLayout.spacing(amount: 1)
         var neighborPairs = 0
         for (index, circle) in circles.enumerated() {
@@ -249,7 +272,7 @@ struct OshiPhotoDecorationLayoutTests {
 
     @Test("どの推しも使い、番号は 0 から人数より小さい")
     func usesEveryOshi() {
-        let circles = OshiPhotoDecorationLayout.circles(in: CGSize(width: 390, height: 845), amount: 0.5)
+        let circles = OshiPhotoDecorationLayout.items(in: CGSize(width: 390, height: 845), amount: 0.5)
         for count in 1...6 {
             let indices = Set(circles.map { OshiPhotoDecorationLayout.photoIndex(row: $0.row, column: $0.column, count: count) })
             #expect(indices == Set(0..<count))
@@ -257,16 +280,22 @@ struct OshiPhotoDecorationLayoutTests {
         #expect(OshiPhotoDecorationLayout.photoIndex(row: 3, column: 2, count: 0) == 0)
     }
 
-    /// 地の格子の点のうち、どれかの丸の中にある割合。
-    private static func coverage(in size: CGSize, amount: Double) -> Double {
-        let circles = OshiPhotoDecorationLayout.circles(in: size, amount: amount)
+    /// 地の格子の点のうち、どれかの丸（枠に内接する丸）の中にある割合。
+    static func coverage(
+        in size: CGSize,
+        amount: Double,
+        arrangement: OshiPhotoDecorationArrangement = .grid,
+        region: CGRect? = nil
+    ) -> Double {
+        let circles = OshiPhotoDecorationLayout.items(in: size, amount: amount, arrangement: arrangement)
+        let area = region ?? CGRect(origin: .zero, size: size)
         let step: CGFloat = 6
         var inside = 0
         var total = 0
-        var y = step / 2
-        while y < size.height {
-            var x = step / 2
-            while x < size.width {
+        var y = area.minY + step / 2
+        while y < area.maxY {
+            var x = area.minX + step / 2
+            while x < area.maxX {
                 total += 1
                 if circles.contains(where: { hypot($0.rect.midX - x, $0.rect.midY - y) <= $0.rect.width / 2 }) {
                     inside += 1

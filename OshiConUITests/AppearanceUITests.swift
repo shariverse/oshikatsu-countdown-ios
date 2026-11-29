@@ -114,9 +114,9 @@ final class AppearanceUITests: AppearanceUITestCase {
 
         // ホームと詳細に、写真と飾りが効く
         leaveAppearance(toTab: "ホーム", in: app)
-        waitForMarker("home.appearance", in: app, equalTo: "photo,decoration")
+        waitForMarker("home.appearance", in: app, equalTo: "photo,decoration:circle:grid")
         addEventAndOpenDetail(in: app)
-        waitForMarker("eventDetail.appearance", in: app, equalTo: "photo,decoration")
+        waitForMarker("eventDetail.appearance", in: app, equalTo: "photo,decoration:circle:grid")
 
         // 背景を OFF にすると、写真は消えて飾りだけになる。詳細ではタブバーが隠れるので、ホームに戻ってから設定のタブに移る
         app.navigationBars.firstMatch.buttons.element(boundBy: 0).tap()
@@ -126,11 +126,11 @@ final class AppearanceUITests: AppearanceUITestCase {
         selectEditorTab("background", in: app)
         toggle("appearance.backgroundToggle", in: app, to: "0")
         leaveAppearance(toTab: "ホーム", in: app)
-        waitForMarker("home.appearance", in: app, equalTo: "decoration")
+        waitForMarker("home.appearance", in: app, equalTo: "decoration:circle:grid")
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "5th LIVE、")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 2))
         row.tap()
-        waitForMarker("eventDetail.appearance", in: app, equalTo: "decoration")
+        waitForMarker("eventDetail.appearance", in: app, equalTo: "decoration:circle:grid")
     }
 
     /// 飾りの濃さと量のスライダー・飾りに出す推しのスイッチが見本に映り、ホームにも効く。飾りが OFF のときは押せない。
@@ -174,7 +174,7 @@ final class AppearanceUITests: AppearanceUITestCase {
 
         // ホームにも飾りが効く
         leaveAppearance(toTab: "ホーム", in: app)
-        waitForMarker("home.appearance", in: app, equalTo: "decoration")
+        waitForMarker("home.appearance", in: app, equalTo: "decoration:circle:grid")
     }
 
     /// App Store 版でも、設定に「着せ替え」の行を出す。

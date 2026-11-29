@@ -153,12 +153,13 @@ struct AppearancePreviewTests {
         )
         #expect(
             AppearancePreview.accessibilityValue(of: both, locale: DomainFixtures.japanese)
-                == "背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの濃さ 40%、飾りの量 25%"
+                == "背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの形 丸、飾りの並べ方 ならべる、飾りの濃さ 40%、飾りの量 25%"
         )
         #expect(AppearancePreview.accessibilityValue(of: .standard, locale: DomainFixtures.japanese) == "背景の写真なし、推しの写真の飾りなし")
         #expect(
             AppearancePreview.accessibilityValue(of: both, locale: DomainFixtures.english)
-                == "Background photo on, Dimming 50%, Blur 40%, Oshi photo decorations on, Decoration opacity 40%, Decoration amount 25%"
+                == "Background photo on, Dimming 50%, Blur 40%, Oshi photo decorations on, Decoration shape Circle, "
+                + "Decoration layout Grid, Decoration opacity 40%, Decoration amount 25%"
         )
 
         // 暗幕とぼかしは別々の値を伝える
@@ -170,6 +171,28 @@ struct AppearancePreviewTests {
             AppearancePreview.accessibilityValue(of: photoOnly, locale: DomainFixtures.japanese)
                 == "背景の写真あり、暗幕の濃さ 0%、ぼかしの強さ 100%、推しの写真の飾りなし"
         )
+    }
+
+    @Test("見本の読み上げは、飾りの形と並べ方の名前を伝える")
+    func accessibilityValueOfDecorationShape() {
+        let hearts = AppearanceRendering(
+            backgroundPhoto: nil,
+            decoration: OshiPhotoDecorationStyle(opacity: 1, amount: 0.5, shape: .heart, arrangement: .scatter)
+        )
+        #expect(
+            AppearancePreview.accessibilityValue(of: hearts, locale: DomainFixtures.japanese)
+                == "背景の写真なし、推しの写真の飾りあり、飾りの形 ハート、飾りの並べ方 ちらす、飾りの濃さ 100%、飾りの量 50%"
+        )
+        #expect(
+            AppearancePreview.accessibilityValue(of: hearts, locale: DomainFixtures.english)
+                == "No background photo, Oshi photo decorations on, Decoration shape Heart, Decoration layout Scatter, "
+                + "Decoration opacity 100%, Decoration amount 50%"
+        )
+        for shape in OshiPhotoDecorationShape.allCases {
+            let rendering = AppearanceRendering(backgroundPhoto: nil, decoration: OshiPhotoDecorationStyle(shape: shape))
+            let value = AppearancePreview.accessibilityValue(of: rendering, locale: DomainFixtures.japanese)
+            #expect(value.contains("飾りの形 \(shape.title(locale: DomainFixtures.japanese))"), "\(value)")
+        }
     }
 
     @Test("予定の詳細の見本の読み上げは、ホームの見本と同じく地に描いているものをすべて伝える")
@@ -216,7 +239,7 @@ struct AppearancePreviewTests {
         }
         #expect(
             value(.home, false, DomainFixtures.japanese)
-                == "背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの濃さ 40%、飾りの量 25%"
+                == "背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの形 丸、飾りの並べ方 ならべる、飾りの濃さ 40%、飾りの量 25%"
         )
         #expect(value(.share, false, DomainFixtures.japanese) == "背景の写真あり")
         for kind in AppearancePreview.Kind.allCases {

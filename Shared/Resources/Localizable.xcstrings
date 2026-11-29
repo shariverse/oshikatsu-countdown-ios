@@ -15826,21 +15826,174 @@
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Pakai Foto Oshi sebagai Hiasan" } }
       }
     },
-    "地のハートと十字の代わりに、推しの丸い写真を並べます" : {
+    "地のハートと十字の代わりに、推しの写真を並べます" : {
       "comment" : "着せ替えの画面。飾りの切り替えの説明",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lines up round photos of your oshis instead of the hearts and crosses in the background." } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "地のハートと十字の代わりに、推しの丸い写真を並べます" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "用本命的圆形照片代替背景中的爱心和十字。" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "用我推的圓形照片代替背景中的愛心和十字。" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "배경의 하트와 십자 대신 최애의 동그란 사진을 늘어놓아요." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aligne les photos rondes de vos oshis à la place des cœurs et des croix du fond." } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt runde Fotos deiner Oshis statt der Herzen und Kreuze im Hintergrund." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Coloca fotos redondas de tus oshis en lugar de los corazones y las cruces del fondo." } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Coloca fotos redondas dos seus oshis no lugar dos corações e das cruzes do fundo." } },
-        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra le foto rotonde dei tuoi oshi al posto di cuori e croci dello sfondo." } },
-        "th" : { "stringUnit" : { "state" : "translated", "value" : "เรียงรูปวงกลมของโอชิแทนหัวใจและกากบาทบนพื้นหลัง" } },
-        "id" : { "stringUnit" : { "state" : "translated", "value" : "Menampilkan foto bulat oshi sebagai ganti hati dan salib di latar." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lines up photos of your oshis instead of the hearts and crosses in the background." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "地のハートと十字の代わりに、推しの写真を並べます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "用本命的照片代替背景中的爱心和十字。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "用我推的照片代替背景中的愛心和十字。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "배경의 하트와 십자 대신 최애의 사진을 늘어놓아요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aligne les photos de vos oshis à la place des cœurs et des croix du fond." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt Fotos deiner Oshis statt der Herzen und Kreuze im Hintergrund." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Coloca fotos de tus oshis en lugar de los corazones y las cruces del fondo." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Coloca fotos dos seus oshis no lugar dos corações e das cruzes do fundo." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mostra le foto dei tuoi oshi al posto di cuori e croci dello sfondo." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เรียงรูปของโอชิแทนหัวใจและกากบาทบนพื้นหลัง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Menampilkan foto oshi sebagai ganti hati dan salib di latar." } }
+      }
+    },
+    "飾りの形" : {
+      "comment" : "着せ替えの画面。「飾り」のタブの見出し（飾りの写真の形を選ぶ）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Decoration shape" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "飾りの形" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "装饰形状" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "裝飾形狀" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "장식 모양" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Forme des décorations" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Form der Deko" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Forma de los adornos" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Formato dos enfeites" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Forma delle decorazioni" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปทรงของของตกแต่ง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Bentuk hiasan" } }
+      }
+    },
+    "丸" : {
+      "comment" : "着せ替えの画面。飾りの形の選択肢（丸く切り抜いた写真）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Circle" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "丸" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "圆形" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "圓形" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "원형" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Rond" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kreis" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Círculo" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Círculo" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Cerchio" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "วงกลม" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Bulat" } }
+      }
+    },
+    "ハート" : {
+      "comment" : "着せ替えの画面。飾りの形の選択肢（ハートの形に切り抜いた写真）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Heart" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ハート" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "爱心" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "愛心" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "하트" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Cœur" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Herz" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Corazón" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Coração" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Cuore" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "หัวใจ" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Hati" } }
+      }
+    },
+    "星" : {
+      "comment" : "着せ替えの画面。飾りの形の選択肢（星の形に切り抜いた写真）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Star" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "星" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "星星" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "星星" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "별" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Étoile" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Stern" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estrella" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estrela" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Stella" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ดาว" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Bintang" } }
+      }
+    },
+    "缶バッジ" : {
+      "comment" : "着せ替えの画面。飾りの形の選択肢（推し活の缶バッジ風の丸い写真。輪とツヤ）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Badge" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "缶バッジ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "吧唧" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "徽章" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "캔뱃지" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Badge" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Button" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Chapa" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Botton" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Spilla" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เข็มกลัด" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Pin" } }
+      }
+    },
+    "チェキ" : {
+      "comment" : "着せ替えの画面。飾りの形の選択肢（インスタント写真風。白い枠の写真）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Instant photo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "チェキ" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "拍立得" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "拍立得" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "즉석 사진" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Photo instantanée" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sofortbild" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Foto instantánea" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Foto instantânea" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Foto istantanea" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปอินสแตนต์" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Foto instan" } }
+      }
+    },
+    "並べ方" : {
+      "comment" : "着せ替えの画面。「飾り」のタブの、飾りの並べ方の切り替えの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "並べ方" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "排列方式" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "排列方式" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "배치" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Disposition" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Anordnung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Disposición" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Disposição" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Disposizione" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การจัดวาง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tata letak" } }
+      }
+    },
+    "ならべる" : {
+      "comment" : "着せ替えの画面。飾りの並べ方の選択肢（同じ大きさで互い違いに並べる）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grid" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ならべる" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "整齐" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "整齊" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "정렬" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Alignés" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Reihen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "En filas" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Em fileiras" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "In fila" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เรียงแถว" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Berjajar" } }
+      }
+    },
+    "ちらす" : {
+      "comment" : "着せ替えの画面。飾りの並べ方の選択肢（位置・大きさ・傾きを散らす）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scatter" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ちらす" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "散落" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "散落" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "흩뿌리기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Éparpillés" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Verstreut" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Dispersos" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Espalhados" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sparsi" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "กระจาย" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Acak" } }
       }
     },
     "ホームの見本" : {
@@ -16164,6 +16317,40 @@
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Quantità di decorazioni %@" } },
         "th" : { "stringUnit" : { "state" : "translated", "value" : "ปริมาณของตกแต่ง %@" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Jumlah hiasan %@" } }
+      }
+    },
+    "飾りの形 %@" : {
+      "comment" : "着せ替えの画面。ホームの見本の読み上げの値（飾りの形。%@ は丸・ハートなどの形の名前）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Decoration shape %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "飾りの形 %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "装饰形状 %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "裝飾形狀 %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "장식 모양 %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Forme des décorations %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Form der Deko %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Forma de los adornos %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Formato dos enfeites %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Forma delle decorazioni %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปทรงของของตกแต่ง %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Bentuk hiasan %@" } }
+      }
+    },
+    "飾りの並べ方 %@" : {
+      "comment" : "着せ替えの画面。ホームの見本の読み上げの値（飾りの並べ方。%@ はならべる・ちらす）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Decoration layout %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "飾りの並べ方 %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "装饰排列方式 %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "裝飾排列方式 %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "장식 배치 %@" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Disposition des décorations %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Anordnung der Deko %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Disposición de los adornos %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Disposição dos enfeites %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Disposizione delle decorazioni %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การจัดวางของตกแต่ง %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tata letak hiasan %@" } }
       }
     },
     "背景" : {

@@ -91,6 +91,29 @@ nonisolated enum LaunchOptions {
         return SampleData.Role(rawValue: arguments[index + 1])
     }
 
+    /// 着せ替え（`-sampleAppearance`）の飾りの形を変える（`-sampleDecorationShape heart` のように `OshiPhotoDecorationShape` の生の値を続ける）。
+    /// スクリーンショットで、形ごとのホームと予定の詳細を撮る。`-sampleAppearance` が効くときだけ効く。
+    static let sampleDecorationShapeArgument = "-sampleDecorationShape"
+    /// 着せ替え（`-sampleAppearance`）の飾りの並べ方を変える（`-sampleDecorationArrangement scatter` のように `OshiPhotoDecorationArrangement` の生の値を続ける）。
+    static let sampleDecorationArrangementArgument = "-sampleDecorationArrangement"
+
+    static var sampleDecorationShape: OshiPhotoDecorationShape? {
+        value(after: sampleDecorationShapeArgument, in: ProcessInfo.processInfo.arguments).flatMap(OshiPhotoDecorationShape.init(rawValue:))
+    }
+
+    static var sampleDecorationArrangement: OshiPhotoDecorationArrangement? {
+        value(after: sampleDecorationArrangementArgument, in: ProcessInfo.processInfo.arguments)
+            .flatMap(OshiPhotoDecorationArrangement.init(rawValue:))
+    }
+
+    /// 引数 `argument` のすぐ後ろの値。引数が無い・後ろに値が無ければ nil。
+    static func value(after argument: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return arguments[index + 1]
+    }
+
     /// 着せ替えのカードの見た目を入れておく（`-sampleCardLook glass` のように `AppearanceCardLook` の生の値を続ける。スクリーンショット）。
     /// メモリ上のストアのときだけ効く（着せ替えの設定は起動のたびに空になる）。
     static let sampleCardLookArgument = "-sampleCardLook"
@@ -241,6 +264,10 @@ nonisolated enum AppStorageKey {
     static let appearanceDecorationAmount = "appearanceDecorationAmount"
     /// 着せ替え: 飾りに出さない推しの id（UUID の文字列の配列。既定は空で、すべての推しを出す）。
     static let appearanceDecorationExcludedOshis = "appearanceDecorationExcludedOshis"
+    /// 着せ替え: 飾りの形（`OshiPhotoDecorationShape` の生の値。既定は丸 `circle`）。
+    static let appearanceDecorationShape = "appearanceDecorationShape"
+    /// 着せ替え: 飾りの並べ方（`OshiPhotoDecorationArrangement` の生の値。既定は「ならべる」`grid`）。
+    static let appearanceDecorationArrangement = "appearanceDecorationArrangement"
     /// 着せ替え: 推しごとの背景の写真のファイル名（推しの id の UUID の文字列 → `OshiPhotoLibrary` の中のファイル名の辞書。写真を選んだ推しだけ。既定は空）。
     static let appearanceOshiBackgroundPhotos = "appearanceOshiBackgroundPhotos"
     /// 着せ替え: ホーム画面のアプリアイコンの色（`OshiColor` の生の値。`AppIconRule`。既定はピンク）。

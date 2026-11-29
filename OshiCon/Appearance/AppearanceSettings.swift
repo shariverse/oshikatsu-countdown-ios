@@ -21,7 +21,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     var backgroundStyle: AppearanceBackgroundStyle
     /// 背景の写真のファイル名（`OshiPhotoLibrary` の中の `<UUID>.jpg`）。選んでいなければ nil。
     var backgroundPhotoFileName: String?
-    /// 飾りの濃さ・量・出す推し。飾りが OFF でも残す。
+    /// 飾りの形・並べ方・濃さ・量・出す推し。飾りが OFF でも残す。
     var decorationStyle: OshiPhotoDecorationStyle
     /// 推しごとの背景の写真のファイル名（推しの id → `OshiPhotoLibrary` の中の `<UUID>.jpg`）。写真を選んだ推しだけを入れる。
     /// その推しで絞り込んだホームと、その推しの予定の詳細・シェアのカードでは、共通の写真（`backgroundPhotoFileName`）の代わりに敷く。
@@ -53,7 +53,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     }
 
     /// UserDefaults から読む。書いていない項目は既定の値。写真の置き場所の外を指すファイル名は無いものとする。
-    /// 暗幕・ぼかし・飾りの濃さ・量は範囲に収め、出さない推しの id は UUID として読めるものだけを使う。
+    /// 暗幕・ぼかし・飾りの濃さ・量は範囲に収め、出さない推しの id は UUID として読めるものだけを使う。飾りの形・並べ方は、知らない値なら既定（丸・ならべる）。
     /// 暗幕とぼかしを書いていなければ、前の版の強さ（弱・中・強。`AppStorageKey.appearanceIntensity`）から読み替える。
     /// 推しごとの背景の写真は、推しの id が UUID として読め、ファイル名が写真の置き場所の中を指すものだけを使う。
     /// アプリアイコンの色は、知らない値ならピンク。カードの見た目は、知らない値なら推し色、透け具合は範囲に収める。
@@ -75,7 +75,11 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
             decorationStyle: OshiPhotoDecorationStyle(
                 opacity: opacity ?? OshiPhotoDecorationStyle.defaultOpacity,
                 amount: amount ?? OshiPhotoDecorationStyle.defaultAmount,
-                excludedOshiIDs: Set(excluded.compactMap(UUID.init(uuidString:)))
+                excludedOshiIDs: Set(excluded.compactMap(UUID.init(uuidString:))),
+                shape: defaults.string(forKey: AppStorageKey.appearanceDecorationShape)
+                    .flatMap(OshiPhotoDecorationShape.init(rawValue:)) ?? .default,
+                arrangement: defaults.string(forKey: AppStorageKey.appearanceDecorationArrangement)
+                    .flatMap(OshiPhotoDecorationArrangement.init(rawValue:)) ?? .default
             ),
             oshiBackgroundPhotoFileNames: Self.oshiBackgroundPhotoFileNames(
                 from: defaults.dictionary(forKey: AppStorageKey.appearanceOshiBackgroundPhotos) ?? [:]
@@ -130,6 +134,8 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         defaults.set(decorationStyle.opacity, forKey: AppStorageKey.appearanceDecorationOpacity)
         defaults.set(decorationStyle.amount, forKey: AppStorageKey.appearanceDecorationAmount)
         defaults.set(decorationStyle.excludedOshiIDs.map(\.uuidString).sorted(), forKey: AppStorageKey.appearanceDecorationExcludedOshis)
+        defaults.set(decorationStyle.shape.rawValue, forKey: AppStorageKey.appearanceDecorationShape)
+        defaults.set(decorationStyle.arrangement.rawValue, forKey: AppStorageKey.appearanceDecorationArrangement)
         defaults.set(appIconColor.rawValue, forKey: AppStorageKey.appearanceAppIcon)
         defaults.set(cardStyle.look.rawValue, forKey: AppStorageKey.appearanceCardLook)
         defaults.set(cardStyle.transparency, forKey: AppStorageKey.appearanceCardTransparency)
@@ -277,7 +283,7 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
 
     /// 地に敷く背景の写真。敷かないときは nil。
     let backgroundPhoto: BackgroundPhoto?
-    /// 地に並べる推しの丸い写真の飾りの濃さ・量・出す推し。飾りを描かないときは nil。
+    /// 地に並べる推しの写真の飾りの形・並べ方・濃さ・量・出す推し。飾りを描かないときは nil。
     let decoration: OshiPhotoDecorationStyle?
     /// ホームのカードの見た目（先頭の予定のカード・一覧のカード）。ホーム（と見本・全画面の試着のホーム）だけが使う。
     /// 透かすものが無ければ透け具合は既定にそろえる（`AppearanceCardStyle.rendered`）。
@@ -306,7 +312,7 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
             return
         }
         backgroundPhoto = settings.isBackgroundEnabled ? Self.backgroundPhoto(settings: settings, oshiID: oshiID) : nil
-        // 飾りが OFF のときは濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
+        // 飾りが OFF のときは形・並べ方・濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
         decoration = settings.isDecorationEnabled ? settings.decorationStyle : nil
         card = settings.cardStyle.rendered
     }

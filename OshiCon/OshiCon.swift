@@ -83,11 +83,18 @@ struct OshiCon: App {
     }
 
     /// 着せ替えに、見本のいちばん上の推し（アイドルグループ）の写真を背景に敷き、飾りを入れる（App Store 用スクリーンショット。`LaunchOptions.appliesSampleAppearance`）。
+    /// 飾りの形と並べ方は、起動引数で変えられる（`LaunchOptions.sampleDecorationShape`・`sampleDecorationArrangement`）。
     private static func applySampleAppearance(to appearance: AppearanceStore, photosIn directory: URL) {
         guard let background = sampleBackground(of: .group, photosIn: directory) else {
             return
         }
         appearance.isDecorationEnabled = true
+        if let shape = LaunchOptions.sampleDecorationShape {
+            appearance.decorationShape = shape
+        }
+        if let arrangement = LaunchOptions.sampleDecorationArrangement {
+            appearance.decorationArrangement = arrangement
+        }
         Task {
             _ = try? await appearance.replaceBackgroundPhoto(background.data, crop: background.crop)
         }

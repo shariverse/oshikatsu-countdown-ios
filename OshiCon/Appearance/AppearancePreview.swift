@@ -190,7 +190,7 @@ nonisolated enum AppearancePreview {
     }
 
     /// 見本の読み上げの値。ホームと予定の詳細は、地に描いているものをすべて伝える
-    /// （`背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの濃さ 40%、飾りの量 25%`）。
+    /// （`背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの形 丸、飾りの並べ方 ならべる、飾りの濃さ 40%、飾りの量 25%`）。
     /// 推しごとの背景の写真を敷いているときは `推しの背景の写真あり` にする。
     /// シェアのカードは背景の写真だけを地に使うので、写真があるかだけを伝える（`背景の写真あり`）。
     /// ホームは、カードの見た目を既定（推し色・一覧のカードは透かさない）から変えているときだけ、その見た目も伝える
@@ -217,6 +217,10 @@ nonisolated enum AppearancePreview {
         }
         if let decoration = rendering.decoration {
             parts.append(String(localized: LocalizedStringResource("推しの写真の飾りあり", locale: locale)))
+            let shape = decoration.shape.title(locale: locale)
+            parts.append(String(localized: LocalizedStringResource("飾りの形 \(shape)", locale: locale)))
+            let arrangement = decoration.arrangement.title(locale: locale)
+            parts.append(String(localized: LocalizedStringResource("飾りの並べ方 \(arrangement)", locale: locale)))
             let opacity = percentText(decoration.opacity, locale: locale)
             parts.append(String(localized: LocalizedStringResource("飾りの濃さ \(opacity)", locale: locale)))
             let amount = percentText(decoration.amount, locale: locale)

@@ -82,6 +82,18 @@ final class AppearanceStore {
         set { update { $0.decorationStyle.amount = newValue } }
     }
 
+    /// 飾りの形（丸・ハート・星・缶バッジ・チェキ）。
+    var decorationShape: OshiPhotoDecorationShape {
+        get { settings.decorationStyle.shape }
+        set { update { $0.decorationStyle.shape = newValue } }
+    }
+
+    /// 飾りの並べ方（ならべる・ちらす）。
+    var decorationArrangement: OshiPhotoDecorationArrangement {
+        get { settings.decorationStyle.arrangement }
+        set { update { $0.decorationStyle.arrangement = newValue } }
+    }
+
     /// 推し `oshiID` を飾りに出すかを切り替える。あわせて、もういない推し（`existingOshiIDs` に無い推し）の分を設定から外す。
     func setDecorationIncludes(_ oshiID: UUID, _ isIncluded: Bool, existingOshiIDs: Set<UUID>) {
         update { settings in

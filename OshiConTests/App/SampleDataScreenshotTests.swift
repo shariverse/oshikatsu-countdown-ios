@@ -51,6 +51,18 @@ struct SampleDataScreenshotTests {
         #expect(sample.movingToTop(.group).oshis == sample.oshis)
     }
 
+    @Test("起動引数の値は、引数のすぐ後ろを読む。引数が無い・後ろに値が無ければ nil")
+    func argumentValue() {
+        #expect(LaunchOptions.value(after: "-sampleDecorationShape", in: ["-sampleDecorationShape", "heart"]) == "heart")
+        #expect(OshiPhotoDecorationShape(rawValue: "heart") == .heart)
+        #expect(LaunchOptions.value(after: "-sampleDecorationShape", in: ["-sampleDecorationShape"]) == nil)
+        #expect(LaunchOptions.value(after: "-sampleDecorationShape", in: ["-sampleAppearance"]) == nil)
+        #expect(
+            LaunchOptions.value(after: "-sampleDecorationArrangement", in: ["-sampleAppearance", "-sampleDecorationArrangement", "scatter"])
+                == "scatter"
+        )
+    }
+
     @Test("1 位にする推しの起動引数は、見本を入れるときだけ、役どころの生の値を読む")
     func sampleTopOshiArgument() {
         #expect(LaunchOptions.sampleTopOshi(arguments: ["-sampleTopOshi", "voice-actor"], seedsSampleData: true) == .voiceActor)

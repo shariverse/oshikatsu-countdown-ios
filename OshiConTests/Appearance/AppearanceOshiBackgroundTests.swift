@@ -169,7 +169,7 @@ struct AppearanceOshiBackgroundRenderingTests {
         var decorated = settings
         decorated.isDecorationEnabled = true
         let oshi = AppearanceRendering(settings: decorated, isPlusUnlocked: true, oshiID: Fixture.minatoID)
-        #expect(AppearanceUITestMarker.value(of: oshi) == "oshiPhoto,decoration")
+        #expect(AppearanceUITestMarker.value(of: oshi) == "oshiPhoto,decoration:circle:grid")
         let common = AppearanceRendering(settings: settings, isPlusUnlocked: true, oshiID: Fixture.luminaID)
         #expect(AppearanceUITestMarker.value(of: common) == "photo")
     }
