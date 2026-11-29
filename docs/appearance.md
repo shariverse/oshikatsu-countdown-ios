@@ -120,22 +120,30 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
 - ホームの先頭の予定のカード（チケットのカード）の見た目を 3 つから選ぶ（`AppearanceCardLook`）。既定は推し色（今までの見た目）
   - **推し色**: 推し色の塗り（今までのまま）
-  - **ガラス**: 後ろをぼかし（`Material` の `.ultraThinMaterial`）、推し色の塗りを透け具合に応じて薄くして、後ろの背景の写真・飾りを透かす。
-    塗りの不透明度は透け具合 0% で 1、100% で 0.2（推し色が分かるだけ残す）。縁取りは外の線だけにする（内の細い線は透けた後ろの上でうるさいため）
+  - **ガラス**: 後ろの背景の写真・飾り・テーマの模様を小さくぼかして（10pt）映し、推し色の色ガラス越しに見る形にする（推し色の塗りを掛け合わせる。下の「文字の読みやすさ」）。
+    縁取りは外の線だけにする（内の細い線は透けた後ろの上でうるさいため）
   - **推しの写真**: その予定の推しの写真をカードの地に敷き、下ほど濃いグラデーションを重ねて、文字は白のまま。チェキは載せない（同じ写真が重なるため）。縁取りは外の線だけ。
     写真はカードを埋めるよう拡大し、横はまん中、縦は上から 22% の位置を合わせる（`AppearanceCardPhotoFraming`）。推しがいない・写真の無い予定は推し色に戻す（`AppearanceCardLook.resolved(for:)`）。
     写真を読むまでと読めないときは、推し色の塗りにグラデーションを重ねたまま
 - **透け具合**（0〜100%。既定 40%）: ガラスのカードと、透かした一覧のカードに効く。どちらも無い（推し色か推しの写真で、一覧も透かさない）ときは、値を見せたまま押せなくする
-- **一覧のカードも透かす**（既定 OFF）: ホームの予定の一覧のカード（「これからの予定」「終わった予定」）の地を、後ろをぼかしたカードの地の色の半透明にする。縁取りは外の線だけ。
+- **一覧のカードも透かす**（既定 OFF）: ホームの予定の一覧のカード（「これからの予定」「終わった予定」）の地を、後ろを小さくぼかして（12pt）カードの地の色を半透明に重ねたものにする。縁取りは外の線だけ。
   先頭のカードの見た目とは別に選べる
+- **ぼかし**（#368）: ガラスと透かした一覧のカードは、ホームの地（`AppearanceScreenBackground`）をカードの中に同じ位置で描き直してぼかす（`AppearanceCardBackdropView`）。
+  ホームと見本のホームが地を敷くときに（`appearanceHomeBackground(rendering:oshis:photos:ignoresSafeArea:)`）、地の範囲を測って Environment（`\.appearanceCardBackdrop`）に入れ、
+  カードは自分の位置との差だけ地をずらす。描き直す地はぼかすので、写真と飾りは 1 倍の大きさで読む。地を敷く画面の外では、テーマの地をぼかす
+  - 初めの版（#356）は `Material`（`.ultraThinMaterial`）でぼかしていた。`Material` は後ろを強くぼかして灰色・白の膜を重ねるので、後ろの写真の色が混ざって濁り、
+    形も消えて、透けているのではなく、くすんだ色の板に見えた。さらにガラスは黒を重ねていたので、透け具合を上げるほど灰色の煙のようになった
 - **文字の読みやすさ**（`AppearanceCardContrast`）: カードの後ろには背景の写真・飾り・テーマの地のどれもが来るので、後ろがどんな色（真っ白から真っ黒まで）でも、
   カードの上の文字が 4.5:1 以上になるよう、文字の後ろ（カードの地）を自動で濃くする。背景の写真も飾りも無い（標準の地の）ときも同じ規則で描く
-  - ガラス: 推し色の塗りの上に黒を重ねる。濃さは、後ろが白でも黒でも白い文字が 4.5:1 以上になるいちばん薄い濃さ（推し色と透け具合で決まる。0.01 刻みに切り上げ。既定の 40% で 0.02〜0.25、100% で 0.45〜0.48）。透け具合 0% なら重ねない。後ろが見える割合は、既定で約 25%、100% で約 42%
+  - ガラス: ぼかした後ろを白へ寄せてから、推し色の塗りを掛け合わせる（乗算。`AppearanceCardContrast.glassGround`）。白へ寄せる割合（白の不透明度）は、透け具合 0% で 1（推し色の塗りのまま）、100% で 0.2（後ろが真っ黒でも推し色の塗りの明るさを 2 割残す）。
+    地はどのチャンネルも推し色の塗りより明るくならないので、後ろがどんな色でも、白い文字は推し色の塗りの上（4.5:1 以上。`PaletteContrastTests`）と同じかそれ以上に読める。黒は重ねない。
+    後ろの明暗と色の違いは推し色の濃淡として映り、透け具合を上げるほど強く映る（既定の 40% で、後ろが黒のところは推し色の塗りの 68% の明るさ、100% で 20%）
   - 推しの写真: グラデーション（#0A0408）の濃さはデザイン案の上 0.6・まん中 0.3・下 0.78 のうち、写真が真っ白でも白い文字が 4.5:1 以上になる濃さ（0.55）より薄いところをそこまで濃くする（上 0.6・まん中 0.55・下 0.78）
   - ガラス・推しの写真の札（「ピン留め」・予定の種類）は、白ではなく黒を薄く（0.2）重ねる（白を重ねると文字の後ろが明るくなるため）
   - 一覧のカード: カードの地の色の不透明度を、透け具合の不透明度と、後ろが白でも黒でも本文と補助テキストが 4.5:1 以上になる下限の濃いほうにする（下限はライトで約 0.7、ダークで約 0.76）。
     推し色の残り日数（これからの予定）は、透かした地では 4.5:1 を保てないので、カードの地の色の札（カプセル）に載せる。「今日！」の札・終わった予定の「N 日前」（補助テキストの色）はそのまま
-  - 後ろが白のときと黒のときの両方で 4.5:1 以上で、文字より明るいか暗いかがそろっていれば、その間のどの色でも 4.5:1 以上になる（色を混ぜる計算はチャンネルごとの重み付きの平均のため）
+  - 地の色はどのチャンネルも後ろの色のチャンネルについて増える（減らない）ので、明るさがいちばん大きいのは後ろが白、いちばん小さいのは後ろが黒のとき。
+    両方で 4.5:1 以上で、文字より明るいか暗いかがそろっていれば、どの色の後ろでも 4.5:1 以上になる
 - 効くのは**ホームだけ**（と着せ替えの見本・全画面の試着のホーム）。予定の詳細・シェアのカード・ウィジェット・推しの一覧のカードは変えない。
   ホーム（`HomeScreen`）と見本のホーム（`AppearanceHomePreview`）が Environment（`\.appearanceCardStyle`）に入れ、`FeaturedEventCard`・`HomeSection`・`HomeEventRow` が読む
 - **Plus の扱い**: Plus でない人も選べ、見本に映り、保存する（試着）。ホームに効くのは Plus の人だけ。解約・期限切れで推し色に戻し、選んだ見た目は消さない
@@ -321,7 +329,7 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 | 設定のトレー（タブ）と、「背景」（共通と推しの枠を含む）「飾り」のタブの中身・スライダーの部品 | `OshiCon/Screens/Appearance/AppearanceEditorTray.swift`（`AppearanceEditorTab`・`AppearanceEditorTray`）・`AppearanceBackgroundSettings.swift`・`AppearanceDecorationSettings.swift`・`AppearanceSlider.swift` |
 | 全画面の試着 | `OshiCon/Screens/Appearance/AppearanceTryOnScreen.swift` |
 | カードの見た目の設定（見た目・透け具合・一覧のカード）・推しの写真が無いときの戻し方・文字の読みやすさの規則（ガラスの黒・写真のグラデーション・一覧のカードの不透明度）・写真の敷き方 | `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardLook`・`AppearanceCardStyle`・`AppearanceCardContrast`・`AppearanceCardPhotoFraming`） |
-| ホームのカードの描き方（Environment `appearanceCardStyle`・先頭のカードの地・推しの写真・外の線だけの縁取り・透かした一覧のカードの地） | `OshiCon/Screens/Home/HomeCardAppearance.swift`（`FeaturedCardGround`・`AppearanceCardOshiPhoto`・`appearanceCardBorder(_:isSingleLine:)`・`TranslucentListGround`）。使う側は `HomeComponents.swift`（`FeaturedEventCard`・`HomeEventRow`）・`HomeScreen.swift`（`HomeSection`） |
+| ホームのカードの描き方（Environment `appearanceCardStyle`・`appearanceCardBackdrop`・地を敷いて地の範囲を測る・カードの後ろに地を描き直してぼかす・ガラスの塗り・先頭のカードの地・推しの写真・外の線だけの縁取り・透かした一覧のカードの地） | `OshiCon/Screens/Home/HomeCardAppearance.swift`（`AppearanceCardBackdrop`・`appearanceHomeBackground(rendering:oshis:photos:ignoresSafeArea:)`・`AppearanceCardBackdropView`・`appearanceGlassTint(color:transparency:)`・`FeaturedCardGround`・`AppearanceCardOshiPhoto`・`appearanceCardBorder(_:isSingleLine:)`・`TranslucentListGround`）。使う側は `HomeComponents.swift`（`FeaturedEventCard`・`HomeEventRow`）・`HomeScreen.swift`（`HomeSection`） |
 | 「カード」のタブの中身 | `OshiCon/Screens/Appearance/AppearanceCardSettings.swift`（`AppearanceCardSettings`） |
 | アプリアイコンの名前の規則（色 ↔ 代替アイコンの名前・ホーム画面に出すアイコン・替えるか）と色（ライトとダーク） | `OshiCon/Appearance/AppIcon.swift`（`AppIconRule`・`AppIconRequest`・`AppIconPalette`） |
 | ホーム画面のアイコンを合わせる係（システムの API とメモリ上の代わり・替える回数をまとめる・前面にある間だけ合わせる） | `OshiCon/Appearance/AppIconSynchronizer.swift`（`AppIconSynchronizer`・`AppIconSwitching`・`synchronizesAppIcon(_:plus:appearance:)`。`OshiCon.swift` で入れる） |
@@ -362,9 +370,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     アイコンの見本の大きさ（`AppIconPreviewMetricsTests`）
   - `AppearanceCardStyleTests`: カードの見た目の読み書き（既定・知らない値・範囲の外の透け具合）、透け具合が効くとき、描くときの値（Plus でなければ推し色・カードだけでは板と覆いを足さない）、
     推しの写真が無いときに推し色に戻すこと、見た目の名前、写真の敷き方、ストア（永続化・ほかの設定を変えない）
-  - `OshiConTests/Design/AppearanceCardContrastTests`: ガラス（12 色 × 透け具合 0〜100% を 5% 刻み。後ろが白・黒・灰色・原色・テーマの地）・推しの写真（グラデーションのどこでも）・札・
-    一覧のカード（出荷するテーマと 12 色で染めたテーマ × ライトとダーク × 透け具合）の文字が 4.5:1 以上、黒と下限がいちばん薄い濃さであること、透けるほど後ろが見えること、
-    透け具合 0% で推し色のまま・100% で推し色の塗りを 20% 残すこと、地が文字の明るさをまたぐときは通さないこと
+  - `OshiConTests/Design/AppearanceCardContrastTests`: ガラス（12 色 × 透け具合 0〜100% を 5% 刻み。後ろが白・黒・灰色・原色・各チャンネル 5 段の 125 色・テーマの地）・推しの写真（グラデーションのどこでも）・札・
+    一覧のカード（出荷するテーマと 12 色で染めたテーマ × ライトとダーク × 透け具合）の文字が 4.5:1 以上、ガラスの地がどのチャンネルも推し色の塗りより明るくならないこと、下限がいちばん薄い濃さであること、透けるほど後ろが映ること、
+    透け具合 0% で推し色のまま・100% で後ろが黒なら推し色の塗りの 2 割の明るさを残すこと、ぼかしの強さ、地が文字の明るさをまたぐときは通さないこと
   - `AppIconSynchronizerTests`: 同じアイコンには替えない、解約で主アイコンに戻して Plus に戻ったら選んだ色に戻す、Plus でなければ替えない、替えている間に続けて選んだら終わってから最後の色に 1 回だけ替える、
     替えられなかった色は選び直すまで替え直さない、代替アイコンを使えない端末では替えない、メモリ上のストアではシステムの API を呼ばない
   - ほかに `OshiConTests/Photo/OshiEditingTests`（推しの写真の差し替え・削除で背景の写真が消えない）、`PhotoCropRectangleTests`・`PhotoResizerRectangleCropTests`（縦長の枠）、
@@ -436,8 +444,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   推しを削除した後に、その推しの写真が端末に残っていないか（App Group のコンテナ）
 - VoiceOver で、ホームと詳細の読み上げ・並びが変わらないこと
 - **カードの見た目**（#348）
-  - ガラスと透かした一覧のカードのぼかし（`Material`）で、ホームのスクロール・着せ替えの画面で透け具合のスライダーを動かしたときに、引っかかり・発熱が無いか（古い端末・iPad を含む）
-  - ガラスの透け具合を上げたときの見え方（後ろの写真が見えるか・推し色が残るか・黒が重すぎないか）、推しの写真の見え方（グラデーションで顔が暗くなりすぎないか・22% の位置で顔が切れないか）、ライトとダーク
+  - ガラスと透かした一覧のカードのぼかし（カードごとに地を描き直してぼかす）で、ホームのスクロール・着せ替えの画面で透け具合のスライダーを動かしたときに、引っかかり・発熱・メモリの増え方が無いか（古い端末・iPad を含む）。
+    スクロール・回転・iPad の分割で、カードの中の地が外の地とずれないか
+  - ガラスの透け具合を上げたときの見え方（後ろの写真の色と形が見えるか・推し色が残るか・暗い写真の上で暗くなりすぎないか）、推しの写真の見え方（グラデーションで顔が暗くなりすぎないか・22% の位置で顔が切れないか）、ライトとダーク
   - 透かした一覧のカードの残り日数の札が、大きな文字・iPad で崩れないか
 - **アプリアイコン**（#336）
   - Plus で色を選んだとき、システムの知らせ（「"推し活カウント"のアイコンを変更しました」）が 1 回だけ出て、ホーム画面・App スイッチャー・Spotlight・設定のアイコンが替わるか。色を続けて押したときに知らせが重ならないか
