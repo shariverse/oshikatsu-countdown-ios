@@ -140,16 +140,13 @@ private struct AppearanceCardLookChoice: View {
                 color.fill
                 number
             case .glass:
-                // 後ろに写真（無ければテーマの模様）を置き、内側だけを、同じ写真をぼかしてガラスのカードの塗りを重ねたものにする
+                // 後ろに写真（無ければテーマの模様）を置き、内側だけを、同じ写真に推し色を掛け合わせたガラスのカードの塗りにする
                 photoOrPattern
                 ZStack {
                     photoOrPattern
-                        .blur(radius: Self.glassBlurRadius, opaque: true)
-                    color.fill
-                        .opacity(AppearanceCardContrast.glassFillOpacity(transparency: transparency))
-                    Color.black
-                        .opacity(AppearanceCardContrast.glassShadeOpacity(color: color, transparency: transparency))
                 }
+                .blur(radius: Self.glassBlurRadius, opaque: true)
+                .appearanceGlassTint(color: color, transparency: transparency)
                 .mask {
                     RoundedRectangle(cornerRadius: 8)
                         .padding(7)

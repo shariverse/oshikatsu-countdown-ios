@@ -109,10 +109,27 @@ struct AppearanceCardBackdropView: View {
     }
 }
 
+extension View {
+    /// ガラスのカードの塗り。この View（ぼかした後ろ）を白へ寄せてから、推し色の塗りを掛け合わせる（乗算。`AppearanceCardContrast.glassGround`）。
+    /// どのチャンネルも推し色の塗りより明るくならないので、上の白い文字は推し色の塗りの上と同じだけ読める。この View は不透明であること。
+    func appearanceGlassTint(color: OshiColor, transparency: Double) -> some View {
+        overlay {
+            Color.white
+                .opacity(AppearanceCardContrast.glassLiftOpacity(transparency: transparency))
+        }
+        .overlay {
+            color.fill
+                .blendMode(.multiply)
+        }
+        // 掛け合わせるのは、この View の中だけ（カードの外の地に掛けない）
+        .compositingGroup()
+    }
+}
+
 /// 先頭の予定のカード（チケット）の地。見た目（`AppearanceCardLook`。推しの写真の無い予定は推し色に戻したもの）で描き分け、カードの形で切る。
 ///
 /// - 推し色: 推し色の塗り
-/// - ガラス: 後ろ（ホームの地）を小さくぼかして映し（`AppearanceCardBackdropView`）、推し色の塗りを透け具合に応じて薄くして、白い文字が読める濃さの黒を重ねる（`AppearanceCardContrast`）
+/// - ガラス: 後ろ（ホームの地）を小さくぼかして映し（`AppearanceCardBackdropView`）、推し色の塗りを掛け合わせる（`appearanceGlassTint`）
 /// - 推しの写真: 推しの写真を敷き（読むまでと読めないときは推し色）、白い文字が読める濃さのグラデーションを重ねる
 struct FeaturedCardGround<CardShape: Shape>: View {
     let look: AppearanceCardLook
@@ -128,10 +145,7 @@ struct FeaturedCardGround<CardShape: Shape>: View {
                 color.fill
             case .glass:
                 AppearanceCardBackdropView(blurRadius: AppearanceCardContrast.glassBlurRadius)
-                color.fill
-                    .opacity(AppearanceCardContrast.glassFillOpacity(transparency: transparency))
-                Color.black
-                    .opacity(AppearanceCardContrast.glassShadeOpacity(color: color, transparency: transparency))
+                    .appearanceGlassTint(color: color, transparency: transparency)
             case .oshiPhoto:
                 color.fill
                 if let oshi {
