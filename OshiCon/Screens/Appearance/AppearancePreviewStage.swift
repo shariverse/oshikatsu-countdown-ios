@@ -90,7 +90,9 @@ struct AppearancePreviewCarousel: View {
         let item = AppearancePreview.featuredItem(of: content)
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                HStack(spacing: Self.spacing) {
+                // iOS 17 の `scrollPosition(id:)` は、並びが遅延（LazyHStack）でないとスワイプで送っても位置を書き戻さない（#360）。
+                // 見本は 3 つだけだが、横のスワイプに映している見本を付いてこさせるため遅延の並びにする
+                LazyHStack(spacing: Self.spacing) {
                     ForEach(AppearancePreview.Kind.allCases) { pageKind in
                         page(pageKind, item: item)
                             .frame(width: pageWidth, height: layout.previewSize.height)
