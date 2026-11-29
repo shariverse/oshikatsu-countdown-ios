@@ -55,6 +55,8 @@
 - タブバーを隠す `toolbar(.hidden, for: .tabBar)`（`hidesTabBar()`）は、その画面の `toolbar { }` と `fullScreenCover` より後（いちばん外側）に付ける。着せ替えの画面で `navigationBarTitleDisplayMode` の直後に付けたら、iOS 26.5 の Simulator でタブバーが出たままだった（2026-11-26）
 - `scrollPosition(id:)` で止めた横の `ScrollView` は、回転で中身の大きさが変わると、スクロールの位置が前の大きさのまま残り、選んでいる要素がまん中からずれる（縦向きと横向きで見本の大きさが変わる iPhone で起きた）。大きさが変わった後に `ScrollViewReader` の `scrollTo(_:anchor:)` で送り直す（2026-11-26）
 - `ignoresSafeArea()` で広げた `GeometryReader` の `safeAreaInsets` は 0 になる。安全領域の幅が要るときは、広げる前の `GeometryReader` で測り、中身だけを `ignoresSafeArea()` で広げる（着せ替えの全画面の試着）（2026-11-26）
+- `ViewThatFits` は、中の候補の理想の幅が収まるかで候補を選ぶが、選んだ `HStack` は中の文字に残りの幅を等分に配ってから大きさを決める。そのため、2 つの文字の幅の合計が収まっていても、片方が自分の幅より狭くされて折れることがある（推しの一覧の「最推し！」のリボンが、幅 393pt 以下の iPhone で「最推 / し！」になった。#362）。
+  横に並べる候補の中で、縮めたくない文字に `.fixedSize()` を付ける（`ViewThatFits` がその候補を選ぶのは合計が収まるときだけなので、はみ出さない）（2026-11-29）
 
 ## App Store Connect への提出
 
