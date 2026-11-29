@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@713a20914ed953093cc50ef4618951b4c6af5210 oshikatsu-countdown/features/04-event-detail.md
+  元: shariverse/app-specs@a6b24829f69bd95e2d5c0fcb9ebb9de1985a4a3c oshikatsu-countdown/features/04-event-detail.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
