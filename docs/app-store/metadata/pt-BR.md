@@ -63,7 +63,7 @@ Transforme "Faltam 10 dias" em um card quadrado com a foto e a cor do seu oshi e
 ◆ Oshi Countdown Plus (pago)
 • Widget com a foto do seu oshi: a foto dele por trás dos dias que faltam
 • Personalização: deixe o Início e os detalhes dos eventos com fotos do seu oshi como fundo e enfeites, com um fundo diferente para cada oshi se quiser
-• Formatos e disposição dos enfeites: círculos, corações, estrelas, bottons ou fotos instantâneas, alinhados ou espalhados
+• Formatos e disposição dos enfeites: círculos, corações, estrelas, bottons ou fotos instantâneas, em fileiras ou espalhados
 • Estilo dos cards: cor do membro, vidro ou a foto do seu oshi para o card do topo do Início
 • Ícone do app: escolha o ícone da Tela de Início entre as 12 cores do membro
 Experimente tudo com prévias grandes e em tela cheia antes de usar, mesmo sem o Plus.

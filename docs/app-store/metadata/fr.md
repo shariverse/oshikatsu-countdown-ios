@@ -63,7 +63,7 @@ Transformez « J-10 » en carte carrée avec la photo et la couleur de votre osh
 ◆ Oshi Countdown Plus (payant)
 • Widget photo de votre oshi : sa photo derrière les jours restants
 • Personnalisation : fond et décorations avec les photos de votre oshi, et un fond par oshi
-• Formes des décorations : cercles, cœurs, étoiles, badges ou photos instantanées, alignés ou dispersés
+• Formes des décorations : cercles, cœurs, étoiles, badges ou photos instantanées, alignés ou éparpillés
 • Style des cartes : couleur de membre, verre ou photo de votre oshi
 • Icône de l'app : 12 couleurs de membre au choix
 Essayez tout en plein écran avant, même sans Plus.

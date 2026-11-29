@@ -63,7 +63,7 @@ Ubah "10 hari lagi" menjadi kartu persegi dengan foto dan warna oshi-mu, lalu ba
 ◆ Oshi Countdown Plus (berbayar)
 • Widget foto oshi: foto oshi-mu di belakang sisa hari
 • Ganti Tampilan: hias Beranda dan detail jadwal dengan foto oshi-mu sebagai latar dan hiasan, bahkan dengan latar berbeda untuk tiap oshi
-• Bentuk dan susunan hiasan: lingkaran, hati, bintang, pin badge, atau foto instan, berjajar atau bertebaran
+• Bentuk dan susunan hiasan: lingkaran, hati, bintang, pin badge, atau foto instan, berjajar atau acak
 • Gaya kartu: warna member, kaca, atau foto oshi-mu untuk kartu teratas di Beranda
 • Ikon aplikasi: pilih warna ikon di Layar Utama dari 12 warna member
 Coba semuanya dengan pratinjau besar dan di layar penuh sebelum dipakai, meski tanpa Plus.

@@ -6,7 +6,7 @@ App Store Connect の「App Review に関する情報」→「メモ」に貼る
 それより前のバージョン（App Store 版では課金画面の入口を出さない）を審査に出すときは、この 2 か所を外し、「課金・広告はありません。」に戻して登録する。
 3 つの商品の productId・期間・お試しは [in-app-purchases.json](in-app-purchases.json) と同じにする。
 
-確認の手順の 9（着せ替えの画面）は 1.4.0 で足した。そのうち「・飾り（形と並べ方）」と「・カード」の行は作っている途中の機能なので、1.4.0 に入らなかったら日本語版・英語版の両方から消す（[whats-new/1.4.0.md](whats-new/1.4.0.md) の冒頭と同じ）。
+確認の手順の 9（着せ替えの画面）は 1.4.0 で足した。飾り（形と並べ方）とカードの選択肢の名前は、アプリの画面と同じ語にしている（英語版は Grid・Scatter など）。
 アイコンの色を替えると iOS が必ず知らせ（OK だけの表示）を出すので、審査で不具合と取られないよう手順に書いた。
 
 ```
@@ -75,7 +75,7 @@ This app lets fans add upcoming events for their "oshi" (a favorite idol, artist
 9. "Custom Look" in the Settings tab opens the Plus customization screen (also without Plus): previews of Home, Event Details and the share card at the top (switch below or swipe), setting tabs below.
    - Background: a photo with dimming and blur. Besides "Default", a photo per oshi (used when Home is filtered by that oshi and on its event details).
    - Decorations: round oshi photos on the background (opacity, amount, which oshi).
-   - Decorations (shapes and layouts): circle, heart, star, can badge or instant photo; lined up or scattered.
+   - Decorations (shapes and layouts): circle, heart, star, can badge or instant photo; grid or scattered.
    - Card: the top card on Home in member color, glass or oshi photo.
    - Icon: the app icon in one of 12 member colors. With Plus, iOS shows its own alert ("You have changed the icon for "Oshi Countdown"", OK only) whenever the icon changes, including right after a purchase or restore and when the standard icon returns after a subscription ends. This is expected iOS behavior, not a bug.
    "Full Screen" shows the preview full screen; touch and hold to compare with before.

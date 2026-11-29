@@ -63,7 +63,7 @@ Turn "N days left" into a square card with your oshi's photo and member color, a
 ◆ Oshi Countdown Plus (paid)
 • Oshi Photo widget: your oshi's photo behind the days left
 • Custom Look: dress up Home and event details with your oshi's photos as the background and decorations, with a different background for each oshi if you like
-• Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, lined up or scattered
+• Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, in a grid or scattered
 • Card looks: member color, glass or your oshi's photo for the top card on Home
 • App icon: choose your Home Screen icon from the 12 member colors
 Try it all on with big previews and on full screen before you use it, even without Plus.
@@ -89,7 +89,7 @@ Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 冒頭の 1〜2 文は「more」を押さなくても読めるので、競合に無い「当日は開演まで Dynamic Island とロック画面で秒読み（無料）」を入れた。
 Plus は審査ガイドライン 2.3.2・3.1.2 に合わせ、自動更新・お試しのあとの課金・解約の方法を書いた。価格の数字は書かない。
 
-1.4.0 の新しいことは、ほかの言語と同じく「Your next event」「Countdowns in your oshi's color」の段落と Plus の行に足した。Plus の行のうち「Decoration shapes and layouts」「Card looks」は作っている途中の機能で、1.4.0 に入らなかったら全言語から消す（ja.md の説明文の注記）。
+1.4.0 の新しいことは、ほかの言語と同じく「Your next event」「Countdowns in your oshi's color」の段落と Plus の行に足した。Plus の行のうち「Decoration shapes and layouts」「Card looks」は 1.4.0 に入った（#357・#356）。選択肢の名前はアプリの訳（Grid・Scatter・Glass など）にそろえた。
 説明文は検索には効かないが、米国のストアの App Store のタグ（App tags）は `en-US` のメタデータから付くので、K-POP・ウィジェット・ライブアクティビティの語を自然な文で入れている。
 
 ## キーワード（100 文字まで・カンマ区切り）

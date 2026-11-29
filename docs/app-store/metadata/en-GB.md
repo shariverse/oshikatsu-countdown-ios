@@ -67,7 +67,7 @@ Turn "N days left" into a square card with your oshi's photo and member colour, 
 ◆ Oshi Countdown Plus (paid)
 • Oshi Photo widget: your oshi's photo behind the days left
 • Custom Look: dress up Home and event details with your oshi's photos as the background and decorations, with a different background for each oshi if you like
-• Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, lined up or scattered
+• Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, in a grid or scattered
 • Card looks: member colour, glass or your oshi's photo for the top card on Home
 • App icon: choose your Home Screen icon from the 12 member colours
 Try it all on with big previews and on full screen before you use it, even without Plus.
