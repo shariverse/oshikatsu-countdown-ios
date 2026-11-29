@@ -38,14 +38,13 @@ struct HomeScreen: View {
         // Plus の着せ替えのカードの見た目（先頭の予定のカード・一覧のカード）。Plus でなければ推し色のまま
         .environment(\.appearanceCardStyle, rendering.card)
         .appearanceUITestMarker(AppearanceUITestMarker.homeIdentifier, rendering: rendering, includesCard: true)
-        // Plus の着せ替え（背景の写真・推しの丸い写真の飾り）。Plus でなければテーマの地のまま。購入・解約・期限切れ・絞り込みでその場で切り替わる
-        .background(
-            AppearanceScreenBackground(
-                rendering: rendering,
-                oshis: storedOshis.map(OshiConStore.oshi(from:)),
-                photos: appearance.photos
-            )
-            .ignoresSafeArea()
+        // Plus の着せ替え（背景の写真・推しの丸い写真の飾り）。Plus でなければテーマの地のまま。購入・解約・期限切れ・絞り込みでその場で切り替わる。
+        // 透かすカード（ガラス・一覧のカード）は、この地をカードの後ろに映す
+        .appearanceHomeBackground(
+            rendering: rendering,
+            oshis: storedOshis.map(OshiConStore.oshi(from:)),
+            photos: appearance.photos,
+            ignoresSafeArea: true
         )
         // 画面の名前（VoiceOver・iPad の戻り先）として残し、バーには出さない（Discussion #148 の Q1・Q3）。
         // 大きいタイトルの帯も無くし、先頭のカードを上に詰める

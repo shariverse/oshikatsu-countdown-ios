@@ -31,9 +31,8 @@ struct AppearanceHomePreview: View {
             // 実際のホームと同じく、広い画面でも読みやすい幅に収める
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background {
-                AppearanceScreenBackground(rendering: rendering, oshis: decorationOshis, photos: photos)
-            }
+            // 実際のホームと同じく、透かすカードは地をカードの後ろに映す
+            .appearanceHomeBackground(rendering: rendering, oshis: decorationOshis, photos: photos, ignoresSafeArea: false)
     }
 
     private var home: some View {

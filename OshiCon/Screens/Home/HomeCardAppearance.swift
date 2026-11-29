@@ -9,12 +9,110 @@ extension EnvironmentValues {
     /// ホームのカードの見た目（Plus の着せ替え。`AppearanceRendering.card`）。ホーム（`HomeScreen`）と着せ替えの見本のホーム（`AppearanceHomePreview`）だけが入れる。
     /// 既定は今までの見た目（推し色・一覧のカードは透かさない）なので、ほかの画面は変わらない。
     @Entry var appearanceCardStyle: AppearanceCardStyle = .default
+    /// 透かすカード（ガラスの先頭のカード・透かした一覧のカード）の後ろに映すホームの地。地を敷く画面（`appearanceHomeBackground`）が入れる。
+    @Entry var appearanceCardBackdrop: AppearanceCardBackdrop?
+}
+
+/// 透かすカードの後ろに映す、ホームの地（着せ替えの背景の写真・飾り・テーマの模様）と、それを描いている範囲。
+///
+/// `Material` は後ろを強くぼかして灰色・白の膜を重ねるので、後ろの写真の色が混ざって濁る（くすんで見える）。
+/// そのため `Material` は使わず、同じ地をカードの中に同じ位置で描き直して、小さくぼかす（`AppearanceCardBackdropView`）。
+nonisolated struct AppearanceCardBackdrop: Sendable {
+    /// 地とカードの位置を測る座標の名前。地を敷く画面が、地とカードを含む View に付ける。
+    static let coordinateSpaceName = "appearanceCardBackdrop"
+
+    let rendering: AppearanceRendering
+    /// 飾りに使う推し（並びの順）。
+    let oshis: [Oshi]
+    /// 背景の写真の置き場所（`AppearanceStore.photos`）。
+    let photos: OshiPhotoLibrary
+    /// 地を描いている範囲（`coordinateSpaceName` の座標）。
+    let frame: CGRect
+}
+
+extension View {
+    /// ホームの地（着せ替え。`AppearanceScreenBackground`）を敷き、透かすカードがその地を後ろに映せるようにする（`\.appearanceCardBackdrop`）。
+    /// ホーム（`HomeScreen`）では画面の端まで（`ignoresSafeArea` が true）、着せ替えの見本のホーム（`AppearanceHomePreview`）では見本の枠に敷く。
+    func appearanceHomeBackground(
+        rendering: AppearanceRendering,
+        oshis: [Oshi],
+        photos: OshiPhotoLibrary,
+        ignoresSafeArea: Bool
+    ) -> some View {
+        modifier(AppearanceHomeBackgroundModifier(rendering: rendering, oshis: oshis, photos: photos, ignoresSafeArea: ignoresSafeArea))
+    }
+}
+
+private struct AppearanceHomeBackgroundModifier: ViewModifier {
+    let rendering: AppearanceRendering
+    let oshis: [Oshi]
+    let photos: OshiPhotoLibrary
+    let ignoresSafeArea: Bool
+
+    /// 地を描いている範囲。回転・iPad の分割で変わる。
+    @State private var frame = CGRect.zero
+
+    func body(content: Content) -> some View {
+        content
+            .environment(
+                \.appearanceCardBackdrop,
+                AppearanceCardBackdrop(rendering: rendering, oshis: oshis, photos: photos, frame: frame)
+            )
+            .background {
+                AppearanceScreenBackground(rendering: rendering, oshis: oshis, photos: photos)
+                    .ignoresSafeArea(edges: ignoresSafeArea ? .all : [])
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .named(AppearanceCardBackdrop.coordinateSpaceName))
+                    } action: { newFrame in
+                        frame = newFrame
+                    }
+            }
+            .coordinateSpace(.named(AppearanceCardBackdrop.coordinateSpaceName))
+    }
+}
+
+/// 透かすカードの後ろ。カードの位置に合わせてホームの地（`\.appearanceCardBackdrop`）を描き直し、`blurRadius` だけぼかす。
+/// 地が無い（地を敷く画面の外・測る前）ときは、テーマの地（`ThemeScreenBackground`）をぼかす。いつも不透明で、カードの形で切るのは置く側。
+///
+/// 描き直す地はぼかすので、写真と飾りは 1 倍の大きさで読む（`displayScale` を 1 にする。読む画素と覚える画素を減らす）。
+/// ぼかしが端で薄くならないよう、カードより一回り大きく描いてからぼかす。
+struct AppearanceCardBackdropView: View {
+    let blurRadius: CGFloat
+
+    @Environment(\.appearanceCardBackdrop) private var backdrop
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        ZStack {
+            theme.palette.background.color
+            GeometryReader { proxy in
+                let margin = blurRadius * 3
+                let card = proxy.frame(in: .named(AppearanceCardBackdrop.coordinateSpaceName))
+                Group {
+                    if let backdrop, !backdrop.frame.isEmpty {
+                        AppearanceScreenBackground(rendering: backdrop.rendering, oshis: backdrop.oshis, photos: backdrop.photos)
+                            .frame(width: backdrop.frame.width, height: backdrop.frame.height)
+                            .offset(x: backdrop.frame.minX - card.minX + margin, y: backdrop.frame.minY - card.minY + margin)
+                            .environment(\.displayScale, 1)
+                    } else {
+                        ThemeScreenBackground()
+                    }
+                }
+                .frame(width: proxy.size.width + margin * 2, height: proxy.size.height + margin * 2, alignment: .topLeading)
+                .clipped()
+                .blur(radius: blurRadius)
+                .offset(x: -margin, y: -margin)
+            }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
 }
 
 /// 先頭の予定のカード（チケット）の地。見た目（`AppearanceCardLook`。推しの写真の無い予定は推し色に戻したもの）で描き分け、カードの形で切る。
 ///
 /// - 推し色: 推し色の塗り
-/// - ガラス: 後ろをぼかし（`Material`）、推し色の塗りを透け具合に応じて薄くして、白い文字が読める濃さの黒を重ねる（`AppearanceCardContrast`）
+/// - ガラス: 後ろ（ホームの地）を小さくぼかして映し（`AppearanceCardBackdropView`）、推し色の塗りを透け具合に応じて薄くして、白い文字が読める濃さの黒を重ねる（`AppearanceCardContrast`）
 /// - 推しの写真: 推しの写真を敷き（読むまでと読めないときは推し色）、白い文字が読める濃さのグラデーションを重ねる
 struct FeaturedCardGround<CardShape: Shape>: View {
     let look: AppearanceCardLook
@@ -29,8 +127,7 @@ struct FeaturedCardGround<CardShape: Shape>: View {
             case .oshiColor:
                 color.fill
             case .glass:
-                Rectangle()
-                    .fill(.ultraThinMaterial)
+                AppearanceCardBackdropView(blurRadius: AppearanceCardContrast.glassBlurRadius)
                 color.fill
                     .opacity(AppearanceCardContrast.glassFillOpacity(transparency: transparency))
                 Color.black
@@ -123,8 +220,8 @@ private struct AppearanceCardBorderModifier<CardShape: InsettableShape>: ViewMod
     }
 }
 
-/// 透かした一覧のカード（`HomeSection`）の地。後ろをぼかし（`Material`）、カードの地の色を、本文と補助テキストが読める濃さで重ねる
-/// （`AppearanceCardContrast.listSurfaceOpacity`）。
+/// 透かした一覧のカード（`HomeSection`）の地。後ろ（ホームの地）を小さくぼかして映し（`AppearanceCardBackdropView`）、
+/// カードの地の色を、本文と補助テキストが読める濃さで重ねる（`AppearanceCardContrast.listSurfaceOpacity`）。
 struct TranslucentListGround<CardShape: Shape>: View {
     let transparency: Double
     let shape: CardShape
@@ -135,8 +232,7 @@ struct TranslucentListGround<CardShape: Shape>: View {
     var body: some View {
         let opacity = AppearanceCardContrast.listSurfaceOpacity(transparency: transparency, in: theme, isDark: colorScheme == .dark)
         ZStack {
-            Rectangle()
-                .fill(.ultraThinMaterial)
+            AppearanceCardBackdropView(blurRadius: AppearanceCardContrast.listBlurRadius)
             theme.palette.surface.color
                 .opacity(opacity)
         }
