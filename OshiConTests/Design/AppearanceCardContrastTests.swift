@@ -21,6 +21,16 @@ struct AppearanceCardContrastTests {
 
     // MARK: - ガラス
 
+    /// 後ろに来うる色の格子（各チャンネル 0・0.25・0.5・0.75・1 の 125 色）。
+    nonisolated static let backdropGrid: [RGBColor] = {
+        let steps = [0.0, 0.25, 0.5, 0.75, 1.0]
+        return steps.flatMap { red in
+            steps.flatMap { green in
+                steps.map { blue in RGBColor(red: red, green: green, blue: blue) }
+            }
+        }
+    }()
+
     @Test("ガラスのカードの白い文字は、後ろが白でも黒でも、どの透け具合でも 4.5:1 以上", arguments: OshiColor.allCases)
     func glassText(color: OshiColor) {
         for transparency in Self.transparencies {
@@ -32,17 +42,29 @@ struct AppearanceCardContrastTests {
         }
     }
 
-    @Test("ガラスのカードの白い文字は、間の色（灰色・原色・テーマの地）の後ろでも 4.5:1 以上", arguments: OshiColor.allCases)
-    func glassTextOnSampleBackdrops(color: OshiColor) {
+    @Test("ガラスのカードの白い文字は、どんな色の後ろ（原色・灰色・格子の色・テーマの地）でも 4.5:1 以上", arguments: OshiColor.allCases)
+    func glassTextOnAnyBackdrop(color: OshiColor) {
         let themeGrounds = PaletteContrastTests.themes.flatMap { theme in
             theme.decoration.screenBackground.textGrounds(background: theme.palette.background).flatMap { [$0.light, $0.dark] }
         }
         for transparency in Self.transparencies {
-            let fill = AppearanceCardContrast.glassFillOpacity(transparency: transparency)
-            let shade = AppearanceCardContrast.glassShadeOpacity(color: color, transparency: transparency)
-            for backdrop in Self.sampleBackdrops + themeGrounds {
-                let ground = backdrop.mixed(with: color.rgb, fraction: fill).mixed(with: .black, fraction: shade)
+            for backdrop in Self.sampleBackdrops + Self.backdropGrid + themeGrounds {
+                let ground = AppearanceCardContrast.glassGround(color: color, transparency: transparency, backdrop: backdrop)
                 #expect(RGBColor.white.contrastRatio(with: ground) >= 4.5, "\(color) \(transparency) \(backdrop)")
+            }
+        }
+    }
+
+    @Test("ガラスの地は、どのチャンネルも推し色の塗りより明るくならない（白い文字は推し色の塗りの上と同じだけ読める）", arguments: OshiColor.allCases)
+    func glassNeverBrighterThanFill(color: OshiColor) {
+        let fill = color.rgb
+        for transparency in Self.transparencies {
+            for backdrop in Self.backdropGrid {
+                let ground = AppearanceCardContrast.glassGround(color: color, transparency: transparency, backdrop: backdrop)
+                #expect(ground.red <= fill.red + 0.000_001, "\(color) \(transparency) \(backdrop)")
+                #expect(ground.green <= fill.green + 0.000_001, "\(color) \(transparency) \(backdrop)")
+                #expect(ground.blue <= fill.blue + 0.000_001, "\(color) \(transparency) \(backdrop)")
+                #expect(ground.relativeLuminance <= fill.relativeLuminance + 0.000_001)
             }
         }
     }
@@ -57,38 +79,42 @@ struct AppearanceCardContrastTests {
         }
     }
 
-    @Test("透けない（0%）なら推し色の塗りのままで、黒を重ねない。いちばん透けても推し色の塗りを 20% 残す", arguments: OshiColor.allCases)
+    @Test("透けない（0%）なら後ろによらず推し色の塗りのまま。いちばん透けても、後ろが真っ黒で推し色の塗りの明るさを 2 割残す", arguments: OshiColor.allCases)
     func glassEnds(color: OshiColor) {
-        #expect(AppearanceCardContrast.glassFillOpacity(transparency: 0) == 1)
-        #expect(AppearanceCardContrast.glassShadeOpacity(color: color, transparency: 0) == 0)
-        #expect(abs(AppearanceCardContrast.glassFillOpacity(transparency: 1) - 0.2) < 0.000_001)
-        #expect(AppearanceCardContrast.glassShadeOpacity(color: color, transparency: 1) < 1)
-    }
-
-    @Test("ガラスの黒は、白い文字に要るいちばん薄い濃さ（0.01 薄くすると 4.5:1 に届かない）", arguments: OshiColor.allCases)
-    func glassShadeIsMinimal(color: OshiColor) {
-        for transparency in Self.transparencies {
-            let shade = AppearanceCardContrast.glassShadeOpacity(color: color, transparency: transparency)
-            guard shade > 0 else {
-                continue
-            }
-            let lighter = AppearanceCardContrast.glassGrounds(color: color, transparency: transparency, shade: shade - 0.01)
-            #expect(!AppearanceCardContrast.passes(text: .white, on: lighter), "\(color) \(transparency)")
+        let fill = color.rgb
+        for backdrop in Self.sampleBackdrops {
+            let ground = AppearanceCardContrast.glassGround(color: color, transparency: 0, backdrop: backdrop)
+            #expect(Self.isClose(ground, fill), "\(backdrop)")
         }
+        #expect(Self.isClose(AppearanceCardContrast.glassGround(color: color, transparency: 1, backdrop: .white), fill))
+        #expect(AppearanceCardContrast.glassLiftOpacity(transparency: 0) == 1)
+        #expect(abs(AppearanceCardContrast.glassLiftOpacity(transparency: 1) - 0.2) < 0.000_001)
+        let darkest = AppearanceCardContrast.glassGround(color: color, transparency: 1, backdrop: .black)
+        #expect(Self.isClose(darkest, RGBColor(red: fill.red * 0.2, green: fill.green * 0.2, blue: fill.blue * 0.2)))
     }
 
-    @Test("透けるほど後ろが見える（推し色の塗りと黒を合わせた不透明度が減る）", arguments: OshiColor.allCases)
+    /// 2 つの色のチャンネルがほぼ等しいか（掛け算と足し算の誤差を許す）。
+    private static func isClose(_ lhs: RGBColor, _ rhs: RGBColor) -> Bool {
+        abs(lhs.red - rhs.red) < 0.000_001 && abs(lhs.green - rhs.green) < 0.000_001 && abs(lhs.blue - rhs.blue) < 0.000_001
+    }
+
+    @Test("透けるほど後ろが映る（後ろが白のときと黒のときの地の差が広がる）", arguments: OshiColor.allCases)
     func glassShowsMoreWhenMoreTransparent(color: OshiColor) {
-        let visible = Self.transparencies.map { transparency in
-            let fill = AppearanceCardContrast.glassFillOpacity(transparency: transparency)
-            let shade = AppearanceCardContrast.glassShadeOpacity(color: color, transparency: transparency)
-            return (1 - fill) * (1 - shade)
+        let spreads = Self.transparencies.map { transparency in
+            let grounds = AppearanceCardContrast.glassGrounds(color: color, transparency: transparency)
+            return grounds[0].relativeLuminance - grounds[1].relativeLuminance
         }
-        #expect(visible.first == 0)
-        for (previous, next) in zip(visible, visible.dropFirst()) {
+        #expect(spreads.first == 0)
+        for (previous, next) in zip(spreads, spreads.dropFirst()) {
             #expect(next >= previous - 0.000_001, "\(color)")
         }
-        #expect((visible.last ?? 0) > 0.3, "\(color)")
+        #expect((spreads.last ?? 0) > 0, "\(color)")
+    }
+
+    @Test("ぼかしはデザイン案の強さ（先頭のカード 10pt・一覧のカード 12pt）")
+    func blurRadii() {
+        #expect(AppearanceCardContrast.glassBlurRadius == 10)
+        #expect(AppearanceCardContrast.listBlurRadius == 12)
     }
 
     @Test("透け具合の範囲の外と数でない値は、範囲に収めて塗りの不透明度を決める")
