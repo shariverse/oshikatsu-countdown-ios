@@ -26,12 +26,12 @@ K-pop concert & birthday timer
 ## プロモーションテキスト（170 文字まで）
 
 ```
-New: Oshi Countdown Plus puts your oshi's photo on widgets and app backgrounds (yearly: 1-week free trial). Share countdowns as images, free. Free features stay free.
+New look for Home, event details and the oshi list, free. Plus (paid) adds a background for each oshi and 12 app icon colors. Try it all on first. Free stays free.
 ```
 
-（166 文字）
+（163 文字）
 
-1.3.0 の告知（Plus とシェア）。検索には効かないので、キーワードは並べない。価格の数字は書かない。
+1.4.0 の告知（推し活らしい見た目と、Plus の着せ替えの拡充）。検索には効かないので、キーワードは並べない。価格の数字は書かない。
 
 ## 説明文（4,000 文字まで）
 
@@ -42,10 +42,10 @@ Count down the days to your oshi's concerts, birthdays, release days and streams
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
 
 ◆ Countdowns in your oshi's color
-Add your oshi (your fave, your bias) with their name and member color, and their events and countdowns appear in that color. Use a photo of your oshi as their avatar, and put your oshi in any order: the app and widgets take on the color of the oshi at the top.
+Add your oshi (your fave, your bias) with their name and member color, and their events and countdowns appear in that color. Use a photo of your oshi as their avatar, and put your oshi in any order: the app and widgets take on the color of the oshi at the top. On the Oshi tab, your top oshi gets a big "Top oshi!" card, with each oshi's next event and days left.
 
 ◆ Your next event, down to the second
-The nearest event is shown large at the top of Home. Open an event to watch the days, hours, minutes and seconds tick down. Pin your most important event and filter by oshi.
+The nearest event is shown large at the top of Home as a ticket, with your oshi's photo as a cheki-style instant photo. Open an event to see "N days left" with hour, minute and second tiles ticking down, and a heart that shows how far you've come. Pin your most important event and filter by oshi.
 
 ◆ Events that repeat every year
 Set birthdays and anniversaries to repeat every year, and the app counts down to the same date next year. Events on February 29 are counted on February 28 in non-leap years.
@@ -62,7 +62,11 @@ Turn "N days left" into a square card with your oshi's photo and member color, a
 
 ◆ Oshi Countdown Plus (paid)
 • Oshi Photo widget: your oshi's photo behind the days left
-• Custom backgrounds & decorations: dress up the app with your oshi's photos
+• Custom Look: dress up Home and event details with your oshi's photos as the background and decorations, with a different background for each oshi if you like
+• Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, in a grid or scattered
+• Card looks: member color, glass or your oshi's photo for the top card on Home
+• App icon: choose your Home Screen icon from the 12 member colors
+Try it all on with big previews and on full screen before you use it, even without Plus.
 Choose a monthly or yearly subscription (yearly includes a 1-week free trial) or a one-time purchase, which also covers Plus features added later.
 Everything that's free today, including countdowns, widgets, reminders, Live Activities and sharing, stays free. We won't move it behind Plus.
 
@@ -80,10 +84,12 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3028 文字）
+（3683 文字）
 
 冒頭の 1〜2 文は「more」を押さなくても読めるので、競合に無い「当日は開演まで Dynamic Island とロック画面で秒読み（無料）」を入れた。
 Plus は審査ガイドライン 2.3.2・3.1.2 に合わせ、自動更新・お試しのあとの課金・解約の方法を書いた。価格の数字は書かない。
+
+1.4.0 の新しいことは、ほかの言語と同じく「Your next event」「Countdowns in your oshi's color」の段落と Plus の行に足した。Plus の行のうち「Decoration shapes and layouts」「Card looks」は 1.4.0 に入った（#357・#356）。選択肢の名前はアプリの訳（Grid・Scatter・Glass など）にそろえた。
 説明文は検索には効かないが、米国のストアの App Store のタグ（App tags）は `en-US` のメタデータから付くので、K-POP・ウィジェット・ライブアクティビティの語を自然な文で入れている。
 
 ## キーワード（100 文字まで・カンマ区切り）
