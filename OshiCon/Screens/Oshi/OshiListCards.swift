@@ -39,11 +39,16 @@ struct OshiTopCard: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // 横に並びきるなら、リボンと「テーマカラー」を 1 行に並べ、並びきらなければ「テーマカラー」をリボンの下の行に回す
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
+                    // HStack は 2 つの文字に幅を等分に配るので、並びきる幅があってもリボンが自分の幅より狭くされて
+                    // 「最推 / し！」と折れることがある（幅 393pt の iPhone。#362）。並べるときはリボンを縮めない
                     topRibbon
+                        .fixedSize()
                     themeColorNote
                 }
+                // 下の行に回すときは、リボンに列の幅をすべて使わせる（とても大きな文字で、それでも収まらないときだけ折り返す）
                 VStack(alignment: .leading, spacing: 4) {
                     topRibbon
                     themeColorNote
