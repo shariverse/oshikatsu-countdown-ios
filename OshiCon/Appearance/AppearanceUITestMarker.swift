@@ -17,7 +17,7 @@ nonisolated enum AppearanceUITestMarker {
     static let eventDetailIdentifier = "eventDetail.appearance"
 
     /// 描いているものを表す値（訳さない）。標準なら `standard`、着せ替えなら背景の写真（共通は `photo`、推しごとは `oshiPhoto`）と
-    /// `decoration` を `,` でつなぐ。
+    /// 飾り（`decoration:<形>:<並べ方>`。形と並べ方は生の値。例 `decoration:heart:scatter`）を `,` でつなぐ。
     /// 暗幕とぼかしの濃さは見本の読み上げの値（`AppearancePreview.accessibilityValue(of:locale:)`）で確かめる。
     static func value(of rendering: AppearanceRendering) -> String {
         guard !rendering.isStandard else {
@@ -27,8 +27,8 @@ nonisolated enum AppearanceUITestMarker {
         if let photo = rendering.backgroundPhoto {
             parts.append(photo.isOshiBackground ? "oshiPhoto" : "photo")
         }
-        if rendering.showsOshiPhotoDecoration {
-            parts.append("decoration")
+        if let decoration = rendering.decoration {
+            parts.append("decoration:\(decoration.shape.rawValue):\(decoration.arrangement.rawValue)")
         }
         return parts.joined(separator: ",")
     }

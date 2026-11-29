@@ -86,6 +86,20 @@ struct AppearanceStoreTests {
         #expect(AppearanceStore(defaults: defaults, photos: photos).settings == store.settings)
     }
 
+    @Test("飾りの形と並べ方を変えると書き、作り直しても読める。ほかの飾りの設定は変えない")
+    func decorationShapeAndArrangementArePersisted() {
+        store.decorationOpacity = 0.75
+        store.decorationShape = .cheki
+        store.decorationArrangement = .scatter
+        #expect(store.settings.decorationStyle == OshiPhotoDecorationStyle(opacity: 0.75, shape: .cheki, arrangement: .scatter))
+        let reopened = AppearanceStore(defaults: defaults, photos: photos)
+        #expect(reopened.settings == store.settings)
+        #expect(reopened.decorationShape == .cheki)
+        #expect(reopened.decorationArrangement == .scatter)
+        #expect(defaults.string(forKey: AppStorageKey.appearanceDecorationShape) == "cheki")
+        #expect(defaults.string(forKey: AppStorageKey.appearanceDecorationArrangement) == "scatter")
+    }
+
     @Test("飾りに出す推しを切り替えると書き、もういない推しの分は外す")
     func decorationOshis() {
         let first = UUID()

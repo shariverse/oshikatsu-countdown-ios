@@ -3,7 +3,8 @@
 推し活カウントダウン Plus（有料）で解放する着せ替え。次の 2 つを、それぞれ ON/OFF できる。
 
 - **背景**: 写真を、iPhone の縦の比率（約 9:19.5）に調整して、ホームと予定の詳細の地に敷く。写真は共通の 1 枚と、推しごとに選べる（1.4.0。#335）
-- **飾り**: 地に散らしているハートと十字の代わりに、選んだ推しの丸い写真を並べる。濃さと量はスライダーで変え、量をいちばん多くすると地を埋め尽くす（#266）
+- **飾り**: 地に散らしているハートと十字の代わりに、選んだ推しの写真を並べる。濃さと量はスライダーで変え、量をいちばん多くすると地を埋め尽くす（#266）。
+  1.4.0 から、写真の形（丸・ハート・星・缶バッジ・チェキ）と並べ方（ならべる・ちらす）を選べる（#353）
 
 1.4.0 から、ホーム画面の**アプリアイコン**の色も、推し色の 12 色から選べる（#336。「アプリアイコン」の節）。
 
@@ -70,11 +71,27 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 - Plus でなければ、今までどおり標準（推しの写真があっても敷かない）。背景を OFF にしていれば、推しの写真があっても敷かない
 - ホームで絞り込みを切り替えると、その場で写真が替わる。読む間は前の写真を出したままにする
 
-### 飾り（推しの丸い写真）
+### 飾り（推しの写真）
 
-- 丸い写真を、行ごとに間隔の半分ずつずらした**互い違いの並び**（六角形の詰め方）で地に並べる（`OshiPhotoDecorationLayout`）。
-  一定の大きさで並べるので、iPad の広い画面では丸が増え、大きさは変わらない。丸どうしは重ならない
-- **量**（0〜100%。既定は 25%）で、丸の直径と間隔を変える。直径は 32pt から 64pt、同じ行のとなりの丸との間隔は 128pt から 64pt に、量に比例して変える
+- **形**（1.4.0。#353。既定は丸）: 推しの写真を、選んだ形にして並べる（`OshiPhotoDecorationShape`・`OshiPhotoDecorationSprite`）。デザイン案 B2 の「模様」は飾り OFF と同じなので、形の選択肢には入れない
+
+  | 形 | 見た目 |
+  | --- | --- |
+  | 丸（`circle`） | 丸く切り抜いた写真（1.3.0 からの見た目） |
+  | ハート（`heart`） | ハートの形に切り抜いた写真。形はアプリアイコンのハート（`AppIconHeart`）と同じ |
+  | 星（`star`） | 五芒星（内側の角は外側の 0.45 倍）に切り抜いた写真 |
+  | 缶バッジ（`canBadge`） | 丸い写真に、推し色の輪（太さは直径の 1/16。地の上の線と同じ `OshiColor.text(in:)`）・左上のツヤ・下への薄い影。ホームの缶バッジ（`canBadgeStyle(color:size:)`）と同じ割合 |
+  | チェキ（`cheki`） | 白い枠（角は少し丸く、ごく薄い縁）に写真、下の余白の右に推し色のハート、下への影。ホームのチェキ（`ChekiPhoto`）と同じ割合（縦長 84:106。枠の高さを丸の直径にそろえる） |
+
+  - 缶バッジの輪の色は、ホームの缶バッジと同じく推し色を地の上の線に使う色（ライト・ダークで変わる）。デザイン案のキャンバスは白い輪だが、ホームの缶バッジにそろえた
+- **並べ方**（1.4.0。#353。既定は「ならべる」）（`OshiPhotoDecorationLayout.items(in:amount:arrangement:)`）
+  - **ならべる**（`grid`）: 写真を、行ごとに間隔の半分ずつずらした**互い違いの並び**（六角形の詰め方）で地に並べる。どの写真も同じ大きさで傾けない。
+    一定の大きさで並べるので、iPad の広い画面では写真が増え、大きさは変わらない。丸どうしは重ならない（チェキは量が多いと角が少し重なる）
+  - **ちらす**（`scatter`）: ならべるときの枠ごとに、位置を間隔の ±30%（縦横それぞれ）、大きさを 0.8〜1.2 倍、傾きを ±18° 散らす。
+    値は決まった種と枠の行・列から決める（`OshiPhotoDecorationLayout.unitRandom`。SplitMix64 の仕上げ。`Hasher` は起動ごとに変わるので使わない）ので、描くたびに変わらず、画面の大きさや向きが変わっても同じ行・列の枠は同じ散らし方のまま。
+    ならべるときの枠から間隔の 30% までしか動かさないので、地のどこでも同じ密度になる（iPhone・iPad・横向きで偏らない）。量 1 では枠どうしが少し重なる
+  - どちらの並べ方も、推しの写真の割り当て（下の「出す推し」）は、ならべるときの行と列で決める
+- **量**（0〜100%。既定は 25%）で、写真の枠（形を収める正方形。丸の直径）と間隔を変える。直径は 32pt から 64pt、同じ行のとなりの枠との間隔は 128pt から 64pt に、量に比例して変える（下の表は、ならべるときの丸）
 
   | 量 | 直径 | 間隔 | 地を覆う割合（およそ） |
   | --- | --- | --- | --- |
@@ -91,7 +108,10 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   斜めにずらして割り当てるので、推しが 3 人以上なら、となり合う丸はどれも別の推しになる（2 人なら同じ行の左右だけが別の推し）
   - 写真の無い推しも選んでおける（写真を登録すると飾りに出る）。着せ替えの画面では「写真がありません」を添える
   - 出す推しに写真のある推しが 1 人もいなければ、テーマの模様（ハート・十字）のまま。読めなかった写真の推しは飛ばす
-- 写真はいちばん大きい丸（64pt）× 画面の倍率に縮め、丸の外を透明にした画像にしてメインアクターの外で読む（量 100% の iPad では丸が数百になるので、描くたびに丸で切らない）
+- 写真はいちばん大きい枠（量 100% でちらしたときの 64pt × 1.2 = 76.8pt）× 画面の倍率に縮め、形・枠・ツヤ・影まで描いた画像（スプライト。形の外は透明）にしてメインアクターの外で読む（`OshiPhotoDecorationSprite`）。
+  量 100% の iPad では写真が数百になるので、描くたびに切り抜いたり影を描いたりしない。缶バッジとチェキの画像は影の分（枠の一辺の 14%）だけ広い
+  - 画像を作り直すのは、推しの写真・出す推し・形・画面の倍率が変わったとき（缶バッジとチェキは外観のライト・ダークも）。並べ方・濃さ・量では作り直さない。作り直す間は前の画像を前の形のまま描く
+  - 写真はすべて 1 枚の `Canvas` に描き、まとめて濃さの不透明度にする（ちらす・チェキで重なっても、重なったところだけ濃くならない）。地はスクロールしないので、ホームのスクロールでは描き直さない
 
 ### アプリアイコン
 
@@ -119,13 +139,15 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   | キー | 中身 | 既定 |
   | --- | --- | --- |
   | `appearanceBackgroundEnabled` | 背景の写真を敷く | ON |
-  | `appearanceDecorationEnabled` | 飾りを推しの丸い写真にする | OFF |
+  | `appearanceDecorationEnabled` | 飾りを推しの写真にする | OFF |
   | `appearanceBackgroundScrim` | 暗幕の濃さ（0〜1） | 0.5 |
   | `appearanceBackgroundBlur` | ぼかしの強さ（0〜1） | 0.4 |
   | `appearanceBackgroundPhoto` | 背景の写真のファイル名 | 無し |
   | `appearanceDecorationOpacity` | 飾りの濃さ（0.1〜1） | 0.4 |
   | `appearanceDecorationAmount` | 飾りの量（0〜1） | 0.25 |
   | `appearanceDecorationExcludedOshis` | 飾りに出さない推しの id（UUID の文字列の配列） | 空（すべての推しを出す） |
+  | `appearanceDecorationShape` | 飾りの形（`OshiPhotoDecorationShape` の生の値: `circle`・`heart`・`star`・`canBadge`・`cheki`。知らない値は丸） | `circle` |
+  | `appearanceDecorationArrangement` | 飾りの並べ方（`OshiPhotoDecorationArrangement` の生の値: `grid`・`scatter`。知らない値はならべる） | `grid` |
   | `appearanceOshiBackgroundPhotos` | 推しごとの背景の写真（推しの id の UUID の文字列 → ファイル名の辞書。写真を選んだ推しだけ） | 無し |
   | `appearanceAppIcon` | ホーム画面のアプリアイコンの色（`OshiColor` の生の値。知らない値はピンク） | `pink` |
 
@@ -198,7 +220,11 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   - 枠の読み上げは、名前と、写真があるか（「背景の写真あり」「背景の写真なし」）。選んでいる枠は選択中として読む
   - 推しがいなければ枠を出さず、今までどおり共通の写真だけを選ぶ
   - 選んでいる枠は着せ替えの画面が持ち（タブを替えても残る）、見本と全画面の試着にも渡す。選んでいた推しが消えたら共通に戻す
-- 「飾り」のタブ（`AppearanceDecorationSettings`）: 飾りの ON/OFF、濃さ（薄い〜濃い）と量（少なめ〜埋め尽くす）のスライダー、飾りに出す推し。飾りが OFF のときも値は見せ、押せなくする
+- 「飾り」のタブ（`AppearanceDecorationSettings`）: 飾りの ON/OFF、形の選択、並べ方の切り替え、濃さ（薄い〜濃い）と量（少なめ〜埋め尽くす）のスライダー、飾りに出す推し。飾りが OFF のときも値は見せ、押せなくする
+  - 形の選択（見出し「飾りの形」）: 5 つの形を横に並べる。どれも、飾りに出す推しのうち写真のある先頭の推しの写真をその形にした小さな絵（実際の飾りと同じ描き方）と名前で、写真のある推しがいなければ推し色の 1 色で描く。
+    選んでいる形はアクセントの色の線と太字。大きな文字で並びきらなければ横に送る。読み上げは形の名前のボタンで、選んでいる形に「選択中」が付く（`appearance.decorationShape.<形の生の値>`）
+  - 並べ方の切り替え: 「並べ方」の右に「ならべる」「ちらす」を並べ、選んでいるほうをアクセントの塗りで示す（見本の切り替えと同じ形）。幅が足りなければ名前の下に置く。
+    読み上げは並べ方の名前のボタンで、選んでいるほうに「選択中」が付く（`appearance.decorationArrangement.<並べ方の生の値>`）
   - 飾りに出す推しは、推しごとの切り替え（丸い写真と名前）を横に並べる。出す推しには印を付け、出さない推しは薄くする。写真の無い推しは「写真がありません」を添える。推しがいなければ出さない。
     読み上げと UI テストには、名前の付いたスイッチとして見せる（`accessibilityRepresentation`）
 - 「アイコン」のタブ（`AppearanceIconSettings`）: 推し色の 12 色のアイコンを 6 列の格子に並べ（一辺は 64pt まで）、押した色を選ぶ。選んでいる色はアクセントの輪で囲む。下に説明の文を添える。
@@ -244,8 +270,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 | 推しを削除したときに、その推しの背景の写真を消す | `OshiCon/Photo/OshiEditing.swift`（`OshiEditing.delete(oshiID:)`。`OshiEditorScreen` が `AppearanceStore` を渡す） |
 | 背景の写真の置き方（覆う・中央に置いて左右を埋める・読む画素数・詳細で上を除く範囲） | `OshiCon/Appearance/AppearanceBackgroundLayout.swift` |
 | 背景の写真を敷く View（読み込み・ぼかし・幕・左右の埋め）・上の端のグラデーション | `OshiCon/Appearance/AppearanceBackgroundPhoto.swift`（`AppearanceBackgroundPhotoView`・`AppearanceBackgroundPhotoLayers`・`AppearanceStatusBarFade`） |
-| 飾りの濃さ・量・出す推し、並べる推しの写真、丸の並べ方（量ごとの大きさと間隔・どの丸にどの推し）、丸い写真の作り方・読む画素数 | `OshiCon/Appearance/OshiPhotoDecoration.swift`（`OshiPhotoDecorationStyle`・`OshiPhotoDecoration`・`OshiPhotoDecorationLayout`） |
-| 飾りの View | `OshiCon/Appearance/OshiPhotoDecorationView.swift`（`OshiPhotoDecorationLayer`・`OshiPhotoDecorationMarks`） |
+| 飾りの形・並べ方・濃さ・量・出す推し、並べる推しの写真、並べ方（量ごとの大きさと間隔・ちらし方・どの枠にどの推し）・読む画素数 | `OshiCon/Appearance/OshiPhotoDecoration.swift`（`OshiPhotoDecorationShape`・`OshiPhotoDecorationArrangement`・`OshiPhotoDecorationStyle`・`OshiPhotoDecoration`・`OshiPhotoDecorationLayout`） |
+| 飾りの写真を形の画像にする規則（切り抜き・缶バッジの輪とツヤ・チェキの枠とハート・影の余白） | `OshiCon/Appearance/OshiPhotoDecorationSprite.swift`（`OshiPhotoDecorationSprite`） |
+| 飾りの View（形の画像の読み込みと、並べ方のとおりに置く） | `OshiCon/Appearance/OshiPhotoDecorationView.swift`（`OshiPhotoDecorationLayer`・`OshiPhotoDecorationSprites`・`OshiPhotoDecorationMarks`） |
 | 十字とハートの並び（写真のある推しがいないときの飾り） | `Shared/Design/ThemeOrnaments+Gothic.swift`（`CrossesAndHeartsPattern`） |
 | ホームの地 | `OshiCon/Appearance/AppearanceScreenBackground.swift`（`HomeScreen` と見本で使う） |
 | 予定の詳細の地と、上の写真の下端 | `OshiCon/Appearance/AppearanceDetailBackground.swift`（`AppearanceDetailBackground`・`AppearanceDetailHeaderPosition`） |
@@ -273,15 +300,18 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 ## テスト
 
 - Unit（Swift Testing）: `OshiConTests/Appearance/`
-  - `AppearanceSettingsTests`: 設定の読み書き・不正な値（範囲の外の暗幕・ぼかし・濃さ・量・型の違う値・UUID でない id）・前の版の強さの読み替え、Plus と設定から決まる描くもの（暗幕とぼかし・飾りの濃さ・量・出す推し、板と覆いを掛けるか）、
-    飾りの濃さ・量を範囲に収めること（`OshiPhotoDecorationStyleTests`）、暗幕とぼかし（`AppearanceBackgroundStyleTests`。範囲に収めること・前の版の弱・中・強とちょうど同じ値になること・位置を上げるほど濃く強いこと・暗幕とぼかしが別々に効くこと・ダークと飾りの分だけ幕が濃いこと・
+  - `AppearanceSettingsTests`: 設定の読み書き・不正な値（範囲の外の暗幕・ぼかし・濃さ・量・型の違う値・UUID でない id・知らない形と並べ方）・前の版の強さの読み替え、Plus と設定から決まる描くもの（暗幕とぼかし・飾りの形・並べ方・濃さ・量・出す推し、板と覆いを掛けるか）、
+    飾りの濃さ・量を範囲に収めること・形と並べ方の既定と生の値と名前（`OshiPhotoDecorationStyleTests`）、暗幕とぼかし（`AppearanceBackgroundStyleTests`。範囲に収めること・前の版の弱・中・強とちょうど同じ値になること・位置を上げるほど濃く強いこと・暗幕とぼかしが別々に効くこと・ダークと飾りの分だけ幕が濃いこと・
     写真が見える薄さ（いちばん濃くて幕 0.6・ぼかし 10pt））、幕の色、板の上の本文と上の端のステータスバーの文字のコントラスト（出荷するテーマと 12 色で染めたテーマ、ライトとダークで 4.5:1 以上）
-  - `AppearanceStoreTests`: 永続化（暗幕とぼかし・前の版の強さからの読み替え・飾りの濃さ・量・出す推しと、もういない推しの分を外すこと）・取り込みの大きさ・差し替えと外すときの削除・読めない写真・Plus でないときも設定と写真が残ること・メモリ上のストア
+  - `AppearanceStoreTests`: 永続化（暗幕とぼかし・前の版の強さからの読み替え・飾りの形・並べ方・濃さ・量・出す推しと、もういない推しの分を外すこと）・取り込みの大きさ・差し替えと外すときの削除・読めない写真・Plus でないときも設定と写真が残ること・メモリ上のストア
   - `AppearanceBackgroundLayoutTests`: 縦向き・細長い地・iPad と横向き・余りが 1pt 未満・読む画素数・詳細で上を除く範囲・写真を読む前のコントラスト
-  - `OshiPhotoDecorationTests`: 十字とハートの置き方、並べる推し（写真の無い推し・出さない推し・写真のある推しがいないとき・重なり）、読む画素数、丸い写真（丸の外が透明）
-  - `OshiPhotoDecorationLayoutTests`: 量ごとの直径と間隔、量を増やすほど覆う割合が増えて量 100% で 9 割ほどになること、どの量でも丸が重ならないこと、となり合う丸が別の推しになること
+  - `OshiPhotoDecorationTests`: 十字とハートの置き方、並べる推し（写真の無い推し・出さない推し・写真のある推しがいないとき・重なり・推し色・形と並べ方）、読む画素数
+  - `OshiPhotoDecorationLayoutTests`: 量ごとの直径と間隔、量を増やすほど覆う割合が増えて量 100% で 9 割ほどになること、ならべるときはどの枠も同じ大きさで傾けないこと、どの量でも丸が重ならないこと、となり合う丸が別の推しになること
+  - `OshiPhotoDecorationScatterTests`（ちらす）: 何度求めても同じこと・決まった値が変わっていないこと、画面の大きさや向きが変わっても同じ行と列の枠は同じこと、位置・大きさ・傾きの範囲とばらつき、
+    上下左右の端の近くにも置くこと、iPhone・iPad の縦と横で地を 4 つに分けてどこも同じくらい覆うこと、量を増やすほど覆い、ならべるときと同じくらい覆うこと、となり合う枠が別の推しになること
+  - `OshiPhotoDecorationSpriteTests`: 形ごとの画像の画素（丸・ハート・星の形の外が透明、缶バッジの推し色の輪とツヤ、チェキの白い枠と推し色のハート、影が下に落ちること）、影の余白と描く範囲、チェキの縦長、ハートと星が枠に収まること
   - `AppearancePreviewTests`: 試着は Plus によらず設定のとおり・実際の画面は Plus でなければ標準、長押しの間は着せ替える前（標準）、見本の種類（並び・切り替えの名前・読み上げの名前）、
-    見本の中身と大きさ、予定の詳細とシェアのカードの見本に出す予定、読み上げの値（暗幕の濃さ・ぼかしの強さ・飾りの濃さ・量の百分率を含む。シェアのカードは背景の写真があるかだけ。全画面の試着の長押しの間は「着せ替える前」）
+    見本の中身と大きさ、予定の詳細とシェアのカードの見本に出す予定、読み上げの値（暗幕の濃さ・ぼかしの強さ・飾りの形・並べ方の名前と濃さ・量の百分率を含む。シェアのカードは背景の写真があるかだけ。全画面の試着の長押しの間は「着せ替える前」）
   - `AppearancePreviewLayoutTests`: 縦向きの iPhone（SE〜Pro Max）は見本を上に大きく置いて（画面の高さの 45% 前後）トレーに 200pt を残すこと、大きな文字では見本を小さくしてトレーに半分より多く残すこと、
     iPad と横向きの iPhone は左右に並べて見本と切り替えの行を高さに、左の列を幅の 4 割に収めること、iPad の狭い分割は上に置くこと、シェアのカードの見本の大きさと、となりの見本をよける幅、測れていない大きさ
   - `AppearanceUITestMarkerTests`: UI テストに見せる値
@@ -318,11 +348,18 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
       長押ししている間の見た目（着せ替える前）は、UI テストでは読めないので Unit テストで確かめる
   - 見本は設定のトレーの外にあるので、設定を探して送るときはトレーの設定（`appearance.form`）の上で指を動かす（見本の上では送れない）
   - 着せ替えの画面ではタブバーを隠すので、ほかのタブへは設定に戻ってから移る
+  - `AppearanceDecorationShapeUITests`（#353）
+    - `-plusUnlocked -seedSampleData`: 飾りが OFF のときは形（`appearance.decorationShape.<形の生の値>`）と並べ方（`appearance.decorationArrangement.<並べ方の生の値>`）を押せず、既定は丸・ならべるが選択中 →
+      飾りを ON にして形と並べ方を選ぶと、選んだものだけが選択中になり、見本（`飾りの形 ハート`・`飾りの並べ方 ちらす`）と全画面の試着に映る（設定を変えている間も見本は画面の中にある）→
+      ホームと予定の詳細の地の口が `decoration:cheki:scatter`
+    - `-plusLocked -seedSampleData`: 形と並べ方を選ぶと見本に映るが、ホームは `standard` のまま
+  - スクリーンショット（PR・App Store）は、見本の着せ替え `-sampleAppearance` に `-sampleDecorationShape <形の生の値>`・`-sampleDecorationArrangement <並べ方の生の値>` を足すと、その形と並べ方で起動する
+    （`LaunchOptions.sampleDecorationShape`・`sampleDecorationArrangement`。読み方は `SampleDataScreenshotTests`）
   - `AppearanceOshiBackgroundUITests`（`-plusUnlocked -seedSampleData`）: 「背景」のタブの共通の枠（`appearance.backgroundTarget.common`）で写真を選ぶ → 推しの枠（`appearance.backgroundTarget.<並びの番号>`）を選ぶと見本が共通の写真のまま →
     その推しの写真を選ぶと見本（ホーム・予定の詳細）が「推しの背景の写真あり」→ 共通の枠に戻すと共通の写真 → ホームで、すべては `photo`、その推しで絞り込むと `oshiPhoto`、ほかの推しは `photo` →
     その推しの予定の詳細は `oshiPhoto`、ほかの推しの予定の詳細は `photo`
   - ホームと詳細の地は読み上げから外しているので、メモリ上のストアのときだけ 1pt の透明な要素（`home.appearance`・`eventDetail.appearance`。`AppearanceUITestMarker`）を置き、
-    そのラベル（`standard`・背景の写真（共通は `photo`、推しごとは `oshiPhoto`）・`decoration` を `,` でつないだもの）で描いているものを確かめる（暗幕とぼかしの値は見本の読み上げの値で確かめる）。端末のストアで動くアプリには置かない
+    そのラベル（`standard`・背景の写真（共通は `photo`、推しごとは `oshiPhoto`）・飾り（`decoration:<形>:<並べ方>`。例 `decoration:heart:scatter`）を `,` でつないだもの）で描いているものを確かめる（暗幕とぼかしの値は見本の読み上げの値で確かめる）。端末のストアで動くアプリには置かない
   - メモリ上のストアでは、着せ替えの設定は別の UserDefaults（`jp.shilokuma.OshiCon.InMemoryAppearance`）、写真は一時ディレクトリに置き、起動のたびに空にする。
     そのため 1 回の起動の中で写真を選んでから確かめる
 - iPad Pro 13-inch (M5) でビルドし、横向き・大きな文字・ダークは #Preview（着せ替えの画面・見本の舞台・見本・切り替え・トレー・全画面の試着・背景の写真・飾り・詳細の地）で見る
@@ -333,7 +370,10 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 - **ぼかしの重さ**: ホームと予定の詳細のスクロール、iPad と横向きの左右の強いぼかし（60pt）、回転・Split View で大きさが変わったときに、引っかかり・発熱が無いか。古い端末（iOS 17 の最も古い対応端末）でも見る
 - 暗幕とぼかしの見え方（既定の暗幕 50%・ぼかし 40% で推しの写真がはっきり見えるか、スライダーの範囲が足りるか。飾りの ON/OFF で幕の濃さが変わるのが不自然でないか）、ダークの外観、ダイナミックタイプの大きな文字で崩れないか
 - **ぼかしの重さ（スライダー）**: ぼかしのスライダーを動かしている間、見本（ホームと予定の詳細を同時に描く）の追従に引っかかりが無いか
-- **飾りの描画の重さ**: 量 100%・濃さ 100% で、iPad（横向き・Split View）のホームと予定の詳細のスクロール、着せ替えの画面でスライダーを動かしたときの見本の追従に、引っかかりが無いか
+- **飾りの描画の重さ**: 量 100%・濃さ 100% で、iPad（横向き・Split View）のホームと予定の詳細のスクロール、着せ替えの画面でスライダーを動かしたときの見本の追従に、引っかかりが無いか。
+  形（特に影のある缶バッジ・チェキ）と並べ方（ちらす）を切り替えたときの見本の追従と、ホームのスクロールでも見る（#353）
+- **飾りの形と並べ方**（#353）: 5 つの形とちらすの見え方（既定の濃さ 40% で形が分かるか、ちらしたときに偏って見えないか・重なりが気にならないか、缶バッジの推し色の輪とチェキの白い枠が明るい写真・暗い写真の上で浮かないか）。
+  ダークの外観で缶バッジの輪の色が替わるか。形の選択の絵が大きな文字で崩れないか
 - **着せ替えの画面の見本**: いちばん小さい iPhone（SE・17e）で、上の見本が大きすぎて設定のトレーが狭くないか、設定を操作しやすいか（大きな文字を含む）。
   iPad の Split View・Stage Manager で窓の大きさを変えたとき・回転したときに、並べ方が切り替わっても崩れず、映している見本がまん中に止まったままか
 - **見本を横に送る操作**: 横のスワイプで 1 枚ずつ送れるか。iOS 26 の「画面のどこからでも戻れるスワイプ」と紛れないか（いちばん左のホームの見本を右へ払うと、設定に戻る）
