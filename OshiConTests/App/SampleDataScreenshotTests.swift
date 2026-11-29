@@ -63,6 +63,15 @@ struct SampleDataScreenshotTests {
         )
     }
 
+    @Test("カードの透け具合の起動引数は、メモリ上のストアのときだけ、後ろの数を読む")
+    func sampleCardTransparencyArgument() {
+        #expect(LaunchOptions.sampleCardTransparency(arguments: ["-useInMemoryStore", "-sampleCardTransparency", "1"]) == 1)
+        #expect(LaunchOptions.sampleCardTransparency(arguments: ["-useInMemoryStore", "-sampleCardTransparency", "0.4"]) == 0.4)
+        #expect(LaunchOptions.sampleCardTransparency(arguments: ["-sampleCardTransparency", "1"]) == nil)
+        #expect(LaunchOptions.sampleCardTransparency(arguments: ["-useInMemoryStore", "-sampleCardTransparency", "glass"]) == nil)
+        #expect(LaunchOptions.sampleCardTransparency(arguments: ["-useInMemoryStore", "-sampleCardTransparency"]) == nil)
+    }
+
     @Test("1 位にする推しの起動引数は、見本を入れるときだけ、役どころの生の値を読む")
     func sampleTopOshiArgument() {
         #expect(LaunchOptions.sampleTopOshi(arguments: ["-sampleTopOshi", "voice-actor"], seedsSampleData: true) == .voiceActor)
