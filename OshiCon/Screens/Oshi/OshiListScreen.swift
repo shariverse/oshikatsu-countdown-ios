@@ -8,6 +8,7 @@ import SwiftUI
 
 /// 推しの一覧。並び順に、1 位の推しを大きいカード（チェキの写真・「1 位」のリボン・次の予定と残り日数・予定の件数）で、
 /// 2 位からの推しを行（缶バッジのアバター・名前・次の予定と日付・残り日数）で並べる。押すと編集、「推しを登録」で登録のシートを開く。
+/// Plus でなく、推しが無料で登録できる人数（5 人）に達していたら、「推しを登録」では登録のシートを開かずに課金の案内を出す（`OshiRegistrationLimit`）。
 /// 1 分ごと（分の変わり目）に今日を確かめ、日付が変わったら次の予定と残り日数を数え直す。
 ///
 /// 「並べ替え」で並べ替えの状態にし、行をドラッグして順番を入れ替える（いちばん上が 1 位の推し）。並べ替えの間は、読み上げの行の操作「上に移動」「下に移動」でも入れ替えられる。
@@ -19,6 +20,9 @@ struct OshiListScreen: View {
     @State private var editorTarget: EditorTarget?
     @State private var editMode = EditMode.inactive
     @State private var failureMessage: String?
+    /// 無料で登録できる人数に達していて、登録のシートを開かなかった。
+    @State private var reachedRegistrationLimit = false
+    @Environment(\.isPlusUnlocked) private var isPlusUnlocked
     @Environment(AppRouter.self) private var router
     @Environment(\.appTheme) private var theme
     @Environment(\.modelContext) private var modelContext
@@ -79,16 +83,15 @@ struct OshiListScreen: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button("推しを登録", systemImage: "plus") {
-                    editorTarget = .register
-                }
-                .disabled(editMode.isEditing)
+                Button("推しを登録", systemImage: "plus", action: requestRegistration)
+                    .disabled(editMode.isEditing)
             }
         }
         .environment(\.editMode, $editMode)
-        // ウィジェットのリンクで画面を切り替えるときは、登録・編集のシートを閉じる
+        // ウィジェットのリンクで画面を切り替えるときは、登録・編集のシートと課金の案内を閉じる
         .onChange(of: router.sheetDismissal) {
             editorTarget = nil
+            reachedRegistrationLimit = false
         }
         .sheet(item: $editorTarget) { target in
             OshiEditorScreen(oshi: target.oshi)
@@ -98,6 +101,17 @@ struct OshiListScreen: View {
             isPresented: Binding { failureMessage != nil } set: { if !$0 { failureMessage = nil } }
         ) {
             Button("閉じる", role: .cancel) {}
+        }
+        .oshiRegistrationLimitAlert(isPresented: $reachedRegistrationLimit, offersPlus: true)
+    }
+
+    /// 「推しを登録」。無料で登録できる人数に達していたら、登録のシートを開かずに課金の案内を出す。
+    /// 今いる推しは、上限を超えていても表示・編集・削除・並べ替えできる（止めるのは新しく登録するときだけ）。
+    private func requestRegistration() {
+        if OshiRegistrationLimit.canRegister(registeredCount: storedOshis.count, isPlusUnlocked: isPlusUnlocked) {
+            editorTarget = .register
+        } else {
+            reachedRegistrationLimit = true
         }
     }
 
@@ -226,11 +240,9 @@ struct OshiListScreen: View {
         } description: {
             Text("名前と推し色を登録すると、予定やカウントダウンが推し色になります。")
         } actions: {
-            Button("推しを登録") {
-                editorTarget = .register
-            }
-            .buttonStyle(.borderedProminent)
-            .font(theme.typography.text(.headline, weight: .bold))
+            Button("推しを登録", action: requestRegistration)
+                .buttonStyle(.borderedProminent)
+                .font(theme.typography.text(.headline, weight: .bold))
         }
     }
 }
