@@ -37,6 +37,11 @@ nonisolated enum AppGroupContainer {
         dataDirectory.appending(path: "Photos", directoryHint: .isDirectory)
     }
 
+    /// 着せ替えのステッカー（透過の PNG）を置くディレクトリ（Stickers）。アプリだけが読み書きする（`StickerLibrary`）。
+    static var stickersDirectory: URL {
+        dataDirectory.appending(path: "Stickers", directoryHint: .isDirectory)
+    }
+
     /// 写真の取り込みで付けるファイル名（`<UUID>.jpg`）か。ディレクトリの外を指す名前を弾く。
     static func isPhotoFileName(_ fileName: String) -> Bool {
         guard fileName.hasSuffix(".jpg") else {
