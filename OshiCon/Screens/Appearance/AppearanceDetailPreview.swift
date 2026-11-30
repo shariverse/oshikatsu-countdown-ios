@@ -9,7 +9,7 @@ import SwiftUI
 /// 上の写真より下の地に、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す。
 ///
 /// 予定の詳細の画面（`EventDetailScreen`）と同じ並べ方にする: 上に推しの写真（無ければテーマの模様）、その下端に少し重ねて中身のカード。
-/// 写真の高さとカードの重なりは `EventDetailScreen` の値に合わせている（そちらを変えたら、ここも合わせる）。
+/// 写真の高さとカードの重なりは、予定の詳細の画面と同じ `EventDetailHeaderLayout` から引く。
 /// 残りの時・分・秒は、実際の画面と同じく 1 秒ごとに数える。
 struct AppearanceDetailPreview: View {
     let rendering: AppearanceRendering
@@ -24,23 +24,17 @@ struct AppearanceDetailPreview: View {
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// 上の写真の下端。着せ替えの地を、上の写真より下にだけ敷くのに使う（見本はスクロールしないので、写真の高さのまま）。
-    @State private var headerPosition = AppearanceDetailHeaderPosition(bottom: regularPhotoHeight)
+    @State private var headerPosition = AppearanceDetailHeaderPosition(bottom: EventDetailHeaderLayout.regular.photoHeight)
 
-    /// 上の写真の高さ（pt）。`EventDetailScreen` と同じ。
-    private static let regularPhotoHeight: CGFloat = 300
-    /// 横向きの iPhone（縦が狭い）での上の写真の高さ（pt）。`EventDetailScreen` と同じ。
-    private static let compactPhotoHeight: CGFloat = 140
-    /// 中身のカードを上の写真に重ねる高さ（pt）。`EventDetailScreen` と同じ。
-    private static let cardOverlap: CGFloat = 28
-
-    private var photoHeight: CGFloat {
-        verticalSizeClass == .compact ? Self.compactPhotoHeight : Self.regularPhotoHeight
+    /// 上の写真の高さと、中身のカードの重ね方（`EventDetailScreen` と同じ）。
+    private var headerLayout: EventDetailHeaderLayout {
+        .layout(isVerticallyCompact: verticalSizeClass == .compact)
     }
 
     var body: some View {
         ZStack(alignment: .top) {
             AppearanceDetailPreviewHeader(oshi: item?.oshi, color: item?.color ?? .black)
-                .frame(height: photoHeight)
+                .frame(height: headerLayout.photoHeight)
                 .clipped()
             if let item {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -57,7 +51,7 @@ struct AppearanceDetailPreview: View {
                 }
                 .frame(maxWidth: 720)
                 .padding(.horizontal, horizontalInset)
-                .padding(.top, photoHeight - Self.cardOverlap)
+                .padding(.top, headerLayout.contentTop)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -65,8 +59,8 @@ struct AppearanceDetailPreview: View {
             AppearanceDetailBackground(rendering: rendering, oshis: decorationOshis, photos: photos, header: headerPosition)
         }
         // 縦が狭くなって（横向きの全画面）写真の高さが変わったら、地を敷く範囲も合わせる
-        .onChange(of: photoHeight, initial: true) { _, height in
-            headerPosition.update(headerMaxY: height)
+        .onChange(of: headerLayout, initial: true) { _, layout in
+            headerPosition.update(headerMaxY: layout.photoHeight)
         }
     }
 }

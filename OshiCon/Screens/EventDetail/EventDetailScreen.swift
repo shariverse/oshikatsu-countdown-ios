@@ -31,10 +31,6 @@ struct EventDetailScreen: View {
     /// ピン留めを切り替えたときの触覚。
     @Environment(\.haptic) private var haptic
 
-    private static let photoHeight: CGFloat = 300
-    /// 横向きの iPhone（縦が狭い）では、写真で画面が埋まらないよう低くする。
-    private static let compactPhotoHeight: CGFloat = 140
-    private static let cardOverlap: CGFloat = 28
     /// 上の写真の下端を測る座標（スクロールの枠。地と同じく画面の上端から）。
     nonisolated private static let scrollSpace = "eventDetail.scroll"
 
@@ -83,7 +79,7 @@ struct EventDetailScreen: View {
             ZStack(alignment: .top) {
                 // 写真は画面の幅いっぱいに敷き、カードだけ読みやすい幅に収める
                 EventDetailHeader(oshi: oshi, color: oshi?.color ?? .black)
-                    .frame(height: photoHeight)
+                    .frame(height: headerLayout.photoHeight)
                     .clipped()
                     // 横向きでは左右の安全領域の外まで敷く
                     .ignoresSafeArea(edges: .horizontal)
@@ -97,7 +93,7 @@ struct EventDetailScreen: View {
                     EventDetailCard(detail: EventDetailContent(event: event, oshi: oshi, now: context.date, calendar: zonedCalendar))
                 }
                 .frame(maxWidth: 720)
-                .padding(.top, photoHeight - Self.cardOverlap)
+                .padding(.top, headerLayout.contentTop)
             }
         }
         .ignoresSafeArea(edges: .top)
@@ -143,8 +139,9 @@ struct EventDetailScreen: View {
         appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: oshi?.id)
     }
 
-    private var photoHeight: CGFloat {
-        verticalSizeClass == .compact ? Self.compactPhotoHeight : Self.photoHeight
+    /// 上の写真の高さと、中身のカードの重ね方。
+    private var headerLayout: EventDetailHeaderLayout {
+        .layout(isVerticallyCompact: verticalSizeClass == .compact)
     }
 
     /// 端末のタイムゾーンを変えたときも、次の秒からその日付で数える。
