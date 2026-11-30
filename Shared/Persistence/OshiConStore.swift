@@ -132,14 +132,7 @@ final class OshiConStore {
     /// 推しを `ids` の順に並べ替える（先頭が 1 位の推し）。`ids` に無い推し（並べ替えの間に増えた推しなど）は、今の並びのまま後ろに置く。
     /// 知らない `id` は無視する。
     func reorderOshis(_ ids: [Oshi.ID]) throws {
-        let stored = try storedOshis()
-        let position = Dictionary(ids.enumerated().map { ($1, $0) }) { first, _ in first }
-        // 並べ替える推しを先に、残りを今の並びのまま後ろに（sorted は安定なので、同じ位置の推しは今の並びを保つ）
-        let ordered = stored.enumerated()
-            .sorted { lhs, rhs in
-                (position[lhs.element.id] ?? ids.count, lhs.offset) < (position[rhs.element.id] ?? ids.count, rhs.offset)
-            }
-            .map(\.element)
+        let ordered = Self.reordered(try storedOshis(), by: ids, id: \.id)
         try performChanges {
             for (index, oshi) in ordered.enumerated() where oshi.sortOrder != index {
                 oshi.sortOrder = index
@@ -271,6 +264,18 @@ final class OshiConStore {
     }
 
     // MARK: - 内部
+
+    /// `items`（今の並び）を `ids` の順に並べ替えた並び。`ids` に無いもの（並べ替えの間に増えたものなど）は今の並びのまま後ろに置き、
+    /// 知らない `id` は無視する。
+    static func reordered<Item>(_ items: [Item], by ids: [UUID], id: (Item) -> UUID) -> [Item] {
+        let position = Dictionary(ids.enumerated().map { ($1, $0) }) { first, _ in first }
+        // 並べ替えるものを先に、残りを今の並びのまま後ろに（sorted は安定なので、同じ位置のものは今の並びを保つ）
+        return items.enumerated()
+            .sorted { lhs, rhs in
+                (position[id(lhs.element)] ?? ids.count, lhs.offset) < (position[id(rhs.element)] ?? ids.count, rhs.offset)
+            }
+            .map(\.element)
+    }
 
     private func storedOshis() throws -> [StoredOshi] {
         try context.fetch(FetchDescriptor<StoredOshi>(sortBy: Self.oshiOrder))
