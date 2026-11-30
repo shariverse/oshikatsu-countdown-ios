@@ -12,6 +12,10 @@ import Testing
 private struct FailingStore: OshiStoring {
     struct Failure: Error {}
 
+    func oshiCount() throws -> Int {
+        throw Failure()
+    }
+
     func save(_ oshi: Oshi, now: Date) throws {
         throw Failure()
     }
@@ -167,6 +171,53 @@ struct OshiEditingTests {
             try failing.delete(oshiID: oshi.id)
         }
         #expect(exists(oshi.photoFileName))
+    }
+
+    /// 推しを `count` 人、ストアに直接入れる。
+    private func register(_ count: Int) throws -> [Oshi] {
+        try (0 ..< count).map { index in
+            let oshi = Oshi(name: "推し\(index + 1)", color: .pink)
+            try store.save(oshi, now: now.addingTimeInterval(Double(index)))
+            return oshi
+        }
+    }
+
+    @Test("無料では、推しが 4 人なら 5 人目を登録できる")
+    func freeRegistersFifth() async throws {
+        _ = try register(4)
+        let fifth = try await editing.save(current: nil, name: "ミナト", color: .navy, photoChange: .keep, now: now, isPlusUnlocked: false)
+        #expect(fifth != nil)
+        #expect(try store.oshiCount() == 5)
+    }
+
+    @Test("無料で推しが 5 人以上なら、新しく登録せず写真も取り込まない", arguments: [5, 6])
+    func freeStopsAtLimit(registeredCount: Int) async throws {
+        _ = try register(registeredCount)
+        await #expect(throws: OshiRegistrationLimit.Reached.self) {
+            _ = try await editing.save(
+                current: nil, name: "ミナト", color: .navy, photoChange: .replace(photo), now: now, isPlusUnlocked: false
+            )
+        }
+        #expect(try store.oshiCount() == registeredCount)
+        #expect(try photoFiles().isEmpty)
+    }
+
+    @Test("Plus なら、推しが 5 人以上でも新しく登録できる", arguments: [5, 10])
+    func plusRegistersOverLimit(registeredCount: Int) async throws {
+        _ = try register(registeredCount)
+        let saved = try await editing.save(current: nil, name: "ミナト", color: .navy, photoChange: .keep, now: now, isPlusUnlocked: true)
+        #expect(saved != nil)
+        #expect(try store.oshiCount() == registeredCount + 1)
+    }
+
+    @Test("無料で上限を超えて登録している推しも、今までどおり編集できる")
+    func freeEditsOverLimit() async throws {
+        let oshis = try register(6)
+        let edited = try #require(
+            try await editing.save(current: oshis[5], name: "ミナト", color: .navy, photoChange: .keep, now: now, isPlusUnlocked: false)
+        )
+        #expect(edited.name == "ミナト")
+        #expect(try store.oshiCount() == 6)
     }
 
     @Test("名前が空白だけなら保存しない。写真も取り込まない")

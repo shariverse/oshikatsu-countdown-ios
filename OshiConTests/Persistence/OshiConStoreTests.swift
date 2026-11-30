@@ -45,6 +45,23 @@ struct OshiConStoreTests {
         #expect(oshis.last?.photoFileName == "photo.jpg")
     }
 
+    @Test("推しの人数は、追加・同じ id の更新・削除のあとも保存した中身どおり")
+    func oshiCount() throws {
+        #expect(try store.oshiCount() == 0)
+        let first = Oshi(name: "一人目")
+        try store.save(first, now: DomainFixtures.date(2026, 10, 1))
+        try store.save(Oshi(name: "二人目"), now: DomainFixtures.date(2026, 10, 1))
+        #expect(try store.oshiCount() == 2)
+
+        var renamed = first
+        renamed.name = "一人目くん"
+        try store.save(renamed, now: DomainFixtures.date(2026, 10, 2))
+        #expect(try store.oshiCount() == 2)
+
+        try store.deleteOshi(id: first.id)
+        #expect(try store.oshiCount() == 1)
+    }
+
     @Test("推しを並べ替えると、その順に読む。並べ替えた後に追加した推しは末尾に並ぶ")
     func reorderOshis() throws {
         let first = Oshi(name: "一人目")

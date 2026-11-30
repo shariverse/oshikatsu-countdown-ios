@@ -98,6 +98,11 @@ final class OshiConStore {
         try storedEvent(id: id).flatMap(Self.event(from:))
     }
 
+    /// 登録している推しの人数（無料で登録できる人数を確かめる。`OshiRegistrationLimit`）。
+    func oshiCount() throws -> Int {
+        try context.fetchCount(FetchDescriptor<StoredOshi>())
+    }
+
     /// 推しに結び付いた予定の件数（推しの削除の確認に出す）。関係の配列ではなく、ストアに数えさせる
     /// （予定の削除・付け替えの直後でも、保存した中身どおりに数える）。
     func eventCount(oshiID: Oshi.ID) throws -> Int {

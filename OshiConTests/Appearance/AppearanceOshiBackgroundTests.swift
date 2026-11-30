@@ -179,6 +179,10 @@ struct AppearanceOshiBackgroundRenderingTests {
 private struct FailingDeletionStore: OshiStoring {
     struct Failure: Error {}
 
+    func oshiCount() throws -> Int {
+        0
+    }
+
     func save(_ oshi: Oshi, now: Date) throws {}
 
     func deleteOshi(id: Oshi.ID) throws -> Oshi? {

@@ -17,6 +17,8 @@ nonisolated enum PhotoChange: Sendable {
 
 /// 推しを保存・削除する口。`OshiConStore` が満たす（テストでは失敗させる偽物に差し替える）。
 protocol OshiStoring {
+    /// 登録している推しの人数（無料で登録できる人数を確かめる）。
+    func oshiCount() throws -> Int
     func save(_ oshi: Oshi, now: Date) throws
     func deleteOshi(id: Oshi.ID) throws -> Oshi?
 }
@@ -39,10 +41,15 @@ final class OshiEditing {
     /// 推しを保存する。写真を差し替えるときは新しい写真を取り込んでから保存し、使わなくなった写真を消す。
     /// 取り込みに失敗したときは今の写真のまま保存する。保存に失敗したときは取り込んだ写真を消して投げる。
     ///
+    /// 新しく登録するときは、無料で登録できる人数（`OshiRegistrationLimit`）を確かめ、達していたら写真も取り込まずに
+    /// `OshiRegistrationLimit.Reached` を投げる（登録のシートを開いた後に Plus が切れたときなど。入口の「推しを登録」でも止めている）。
+    /// 今いる推しの編集は、上限を超えていても止めない。
+    ///
     /// - Parameters:
     ///   - current: 編集中の推し。新しく登録するときは nil。
     ///   - newOshiID: 新しく登録するときの id。画面で一度だけ作って渡す（保存に失敗してやり直したときに、
     ///     別の推しとして重ねて登録しないため）。
+    ///   - isPlusUnlocked: Plus が使えるか。既定は false（無料の上限で止める）。
     /// - Returns: 保存した推し。名前が空のときは保存せず nil。
     func save(
         current: Oshi?,
@@ -50,11 +57,16 @@ final class OshiEditing {
         color: OshiColor,
         photoChange: PhotoChange,
         now: Date,
-        newOshiID: Oshi.ID = UUID()
+        newOshiID: Oshi.ID = UUID(),
+        isPlusUnlocked: Bool = false
     ) async throws -> Oshi? {
         let normalizedName = InputField.oshiName.normalized(name)
         guard !normalizedName.isEmpty else {
             return nil
+        }
+        if current == nil,
+           try !OshiRegistrationLimit.canRegister(registeredCount: store.oshiCount(), isPlusUnlocked: isPlusUnlocked) {
+            throw OshiRegistrationLimit.Reached()
         }
         let currentPhoto = current?.photoFileName
         var importedPhoto: String?

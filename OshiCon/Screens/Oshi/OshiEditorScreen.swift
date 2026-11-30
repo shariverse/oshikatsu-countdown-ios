@@ -28,6 +28,10 @@ struct OshiEditorScreen: View {
     @State private var isLoadingPhoto = false
     @State private var isBusy = false
     @State private var failureMessage: String?
+    /// 無料で登録できる人数に達していて、保存できなかった（シートを開いた後に Plus が切れたときなど）。
+    @State private var reachedRegistrationLimit = false
+    /// 新しく登録するときに、無料で登録できる人数を確かめる（`OshiEditing.save`）。
+    @Environment(\.isPlusUnlocked) private var isPlusUnlocked
     /// 保存が成功したときの触覚。
     @Environment(\.haptic) private var haptic
     @State private var deleteRequest: DeleteRequest?
@@ -95,6 +99,8 @@ struct OshiEditorScreen: View {
         ) {
             Button("閉じる", role: .cancel) {}
         }
+        // 入力は残す。シートの上に課金画面のシートは重ねられないので、課金画面は推しの一覧の「推しを登録」から開く
+        .oshiRegistrationLimitAlert(isPresented: $reachedRegistrationLimit, offersPlus: false)
         .alert(
             deleteRequest.map { OshiForm.deleteTitle(name: $0.oshi.name) } ?? "",
             isPresented: Binding { deleteRequest != nil } set: { if !$0 { deleteRequest = nil } },
@@ -181,7 +187,8 @@ struct OshiEditorScreen: View {
                 color: form.color,
                 photoChange: photoChange,
                 now: .now,
-                newOshiID: newOshiID
+                newOshiID: newOshiID,
+                isPlusUnlocked: isPlusUnlocked
             ) else {
                 return
             }
@@ -190,6 +197,8 @@ struct OshiEditorScreen: View {
             if onboarding == nil {
                 dismiss()
             }
+        } catch is OshiRegistrationLimit.Reached {
+            reachedRegistrationLimit = true
         } catch {
             failureMessage = String(localized: "保存できませんでした")
         }
