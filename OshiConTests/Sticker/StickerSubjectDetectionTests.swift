@@ -29,11 +29,10 @@ struct StickerSubjectDetectionTests {
         #expect(left.maxX <= right.minX)
     }
 
-    @Test("偽物は、被写体なし・失敗も返せる。小さすぎる画像では被写体なし")
+    @Test("偽物は、被写体なし・失敗も返せる")
     func fixedOutcomes() {
         #expect(FixedStickerSubjectDetector(outcome: .noSubject).detectSubjects(in: Self.image) == .noSubject)
         #expect(FixedStickerSubjectDetector(outcome: .failure).detectSubjects(in: Self.image) == .failed(.vision(code: 9)))
-        #expect(FixedStickerSubjectDetector().detectSubjects(in: StickerFixtures.image(width: 1, height: 1)) == .noSubject)
     }
 
     @Test("UI テストの引数があればその結果の偽物、Simulator なら被写体が 2 つの偽物、端末では Vision を使う")

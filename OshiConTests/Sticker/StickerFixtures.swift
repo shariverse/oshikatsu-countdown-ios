@@ -95,7 +95,13 @@ nonisolated enum StickerFixtures {
         }
     }
 
+    /// sRGB の色（画像と同じ色空間で塗り、画素の値が `rgb` のままになるように）。
     private static func color(_ rgb: [UInt8]) -> CGColor {
-        CGColor(red: CGFloat(rgb[0]) / 255, green: CGFloat(rgb[1]) / 255, blue: CGFloat(rgb[2]) / 255, alpha: 1)
+        let srgb = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        let components = rgb.map { CGFloat($0) / 255 } + [1]
+        guard let color = CGColor(colorSpace: srgb, components: components) else {
+            preconditionFailure("色を作れない")
+        }
+        return color
     }
 }

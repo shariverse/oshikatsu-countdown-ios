@@ -97,8 +97,11 @@ struct StickerRendererTests {
         let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
         #expect(properties[kCGImagePropertyHasAlpha] as? Bool == true)
         #expect(properties[kCGImagePropertyPixelWidth] as? Int == export.image.width)
+        // Exif には色空間と大きさだけが入る（撮った日時・機種などは付けない）
         #expect(properties[kCGImagePropertyGPSDictionary] == nil)
-        #expect(properties[kCGImagePropertyExifDictionary] == nil)
+        #expect(properties[kCGImagePropertyTIFFDictionary] == nil)
+        let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
+        #expect(exif[kCGImagePropertyExifDateTimeOriginal] == nil)
         let decoded = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(StickerFixtures.pixels(of: decoded).alpha(x: 0, y: 0) == 0)
     }

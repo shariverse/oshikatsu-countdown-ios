@@ -16,7 +16,8 @@ struct StickerLibraryTests {
         let bounds = StickerPixelBounds(minX: 10, minY: 10, maxX: 50, maxY: 40)
         let image = StickerFixtures.image(width: 60, height: 50, subjectRect: bounds.rect)
         let mask = StickerFixtures.mask(width: 60, height: 50, opaque: bounds)
-        let rendered = try #require(StickerRenderer.render(image: image, mask: mask))
+        // 縮めて読んでも左上の画素に被写体が混ざらないよう、余白を広く付ける
+        let rendered = try #require(StickerRenderer.render(image: image, mask: mask, options: StickerExportOptions(paddingRatio: 0.5)))
         return try #require(StickerRenderer.pngData(from: rendered))
     }
 
@@ -26,6 +27,7 @@ struct StickerLibraryTests {
         #expect(StickerLibrary.isValidFileName(fileName))
         let image = try #require(await stickers.loadImage(fileName: fileName, maxPixelLength: 20))
         #expect(max(image.width, image.height) == 20)
+        #expect(image.alphaInfo != .none && image.alphaInfo != .noneSkipLast && image.alphaInfo != .noneSkipFirst)
         #expect(StickerFixtures.pixels(of: image).alpha(x: 0, y: 0) == 0)
 
         stickers.delete(fileName: fileName)
