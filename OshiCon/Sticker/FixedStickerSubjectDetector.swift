@@ -49,7 +49,7 @@ nonisolated struct FixedStickerSubjectDetector: StickerSubjectDetecting {
         }
     }
 
-    /// 幅 `width`・高さ `height` の画像の被写体（`ellipses`）。小さすぎて楕円が描けなければ nil。
+    /// 幅 `width`・高さ `height` の画像の被写体（`ellipses`。半径は 1 画素以上）。楕円が 1 画素も覆わなければ nil。
     static func subjects(width: Int, height: Int) -> StickerSubjects? {
         StickerSubjects(masks: ellipses.map { mask(of: $0, width: width, height: height) })
     }
