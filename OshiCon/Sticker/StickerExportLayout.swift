@@ -49,8 +49,8 @@ nonisolated struct StickerExportLayout: Equatable, Sendable {
 
     init(subjectBounds: StickerPixelBounds, options: StickerExportOptions) {
         let longSide = CGFloat(max(subjectBounds.width, subjectBounds.height))
-        let outlineRatio = max(options.outline?.widthRatio ?? 0, 0)
-        let paddingRatio = max(options.paddingRatio, 0)
+        let outlineRatio = Self.ratio(options.outline?.widthRatio ?? 0)
+        let paddingRatio = Self.ratio(options.paddingRatio)
         // 余白は整数の画素に丸め（割合の掛け算の誤差で 1 画素増えないよう、切り上げでなく四捨五入）、
         // ふちの太さ + 1 画素以上にして、ふちのなめらかな端が切れないようにする
         let margin = max((longSide * (paddingRatio + outlineRatio)).rounded(), (longSide * outlineRatio).rounded(.up) + 1)
@@ -60,6 +60,11 @@ nonisolated struct StickerExportLayout: Equatable, Sendable {
         outputHeight = size.height
         scale = CGFloat(max(size.width, size.height)) / max(cropRect.width, cropRect.height)
         outlineWidth = longSide * outlineRatio * scale
+    }
+
+    /// 余白・ふちの割合。負の値・NaN は 0、1 より大きい値は 1（被写体の長い辺と同じ幅まで）にする。
+    static func ratio(_ value: CGFloat) -> CGFloat {
+        value.isFinite ? min(max(value, 0), 1) : 0
     }
 
     /// 作業用の画像（幅 `imageWidth`・高さ `imageHeight`）を、書き出す画像に描く矩形（CGContext の y が上向きの座標）。

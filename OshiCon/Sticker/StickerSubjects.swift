@@ -53,12 +53,16 @@ nonisolated struct StickerSubjects: Equatable, Sendable {
     /// その点の画素で不透明度が `hitThreshold` 以上の被写体があれば、いちばん不透明なもの。
     /// 無ければ、点から `tolerance`（画素）以内でいちばん近い被写体の画素の被写体（指の太さのぶんずれても選べるように）。どれも無ければ nil。
     func subject(at point: CGPoint, tolerance: CGFloat = 0) -> Int? {
-        guard point.x.isFinite, point.y.isFinite else {
+        // 許す幅は画像の長い辺まで（大きすぎる値でいつまでも探さない）。点が許す幅より画像から離れていれば、被写体は無い
+        let reach = tolerance.isFinite ? Int(min(max(tolerance, 0), CGFloat(max(width, height))).rounded(.up)) : 0
+        let margin = CGFloat(reach + 1)
+        guard point.x.isFinite, point.y.isFinite,
+              (-margin...(CGFloat(width) + margin)).contains(point.x),
+              (-margin...(CGFloat(height) + margin)).contains(point.y) else {
             return nil
         }
         let centerX = Int(point.x.rounded(.down))
         let centerY = Int(point.y.rounded(.down))
-        let reach = max(Int(tolerance.rounded(.up)), 0)
         var best: Hit?
         for offsetY in -reach...reach {
             for offsetX in -reach...reach {

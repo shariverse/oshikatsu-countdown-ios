@@ -120,10 +120,14 @@ nonisolated struct StickerStrokeCoverage: Equatable, Sendable {
 
     /// 線分を半径 `radius` で太らせた範囲にかかる画素（画像の中だけ）。画像にかからなければ nil。
     private func pixelBounds(from start: CGPoint, to end: CGPoint, radius: CGFloat) -> StickerPixelBounds? {
-        let minX = max(Int((min(start.x, end.x) - radius).rounded(.down)), 0)
-        let minY = max(Int((min(start.y, end.y) - radius).rounded(.down)), 0)
-        let maxX = min(Int((max(start.x, end.x) + radius).rounded(.up)), width)
-        let maxY = min(Int((max(start.y, end.y) + radius).rounded(.up)), height)
+        // 画像の範囲に収めてから整数にする（とても大きい座標や太さでも Int に収まるように）
+        func index(_ value: CGFloat, limit: Int) -> Int {
+            Int(min(max(value, 0), CGFloat(limit)))
+        }
+        let minX = index((min(start.x, end.x) - radius).rounded(.down), limit: width)
+        let minY = index((min(start.y, end.y) - radius).rounded(.down), limit: height)
+        let maxX = index((max(start.x, end.x) + radius).rounded(.up), limit: width)
+        let maxY = index((max(start.y, end.y) + radius).rounded(.up), limit: height)
         guard minX < maxX, minY < maxY else {
             return nil
         }
