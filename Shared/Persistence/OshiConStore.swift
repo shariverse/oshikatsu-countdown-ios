@@ -8,7 +8,7 @@ import Foundation
 import os
 import SwiftData
 
-/// 推しと予定の保存・削除。
+/// 推し・予定・ラベルの保存・削除（ラベルの口は `OshiConStore+Labels.swift`）。
 ///
 /// 保存・削除に失敗したら投げ、途中の変更は取り消す（呼び出し側は「保存できませんでした」を出し、入力を残してもう一度押せるようにする）。
 /// 取り消しは渡した `ModelContext` の保存していない変更をすべて捨てるので、その context への書き込みはすべてこのストアを通す。
@@ -107,25 +107,29 @@ final class OshiConStore {
     // MARK: - 推しの保存・削除
 
     /// 推しを追加するか、同じ `id` の推しを更新する。`now` は追加するときの登録した時刻。追加した推しは末尾に並ぶ。
+    /// ラベルは `oshi.labelIDs` のとおりに付け外しする（見つからないラベルは付けない）。
     func save(_ oshi: Oshi, now: Date) throws {
         try performChanges {
-            if let stored = try storedOshi(id: oshi.id) {
+            let stored: StoredOshi
+            if let existing = try storedOshi(id: oshi.id) {
+                stored = existing
                 stored.name = oshi.name
                 stored.colorRawValue = oshi.color.rawValue
                 stored.photoFileName = oshi.photoFileName
             } else {
                 let lastOrder = try storedOshis().last?.sortOrder
-                context.insert(
-                    StoredOshi(
-                        id: oshi.id,
-                        name: oshi.name,
-                        colorRawValue: oshi.color.rawValue,
-                        photoFileName: oshi.photoFileName,
-                        createdAt: now,
-                        sortOrder: lastOrder.map { $0 + 1 } ?? 0
-                    )
+                stored = StoredOshi(
+                    id: oshi.id,
+                    name: oshi.name,
+                    colorRawValue: oshi.color.rawValue,
+                    photoFileName: oshi.photoFileName,
+                    createdAt: now,
+                    sortOrder: lastOrder.map { $0 + 1 } ?? 0
                 )
+                // 関係は context に入れてから結ぶ
+                context.insert(stored)
             }
+            try setLabels(oshi.labelIDs, of: stored)
         }
     }
 
@@ -140,7 +144,7 @@ final class OshiConStore {
         }
     }
 
-    /// 推しと、結び付いた予定を消す。消した推し（写真を消すため）を返す。見つからなければ nil。
+    /// 推しと、結び付いた予定を消す。付けていたラベルは残る（結び付きだけが消える）。消した推し（写真を消すため）を返す。見つからなければ nil。
     @discardableResult
     func deleteOshi(id: Oshi.ID) throws -> Oshi? {
         guard let stored = try storedOshi(id: id) else {
@@ -229,7 +233,8 @@ final class OshiConStore {
             id: stored.id,
             name: stored.name,
             color: OshiColor(rawValue: stored.colorRawValue) ?? .defaultColor,
-            photoFileName: stored.photoFileName
+            photoFileName: stored.photoFileName,
+            labelIDs: Set(stored.labels.map(\.id))
         )
     }
 
@@ -281,7 +286,8 @@ final class OshiConStore {
         try context.fetch(FetchDescriptor<StoredOshi>(sortBy: Self.oshiOrder))
     }
 
-    private func storedOshi(id: Oshi.ID) throws -> StoredOshi? {
+    /// ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    func storedOshi(id: Oshi.ID) throws -> StoredOshi? {
         var descriptor = FetchDescriptor<StoredOshi>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
@@ -300,8 +306,8 @@ final class OshiConStore {
         }
     }
 
-    /// 変更を保存する。失敗したら変更を取り消して投げる。
-    private func performChanges(_ changes: () throws -> Void) throws {
+    /// 変更を保存する。失敗したら変更を取り消して投げる。ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    func performChanges(_ changes: () throws -> Void) throws {
         do {
             try changes()
             try context.save()
