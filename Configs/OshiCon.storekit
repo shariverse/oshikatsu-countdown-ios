@@ -212,72 +212,72 @@
           },
           "localizations" : [
             {
-              "description" : "Your oshi's photo on backgrounds and widgets",
+              "description" : "Oshi Photo widget, Custom Look and 6+ oshi",
               "displayName" : "Plus (Yearly)",
               "locale" : "en_US"
             },
             {
-              "description" : "Your oshi's photo on backgrounds and widgets",
+              "description" : "Oshi Photo widget, Custom Look and 6+ oshi",
               "displayName" : "Plus (Yearly)",
               "locale" : "en_GB"
             },
             {
-              "description" : "推しの写真で背景・飾り・ウィジェットを着せ替え",
+              "description" : "推しの写真ウィジェット・着せ替え・6 人目からの推しの登録",
               "displayName" : "Plus（年額）",
               "locale" : "ja"
             },
             {
-              "description" : "用本命的照片装扮背景、装饰和小组件",
+              "description" : "本命照片小组件、换装、登记第 6 位起的本命",
               "displayName" : "Plus（年付）",
               "locale" : "zh_Hans"
             },
             {
-              "description" : "用我推的照片裝扮背景、裝飾和小工具",
+              "description" : "我推照片小工具、換裝、登錄第 6 位起的我推",
               "displayName" : "Plus（年付）",
               "locale" : "zh_Hant"
             },
             {
-              "description" : "최애 사진으로 배경·장식·위젯 꾸미기",
+              "description" : "최애 사진 위젯·꾸미기·6명째부터 최애 등록",
               "displayName" : "Plus (연간)",
               "locale" : "ko"
             },
             {
-              "description" : "La photo de votre oshi en fond et en widget",
+              "description" : "Widget photo, Personnalisation et 6+ oshis",
               "displayName" : "Plus (annuel)",
               "locale" : "fr_FR"
             },
             {
-              "description" : "Oshi-Fotos für Hintergrund und Widgets",
+              "description" : "Oshi-Foto-Widget, Gestaltung und 6+ Oshis",
               "displayName" : "Plus (jährlich)",
               "locale" : "de_DE"
             },
             {
-              "description" : "Fotos de tu oshi en fondos y widgets",
+              "description" : "Widget con foto, Personalización y 6+ oshis",
               "displayName" : "Plus (anual)",
               "locale" : "es_ES"
             },
             {
-              "description" : "Fotos de tu oshi en fondos y widgets",
+              "description" : "Widget con foto, Personalización y 6+ oshis",
               "displayName" : "Plus (anual)",
               "locale" : "es_MX"
             },
             {
-              "description" : "Fotos do seu oshi no fundo e nos widgets",
+              "description" : "Widget com foto, Personalização e 6+ oshis",
               "displayName" : "Plus (anual)",
               "locale" : "pt_BR"
             },
             {
-              "description" : "Foto del tuo oshi su sfondi e widget",
+              "description" : "Widget con foto, Personalizzazione e 6+ oshi",
               "displayName" : "Plus (annuale)",
               "locale" : "it"
             },
             {
-              "description" : "แต่งพื้นหลังและวิดเจ็ตด้วยรูปโอชิ",
+              "description" : "วิดเจ็ตรูปโอชิ การตกแต่ง และโอชิคนที่ 6 ขึ้นไป",
               "displayName" : "Plus (รายปี)",
               "locale" : "th"
             },
             {
-              "description" : "Foto oshi-mu untuk latar dan widget",
+              "description" : "Widget foto oshi, Ganti Tampilan, dan 6+ oshi",
               "displayName" : "Plus (Tahunan)",
               "locale" : "id"
             }
@@ -304,72 +304,72 @@
           "internalID" : "6740000002",
           "localizations" : [
             {
-              "description" : "Your oshi's photo on backgrounds and widgets",
+              "description" : "Oshi Photo widget, Custom Look and 6+ oshi",
               "displayName" : "Plus (Monthly)",
               "locale" : "en_US"
             },
             {
-              "description" : "Your oshi's photo on backgrounds and widgets",
+              "description" : "Oshi Photo widget, Custom Look and 6+ oshi",
               "displayName" : "Plus (Monthly)",
               "locale" : "en_GB"
             },
             {
-              "description" : "推しの写真で背景・飾り・ウィジェットを着せ替え",
+              "description" : "推しの写真ウィジェット・着せ替え・6 人目からの推しの登録",
               "displayName" : "Plus（月額）",
               "locale" : "ja"
             },
             {
-              "description" : "用本命的照片装扮背景、装饰和小组件",
+              "description" : "本命照片小组件、换装、登记第 6 位起的本命",
               "displayName" : "Plus（月付）",
               "locale" : "zh_Hans"
             },
             {
-              "description" : "用我推的照片裝扮背景、裝飾和小工具",
+              "description" : "我推照片小工具、換裝、登錄第 6 位起的我推",
               "displayName" : "Plus（月付）",
               "locale" : "zh_Hant"
             },
             {
-              "description" : "최애 사진으로 배경·장식·위젯 꾸미기",
+              "description" : "최애 사진 위젯·꾸미기·6명째부터 최애 등록",
               "displayName" : "Plus (월간)",
               "locale" : "ko"
             },
             {
-              "description" : "La photo de votre oshi en fond et en widget",
+              "description" : "Widget photo, Personnalisation et 6+ oshis",
               "displayName" : "Plus (mensuel)",
               "locale" : "fr_FR"
             },
             {
-              "description" : "Oshi-Fotos für Hintergrund und Widgets",
+              "description" : "Oshi-Foto-Widget, Gestaltung und 6+ Oshis",
               "displayName" : "Plus (monatlich)",
               "locale" : "de_DE"
             },
             {
-              "description" : "Fotos de tu oshi en fondos y widgets",
+              "description" : "Widget con foto, Personalización y 6+ oshis",
               "displayName" : "Plus (mensual)",
               "locale" : "es_ES"
             },
             {
-              "description" : "Fotos de tu oshi en fondos y widgets",
+              "description" : "Widget con foto, Personalización y 6+ oshis",
               "displayName" : "Plus (mensual)",
               "locale" : "es_MX"
             },
             {
-              "description" : "Fotos do seu oshi no fundo e nos widgets",
+              "description" : "Widget com foto, Personalização e 6+ oshis",
               "displayName" : "Plus (mensal)",
               "locale" : "pt_BR"
             },
             {
-              "description" : "Foto del tuo oshi su sfondi e widget",
+              "description" : "Widget con foto, Personalizzazione e 6+ oshi",
               "displayName" : "Plus (mensile)",
               "locale" : "it"
             },
             {
-              "description" : "แต่งพื้นหลังและวิดเจ็ตด้วยรูปโอชิ",
+              "description" : "วิดเจ็ตรูปโอชิ การตกแต่ง และโอชิคนที่ 6 ขึ้นไป",
               "displayName" : "Plus (รายเดือน)",
               "locale" : "th"
             },
             {
-              "description" : "Foto oshi-mu untuk latar dan widget",
+              "description" : "Widget foto oshi, Ganti Tampilan, dan 6+ oshi",
               "displayName" : "Plus (Bulanan)",
               "locale" : "id"
             }
