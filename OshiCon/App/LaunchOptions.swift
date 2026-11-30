@@ -193,6 +193,23 @@ nonisolated enum LaunchOptions {
         usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(testPhotoArgument)
     }
 
+    /// ステッカーの切り抜きで、Vision の代わりに決まった結果を返す偽物（`FixedStickerSubjectDetector`）を使う（UI テスト）。
+    /// 引数だけなら被写体が 2 つ見つかる。続けて `noSubject`・`failure` を渡すと、被写体なし・失敗を返す。メモリ上のストアのときだけ効く。
+    static let testStickerCutoutArgument = "-useTestStickerCutout"
+
+    static var testStickerCutoutOutcome: FixedStickerSubjectDetector.Outcome? {
+        testStickerCutoutOutcome(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    /// 起動引数から、ステッカーの切り抜きの偽物が返す結果を決める。偽物を使わなければ nil。
+    static func testStickerCutoutOutcome(arguments: [String]) -> FixedStickerSubjectDetector.Outcome? {
+        guard arguments.contains(inMemoryStoreArgument), arguments.contains(testStickerCutoutArgument) else {
+            return nil
+        }
+        return value(after: testStickerCutoutArgument, in: arguments)
+            .flatMap(FixedStickerSubjectDetector.Outcome.init(rawValue:)) ?? .subjects
+    }
+
     /// アプリが裏に回ったら、いちばん新しく登録した予定の通知を 2 秒後に出す（UI テストで、通知を押したときの動きを確かめる）。
     /// メモリ上のストアでは予定の通知を予約しないため。メモリ上のストアのときだけ効く。
     static let testReminderArgument = "-scheduleTestReminder"

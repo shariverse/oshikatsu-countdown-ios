@@ -13,8 +13,10 @@ import Observation
 /// - 推しを削除したら、その推しの背景の写真も外して消す（`OshiEditing.delete(oshiID:)` が呼ぶ）
 /// - Plus が使えるかにかかわらず保存する（Plus でない人も試着で選んだ写真を残し、買ったらそのまま使う）。描くものは `rendering(isPlusUnlocked:)`
 ///
+/// - 書き出したステッカーは `stickers`（App Group のコンテナの Stickers）に置く
+///
 /// UI テスト・スクリーンショット（メモリ上のストア）では端末の設定を書き換えないよう、別の UserDefaults と一時ディレクトリを使い、
-/// 起動するたびに空にする（`forLaunch()`）。
+/// 起動するたびに空にする（`forLaunch()`。ステッカーは背景の写真の一時ディレクトリの中の Stickers）。
 @Observable
 final class AppearanceStore {
     /// メモリ上のストアのときに使う UserDefaults の名前。
@@ -29,11 +31,14 @@ final class AppearanceStore {
 
     /// 背景の写真の置き場所。背景の写真を読むときもここから読む。
     @ObservationIgnored let photos: OshiPhotoLibrary
+    /// 書き出したステッカーの置き場所。
+    @ObservationIgnored let stickers: StickerLibrary
     @ObservationIgnored private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard, photos: OshiPhotoLibrary = .shared) {
+    init(defaults: UserDefaults = .standard, photos: OshiPhotoLibrary = .shared, stickers: StickerLibrary = .shared) {
         self.defaults = defaults
         self.photos = photos
+        self.stickers = stickers
         settings = AppearanceSettings(defaults: defaults)
     }
 
@@ -45,12 +50,16 @@ final class AppearanceStore {
         return volatile(suiteName: inMemorySuiteName, directory: inMemoryPhotosDirectory)
     }
 
-    /// `suiteName` の UserDefaults と `directory` を空にしてから使う。
+    /// `suiteName` の UserDefaults と `directory` を空にしてから使う。ステッカーは `directory` の中の Stickers に置く（一緒に空になる）。
     static func volatile(suiteName: String, directory: URL) -> AppearanceStore {
         let defaults = UserDefaults(suiteName: suiteName) ?? UserDefaults()
         defaults.removePersistentDomain(forName: suiteName)
         try? FileManager.default.removeItem(at: directory)
-        return AppearanceStore(defaults: defaults, photos: OshiPhotoLibrary(directory: directory))
+        return AppearanceStore(
+            defaults: defaults,
+            photos: OshiPhotoLibrary(directory: directory),
+            stickers: StickerLibrary(directory: directory.appending(path: "Stickers", directoryHint: .isDirectory))
+        )
     }
 
     /// Plus が使えるかと設定から、実際に描くもの。`oshiID` はどの推しの画面か（その推しの背景の写真があれば敷く。`AppearanceRendering`）。

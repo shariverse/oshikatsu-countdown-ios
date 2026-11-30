@@ -105,16 +105,9 @@ nonisolated enum PhotoResizer {
         return Int((max(orientedSize.width, orientedSize.height) * decodeScale).rounded(.up))
     }
 
-    /// 幅 `width`・高さ `height` の描き先。色空間は写真のもの（RGB なら。広色域の写真の色を保つ）、使えなければ sRGB。
-    /// HDR（ITU-R 2100）や extended range の色空間は 8 bit の JPEG に向かないので、Display P3 に落とす。
+    /// 幅 `width`・高さ `height` の描き先。色空間は `outputColorSpaces(for:)` の順に試す。
     private static func makeContext(width: Int, height: Int, colorSpace: CGColorSpace?) -> CGContext? {
-        let srgb = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
-        let displayP3 = CGColorSpace(name: CGColorSpace.displayP3)
-        let photoSpace = colorSpace.flatMap { space in
-            CGColorSpaceUsesITUR_2100TF(space) || CGColorSpaceUsesExtendedRange(space) ? displayP3 : space
-        }
-        let spaces = [photoSpace, srgb].compactMap { $0 }.filter { $0.model == .rgb }
-        for space in spaces {
+        for space in outputColorSpaces(for: colorSpace) {
             if let context = CGContext(
                 data: nil,
                 width: width,
@@ -128,6 +121,17 @@ nonisolated enum PhotoResizer {
             }
         }
         return nil
+    }
+
+    /// 写真を 8 bit で描き出すときに試す色空間（前から順に）。写真のもの（RGB なら。広色域の写真の色を保つ）、使えなければ sRGB。
+    /// HDR（ITU-R 2100）や extended range の色空間は 8 bit の画像に向かないので、Display P3 に落とす。
+    static func outputColorSpaces(for colorSpace: CGColorSpace?) -> [CGColorSpace] {
+        let srgb = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        let displayP3 = CGColorSpace(name: CGColorSpace.displayP3)
+        let photoSpace = colorSpace.flatMap { space in
+            CGColorSpaceUsesITUR_2100TF(space) || CGColorSpaceUsesExtendedRange(space) ? displayP3 : space
+        }
+        return [photoSpace, srgb].compactMap { $0 }.filter { $0.model == .rgb }
     }
 
     /// 画像を、画質 `compressionQuality` の JPEG に書き出す（メタデータは付けない）。

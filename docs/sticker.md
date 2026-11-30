@@ -1,0 +1,164 @@
+# ステッカーの切り抜き（画面より下の層）
+
+1.5.0 で Plus の着せ替えに足す「ステッカーの背景」（2026-12-01 のオーナーの決定）の、写真から被写体を切り抜く仕組み。
+ぬいなどの写真から被写体を Apple の端末の中の画像認識（Vision）で切り抜き、消す・戻すのブラシで手直しして、透過の PNG のステッカーにする。
+依頼は Issue #374。
+
+> **画面（作る画面・置く画面・着せ替えの画面の作り直し）はまだ無い。** デザインのキャンバスの承認の後に作る。
+> 使う人から見える振る舞いはまだ無いので、仕様（app-specs）の PR は画面を作るときに出す。このファイルは仕組みとテストの口の記録。
+
+## 流れ
+
+1. **読む・探す**: `StickerCutout.prepare(data:detector:maxWorkingPixelLength:)`（メインアクターの外）
+   - 写真のデータ（HEIC・JPEG・PNG など）を ImageIO のサムネイルで、EXIF の向きを画素に反映し、長い辺 **2048px**（`StickerCutout.maxWorkingPixelLength`）以下に縮めて読む（拡大はしない）。
+     これを「作業用の画像」と呼び、マスク・筆跡・書き出しの座標はすべてこの画像の画素で数える
+   - 被写体を探す（`StickerSubjectDetecting`）。結果は `StickerDetectionResult`: 見つかった（`.found(StickerSubjects)`）・見つからない（`.noSubject`）・探せない（`.failed(StickerDetectionFailure)`）
+   - 写真を読めなければ nil
+2. **選ぶ・手直しする**: `StickerSource.makeEditor()` の `StickerMaskEditor`
+   - 被写体が見つかれば、はじめはすべての被写体を選ぶ。見つからない・探せないときは、すべて透明から始めて戻すのブラシで塗れる
+3. **書き出す**: `StickerRenderer.export(image:mask:options:)`（メインアクターの外）で透過の PNG（`StickerExport`）
+4. **保存する**: `StickerLibrary.save(pngData:)`（`AppearanceStore.stickers`）。消すのは `delete(fileName:)`
+
+どれも端末の中だけで行い、通信しない。Vision も端末の中の推論で、写真を外に送らない。
+
+## コードの場所
+
+| 役割 | 場所 |
+| --- | --- |
+| 入口（読む・探す）と、作業用の画像と結果（`StickerSource`） | `OshiCon/Sticker/StickerCutout.swift` |
+| 被写体を探す差し替え口（`StickerSubjectDetecting`）・Vision・どちらを使うか（`StickerSubjectDetection.forLaunch`） | `OshiCon/Sticker/StickerSubjectDetector.swift` |
+| 決まった結果を返す偽物（テスト・UI テスト・Simulator） | `OshiCon/Sticker/FixedStickerSubjectDetector.swift` |
+| 見つかった被写体・選び方・結果の型 | `OshiCon/Sticker/StickerSubjects.swift` |
+| マスク（画素ごとの不透明度）と Vision のマスクの読み込み | `OshiCon/Sticker/StickerMask.swift` |
+| ブラシの筆跡と、筆跡が画素を覆う割合・マスクへの重ね方 | `OshiCon/Sticker/StickerBrush.swift` |
+| 手直し（選び直し・筆跡・元に戻す・やり直し） | `OshiCon/Sticker/StickerMaskEditor.swift` |
+| 書き出す範囲と大きさ・決まり（`StickerExportOptions`・`StickerOutline`） | `OshiCon/Sticker/StickerExportLayout.swift` |
+| 書き出し（切り抜き・白いふち・PNG） | `OshiCon/Sticker/StickerRenderer.swift` |
+| 白いふち（距離変換） | `OshiCon/Sticker/StickerOutlineMask.swift` |
+| 保存 | `OshiCon/Sticker/StickerLibrary.swift`（置き場所は `AppGroupContainer.stickersDirectory`） |
+
+## 決まり
+
+### 座標
+
+- 作業用の画像の画素。原点は左上、x は右、y は下。画素 (x, y) は [x, x + 1) × [y, y + 1) を受け持つ（中心は (x + 0.5, y + 0.5)）
+- 画面の点から作業用の画像の画素に直すのは画面の側（タップした点・筆の通った点・筆の太さ）。拡大して描いているときは、筆の太さを画面の倍率で割って渡す
+- 画像の外の点・とても大きい値・NaN を渡しても落ちない（画像の中だけを扱う。タップの許す幅は画像の長い辺まで）
+
+### 被写体を探す（Vision）
+
+- `VNGenerateForegroundInstanceMaskRequest`（iOS 17 から）。向きを反映した画像を `.up` で渡す
+- 被写体（インスタンス）ごとに、作業用の画像と同じ大きさのなめらかなマスク（`generateScaledMaskForImage`。32 bit の浮動小数点 0〜1）を作り、0〜255 にして持つ（`StickerMask(pixelBuffer:)`）
+- 不透明な画素の無いマスクは被写体に数えない。1 つも残らなければ「見つからない」
+- 取り消された（`Task.isCancelled`）ら `.failed(.cancelled)`、Vision のエラーは `.failed(.vision(code:))`、マスクが読めない・大きさが合わなければ `.failed(.unexpectedMask)`
+
+### 被写体を選ぶ
+
+- `StickerSubjectSelection`: すべて（`.all`）か、番号（`StickerSubjects.masks` の添字）で選ぶ（`.subjects`）。選んだ被写体のマスクを画素ごとの最大で合わせる
+- タップした点の被写体は `StickerSubjects.subject(at:tolerance:)`: その画素で不透明度が半分（128）以上の被写体のうちいちばん不透明なもの。
+  無ければ `tolerance`（画素）以内でいちばん近い被写体（指の太さのぶんずれても選べるように）
+- 選ぶ・外すは `StickerSubjectSelection.toggling(_:count:)`（すべてを選んだら `.all`）
+
+### 手直し（`StickerMaskEditor`）
+
+- 今のマスク = 選んだ被写体を合わせたマスクに、筆跡を描いた順に重ねたもの
+- ブラシ（`StickerBrushStroke`）: 消す（`erase`）・戻す（`restore`）、筆の通った点、太さ（直径。1 画素以上）、ふちのぼかし（0〜1）
+  - 筆跡が画素を覆う割合（`StickerStrokeCoverage`）は、画素の中心から筆の通った線分までの距離で決める。半径の内側の「ぼかしの幅」（半径 × ぼかし。1 画素以上）で 255 から 0 へなめらか（smoothstep）に下げる
+  - 続く 2 点の間は線分で結ぶ（点が離れていてもすき間を空けない）。同じ筆跡の中で重なったところは濃くならない（線分ごとに大きいほうを残す）
+  - 消すは a × (1 − c)、戻すは a + (1 − a) × c（a は不透明度、c は覆う割合）
+- 描いている途中は、`StickerStrokeCoverage.addSegment(from:to:of:)` で線分を足していき、`previewMask(with:mode:)` で今のマスクに重ねて見せる（今のマスクは変えない）。
+  指を離したら `apply(_:)` で筆跡として重ねる（線分を足していったものと、まるごと重ねたものは同じになる）
+- 被写体を選び直しても筆跡は残し、下のマスクだけを替える。`clearStrokes()` で筆跡をすべて消して自動の切り抜きに戻す
+- 元に戻す・やり直しは、筆跡・選び直し・筆跡をすべて消す、の 1 手ずつ。新しく手を足すと、やり直せる手は消える
+- 元に戻すときは、筆跡 8 本（`checkpointInterval`）ごとに控えた途中の結果から描き直す。控えは新しいほうから 4 個（`maximumCheckpoints`）まで
+  （作業用の画像が 2048 × 1536 なら 1 個 約 3MB）。控えより前まで戻るときは最初から描き直し、その途中で控えを取り直す
+
+### 書き出す（`StickerRenderer`）
+
+- 被写体の範囲: 不透明度が 8（約 3%。`boundsThreshold`）以上の画素を囲む最小の範囲。Vision のマスクのごく薄いにじみで範囲が広がらないようにする。そのような画素が無ければ書き出さない
+- 余白: 範囲の長い辺 × 4%（`paddingRatio`）。白いふちを付けるときは、ふちの太さのぶんも足す（ふちの太さ + 1 画素以上）。写真の外にはみ出してよい（はみ出したところは透明か白いふち）。
+  余白とふちの割合は 0〜1 に収める（負の値・NaN は 0）
+- 大きさ: 長い辺 **1024px**（`StickerExportOptions.defaultMaxPixelLength`）まで縦横比のまま縮める。小さい被写体は拡大しない
+- 白いふち（`StickerOutline`。nil なら付けない）: 太さは範囲の長い辺 × 3%（`StickerOutline.standard`。割合は変えられる）。
+  被写体（不透明度 128 以上）からの距離（ユークリッド距離変換）が太さの内側を白く不透明にし、外の 1 画素でなめらかに透明にする。写真はふちの上に重ねる。
+  手直しで被写体の中に穴を空けたときは、穴の内側にもふちが付く。使うかどうか・太さはデザインで決める
+- 色空間は写真のもの（HDR・extended range は Display P3 に落とす。`PhotoResizer.outputColorSpaces(for:)`）。8 bit の乗算済みアルファで描き、PNG にする。位置情報などのメタデータは付けない
+
+### 保存（`StickerLibrary`）
+
+- App Group のコンテナの `Library/Application Support/Stickers`（推しの写真と背景の写真の `Photos` の隣）に `<UUID>.png` で置く。ファイルの保護は推しの写真と同じ（初回のロックの解除まで）
+- ファイル名は `<UUID>.png` だけを扱い、ほかの名前（ディレクトリの外を指すものなど）は読まない・消さない
+- メモリ上のストア（UI テスト・スクリーンショット）では、背景の写真の一時ディレクトリの中の `Stickers` に置き、起動のたびに空にする（`AppearanceStore.volatile`）
+- どこに何枚・どの設定で置くかは、着せ替えの設定（`AppearanceSettings`。UserDefaults）に持つ（型は画面を作るときに足す）。SwiftData のスキーマは変えない。
+  ステッカーを外す・差し替えるときは、使わなくなったファイルを `delete(fileName:)` で消す
+
+## 差し替え口とテストの口
+
+- 被写体を探すのは `StickerSubjectDetecting`（同期の関数。`StickerCutout.prepare` がメインアクターの外で呼ぶ）の後ろに置く
+- どれを使うかは `StickerSubjectDetection.forLaunch()`:
+  - 起動引数 `-useTestStickerCutout`（メモリ上のストアのときだけ。`LaunchOptions.testStickerCutoutOutcome`）: 偽物（`FixedStickerSubjectDetector`）。
+    引数だけなら被写体が 2 つ（左寄りの大きい楕円と右寄りの小さい楕円）、続けて `noSubject` なら見つからない、`failure` なら探せない（Simulator の Vision と同じ `.vision(code: 9)`）
+  - Simulator: 被写体が 2 つの偽物（下の「Simulator」）
+  - 端末: Vision
+- 写真を選ぶところは、推しの写真と同じく `-useTestPhoto` で `PhotosPicker` の代わりに生成した画像を選べるようにする（画面を作るとき）
+
+### 単体テスト（`OshiConTests/Sticker/`）
+
+| ファイル | 確かめること |
+| --- | --- |
+| `StickerMaskTests` | 範囲・合わせ方・グレースケールの画像・Vision のマスク（32 bit の浮動小数点と 8 bit。行の余り・範囲の外・NaN） |
+| `StickerSubjectsTests` | 空のマスクを除く・選び方・タップした点の被写体（許す幅・重なり・半分より薄いところ）・選ぶ／外す |
+| `StickerBrushTests` | 丸・ぼかし・線分のすき間・少しずつ足す＝まるごと・重なっても濃くならない・画像の外・太さとぼかしの範囲・消す／戻すの式 |
+| `StickerMaskEditorTests` | 消す・戻す・順番・元に戻す・やり直し・選び直し・筆跡を消す・筆跡が多いときの元に戻す（控え）・途中の見せ方・被写体なし |
+| `StickerExportLayoutTests` | 余白・ふち・縮め方・余白の下限・描く矩形 |
+| `StickerRendererTests`（`StickerOutlineMaskTests` も） | 切り抜き・半透明・白いふち・写真の端・縮め方・書き出さないとき・PNG・距離変換 |
+| `StickerCutoutTests` | 縮め方・拡大しない・向き（EXIF）・読めないデータ・被写体なし／失敗・大きさの合わないマスク・読んでから書き出すまで |
+| `StickerSubjectDetectionTests` | 偽物の結果・どれを使うか・起動引数 |
+| `StickerLibraryTests` | 保存・読み込み（透過のまま）・削除・ファイル名・置き場所・メモリ上のストア |
+
+Vision そのものは Simulator で動かないため、単体テストでは確かめない（マスクの読み込み `StickerMask(pixelBuffer:)` は確かめる）。
+
+## Simulator
+
+**Vision の `VNGenerateForegroundInstanceMaskRequest` は Simulator で動かない。** 2026-12-01 に iOS 17.5・26.5・27.0 の Simulator（Xcode 26.6、Apple シリコンの Mac）で確かめた。
+
+- どれも `perform` が `Error Domain=com.apple.Vision Code=9 "Could not create inference context"`（`VNErrorCode.internalError`）で失敗する
+- 計算する装置（`supportedComputeStageDevices`）の候補が Simulator の GPU（`Apple iOS simulator GPU`）だけで、CPU を選べない
+- 同じコードを macOS（Mac のコマンドラインのツール）で動かすと切り抜ける（下の「処理時間とメモリ」）
+
+そのため、Simulator では `StickerSubjectDetection.forLaunch()` が偽物（被写体が 2 つの楕円）を使う。画面を作るときは、選ぶ・手直し・書き出しを Simulator で確かめ、Vision の切り抜きの質は実機で確かめる。
+
+## 処理時間とメモリ（Mac で測った目安）
+
+Apple シリコンの Mac（負荷の高い状態）で、最適化したビルドのコマンドラインのツールから測った。実機の値は「実機で確かめること」で測る。
+
+| 処理 | 時間 |
+| --- | --- |
+| Vision の 1 回目（モデルの読み込みを含む） | 約 3.5 秒（1024px の画像） |
+| Vision の 2 回目から（2048 × 819px・被写体 2 つ） | 約 55ms |
+| 筆跡 1 本（120 点・直径 60px・画像を横切る） | 約 3.5ms |
+| 途中の筆跡を重ねて見せる（`previewMask`） | 1ms 未満 |
+| 元に戻す（控えから） | 約 10ms。控えより前まで戻るときは、多くて 約 100ms |
+| 書き出し（1024px・ふちなし／ふち付き） | 約 15ms／約 20〜40ms |
+| PNG にする | 約 10〜20ms（1024px で 300〜800KB） |
+
+メモリ: 作業用の画像（2048px）が RGBA で 約 16MB、マスクは 1 つ 約 4MB（被写体ごと・選んだマスク・今のマスク・控え 4 個）。書き出したステッカーは、デコードして 1 枚 約 4MB（1024px 四方）。
+
+## 画面を作るときに決めること
+
+デザインのセッションに渡す制約:
+
+- 1 回目の切り抜きはモデルの読み込みで数秒かかることがある。読み込み中の表示が要る（2 回目からは 0.1 秒ほど）
+- 被写体が見つからない・探せないとき（暗い写真・被写体のはっきりしない写真）の表示。戻すのブラシで手で塗って切り抜くこともできる
+- 被写体が複数のとき、すべて・タップした被写体をどう選ばせるか（選ぶ／外すを重ねられる）
+- ブラシの太さとぼかしの選び方、拡大して手直しするか（拡大するなら、画面の倍率で筆の太さを割って渡す）。元に戻す・やり直し・自動に戻す（筆跡をすべて消す）のボタン
+- 白いふちを付けるか・太さ（付けるなら `StickerOutline`）
+- 書き出しの長い辺は 1024px。置いたステッカーを画面の幅いっぱいより大きく広げると粗くなるので、拡大の上限を決める（上げるなら `defaultMaxPixelLength`。メモリと相談）
+- 何枚まで置けるか（ステッカー 1 枚はデコードして 約 4MB。描くときは画面の大きさに縮めて読む `StickerLibrary.loadImage(fileName:maxPixelLength:)`）
+
+## 実機で確かめること
+
+- Vision の切り抜きの速さ（1 回目・2 回目）と、4800 万画素の写真を読むときのメモリ（作業用の画像は 2048px に縮めて読む）
+- ぬい・アクスタ・缶バッジ・推しの写真・複数の被写体・透明な袋に入ったものなど、推し活の写真での切り抜きの質と、手直しで直せるか
+- 被写体が見つからない写真（真っ暗・一面の模様など）で `.noSubject` になるか
+- 白いふちの見え方（髪の毛のような細いところ、穴を空けたところ）
