@@ -33,7 +33,7 @@ final class OshiConStore {
 
     /// 今のスキーマの版。
     static var currentSchema: any VersionedSchema.Type {
-        OshiConSchemaV2.self
+        OshiConSchemaV3.self
     }
 
     /// 推しの並び（推しの一覧・ホームの絞り込み・予定の入力の選択肢）。並び順が同じ推し（V1 から移行した推し）は登録した順。
