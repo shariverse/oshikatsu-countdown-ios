@@ -84,4 +84,66 @@ struct OshiConStoreFileTests {
         let reopened = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
         #expect(try reopened.oshis() == [first, second])
     }
+
+    @Test("ラベルと並べ替えた順番、推しへの付け外しは、開き直しても残る")
+    func labelsPersistAcrossContainers() throws {
+        let minato = Oshi(name: "ミナト")
+        let haru = Oshi(name: "ハル")
+        let lumina: OshiLabel
+        let unit: OshiLabel
+        do {
+            let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+            lumina = try store.addLabel(named: "LUMINA", now: .now)
+            unit = try store.addLabel(named: "ユニット", now: .now)
+            try store.reorderLabels([unit.id, lumina.id])
+            try store.save(minato, now: .now)
+            try store.save(haru, now: .now)
+            try store.attachLabel(id: lumina.id, toOshi: minato.id)
+            try store.attachLabel(id: unit.id, toOshi: minato.id)
+            try store.attachLabel(id: lumina.id, toOshi: haru.id)
+            try store.detachLabel(id: unit.id, fromOshi: minato.id)
+        }
+        let reopened = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        #expect(try reopened.labels() == [unit, lumina])
+        #expect(try reopened.oshis().map(\.labelIDs) == [[lumina.id], [lumina.id]])
+    }
+
+    @Test("ラベルの保存に失敗したら変更を取り消して投げ、開き直しても元のまま")
+    func labelSaveFailureRollsBack() throws {
+        let minato = Oshi(name: "ミナト")
+        let lumina: OshiLabel
+        let unit: OshiLabel
+        do {
+            let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+            lumina = try store.addLabel(named: "LUMINA", now: .now)
+            unit = try store.addLabel(named: "ユニット", now: .now)
+            try store.save(minato, now: .now)
+            try store.attachLabel(id: lumina.id, toOshi: minato.id)
+        }
+        do {
+            let readOnly = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url), allowsSave: false)))
+            #expect(throws: (any Error).self) {
+                try readOnly.addLabel(named: "STELLA", now: .now)
+            }
+            #expect(throws: (any Error).self) {
+                try readOnly.renameLabel(id: lumina.id, to: "LUMINA ユニット")
+            }
+            #expect(throws: (any Error).self) {
+                try readOnly.reorderLabels([unit.id, lumina.id])
+            }
+            #expect(throws: (any Error).self) {
+                try readOnly.attachLabel(id: unit.id, toOshi: minato.id)
+            }
+            #expect(throws: (any Error).self) {
+                try readOnly.save(Oshi(id: minato.id, name: "ミナト", labelIDs: [unit.id]), now: .now)
+            }
+            #expect(throws: (any Error).self) {
+                try readOnly.deleteLabel(id: lumina.id)
+            }
+            #expect(!readOnly.context.hasChanges)
+        }
+        let reopened = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        #expect(try reopened.labels() == [lumina, unit])
+        #expect(try reopened.oshis().map(\.labelIDs) == [[lumina.id]])
+    }
 }
