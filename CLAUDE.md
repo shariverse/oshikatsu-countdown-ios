@@ -103,6 +103,11 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   設定と規則は `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardStyle`。`AppearanceSettings.cardStyle`・`AppearanceRendering.card`）、描くのは `OshiCon/Screens/Home/HomeCardAppearance.swift`（Environment の `appearanceCardStyle` をホームと見本のホームが入れる）、タブの中身は `AppearanceCardSettings.swift`。
   ガラスと透かした一覧のカードは、ホームの地をカードの中に同じ位置で描き直して小さくぼかす（`Material` は色が濁るので使わない。#368）。後ろがどんな色でもカードの上の文字が 4.5:1 以上になるよう、ガラスは推し色の塗りを掛け合わせ（乗算。推し色の塗りより明るくならない）、一覧のカードは地の色の濃さに下限を付ける（`AppearanceCardContrast`。`AppearanceCardContrastTests` が 12 色・テーマ・ライトとダーク・透け具合で回る）。透かした一覧のカードでは推し色の残り日数をカードの地の色の札に載せる。UI テストの口はホームの `home.appearance` の `cardGlass`・`cardPhoto`・`listGlass`。
   仕様・コードの場所・テストの口（`AppearanceUITests`・`AppearanceIconUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
+- ステッカーの切り抜き（1.5.0 の Plus の着せ替え「ステッカーの背景」の下の層。#374。画面はまだ無い）は `OshiCon/Sticker/`。
+  入口の `StickerCutout`（写真を向きを反映して長い辺 2048px に縮めて読み、被写体を探す）、被写体を探す差し替え口 `StickerSubjectDetecting`（端末は Vision の `VNGenerateForegroundInstanceMaskRequest`、
+  テストと Simulator は決まった 2 つの楕円を返す `FixedStickerSubjectDetector`。**Vision は Simulator で動かない**）、消す・戻すのブラシと元に戻す・やり直しの `StickerMaskEditor`（値の型）、
+  透過の PNG への書き出し（余白・長い辺 1024px・選べる白いふち）の `StickerRenderer`、保存の `StickerLibrary`（App Group の Stickers。`AppearanceStore.stickers`）。
+  座標と筆の太さは作業用の画像の画素。UI テストの口は `-useTestStickerCutout`（続けて `noSubject`・`failure`）。仕組み・数値・画面を作るときに決めること・実機で確かめることは `docs/sticker.md`
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、
   Widget Extension が UserDefaults の `1C8F.1` だけを申告している（`PrivacyManifestTests` で確かめる）。App Group の UserDefaults に置くのは Plus が使えるかの判定の結果と期限だけ（`PlusStatusStorage`）。
