@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@a6b24829f69bd95e2d5c0fcb9ebb9de1985a4a3c shariverse.md
+  元: shariverse/app-specs@3e0541bd42d0de5326fc8cddd78f759bb0e0a153 shariverse.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
