@@ -85,23 +85,23 @@ struct ShareCardAppearanceStyleTests {
     }
 }
 
-/// 予定の詳細で、着せ替えの地を上の写真より下にだけ敷くための、上の写真の下端。
+/// 予定の詳細で、着せ替えの地を上の写真が溶け始める所より下にだけ敷くための、敷き始める所。
 @MainActor
 struct AppearanceDetailHeaderPositionTests {
-    @Test("上の写真の下端を受け取る。画面の上に隠れた分は 0")
+    @Test("上の写真が溶け始める所を受け取る。画面の上に隠れた分は 0")
     func clampsToTop() {
         let position = AppearanceDetailHeaderPosition()
-        #expect(position.bottom == 0)
-        position.update(headerMaxY: 300)
-        #expect(position.bottom == 300)
+        #expect(position.groundTop == 0)
+        position.update(groundTop: 136)
+        #expect(position.groundTop == 136)
         // スクロールで上の写真が上へ動く
-        position.update(headerMaxY: 120)
-        #expect(position.bottom == 120)
-        // 上の写真が画面の上に隠れた
-        position.update(headerMaxY: -40)
-        #expect(position.bottom == 0)
+        position.update(groundTop: 40)
+        #expect(position.groundTop == 40)
+        // 上の写真の溶け始める所が画面の上に隠れた
+        position.update(groundTop: -40)
+        #expect(position.groundTop == 0)
         // 引き下げて上の写真が下へ動く
-        position.update(headerMaxY: 360)
-        #expect(position.bottom == 360)
+        position.update(groundTop: 196)
+        #expect(position.groundTop == 196)
     }
 }

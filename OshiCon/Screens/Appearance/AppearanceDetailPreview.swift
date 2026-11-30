@@ -6,10 +6,10 @@
 import SwiftUI
 
 /// 着せ替えの見本の予定の詳細（試着）。予定の詳細の部品（中身のカード `EventDetailCard`・地 `AppearanceDetailBackground`）を組み、
-/// 上の写真より下の地に、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す。
+/// 上の写真が溶け始める所より下の地に、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す。
 ///
 /// 予定の詳細の画面（`EventDetailScreen`）と同じ並べ方にする: 上に推しの写真（無ければテーマの模様）、その下端に少し重ねて中身のカード。
-/// 写真の高さとカードの重なりは、予定の詳細の画面と同じ `EventDetailHeaderLayout` から引く。
+/// 写真の下のほうは、カードの上端までに地へ溶かす。写真の高さ・カードの重なり・溶かし方は、予定の詳細の画面と同じ `EventDetailHeaderLayout` から引く。
 /// 残りの時・分・秒は、実際の画面と同じく 1 秒ごとに数える。
 struct AppearanceDetailPreview: View {
     let rendering: AppearanceRendering
@@ -23,8 +23,8 @@ struct AppearanceDetailPreview: View {
     var horizontalInset: CGFloat = 0
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// 上の写真の下端。着せ替えの地を、上の写真より下にだけ敷くのに使う（見本はスクロールしないので、写真の高さのまま）。
-    @State private var headerPosition = AppearanceDetailHeaderPosition(bottom: EventDetailHeaderLayout.regular.photoHeight)
+    /// 上の写真が地へ溶け始める所。着せ替えの地を、そこから下にだけ敷くのに使う（見本はスクロールしないので、写真の高さで決まる）。
+    @State private var headerPosition = AppearanceDetailHeaderPosition(groundTop: EventDetailHeaderLayout.regular.fadeStart)
 
     /// 上の写真の高さと、中身のカードの重ね方（`EventDetailScreen` と同じ）。
     private var headerLayout: EventDetailHeaderLayout {
@@ -33,8 +33,15 @@ struct AppearanceDetailPreview: View {
 
     var body: some View {
         ZStack(alignment: .top) {
+            if item != nil {
+                // 予定の詳細の画面と同じく、カードの幅の中では写真がカードの地の色へ溶ける
+                EventDetailFadeBacking(layout: headerLayout)
+                    .frame(maxWidth: 720)
+                    .padding(.horizontal, horizontalInset)
+            }
             AppearanceDetailPreviewHeader(oshi: item?.oshi, color: item?.color ?? .black)
                 .frame(height: headerLayout.photoHeight)
+                .eventDetailPhotoFade(headerLayout)
                 .clipped()
             if let item {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -60,7 +67,7 @@ struct AppearanceDetailPreview: View {
         }
         // 縦が狭くなって（横向きの全画面）写真の高さが変わったら、地を敷く範囲も合わせる
         .onChange(of: headerLayout, initial: true) { _, layout in
-            headerPosition.update(headerMaxY: layout.photoHeight)
+            headerPosition.update(groundTop: layout.fadeStart)
         }
     }
 }

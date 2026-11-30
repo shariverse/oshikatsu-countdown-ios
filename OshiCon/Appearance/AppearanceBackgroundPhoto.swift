@@ -8,13 +8,13 @@ import SwiftUI
 /// ホームと予定の詳細の地に敷く、着せ替えの背景の写真（Plus）。写真は `photos`（`AppearanceStore.photos`）から、地の大きさに合わせて縮めて読む。
 ///
 /// ほかの画面（課金画面・シェアのカード・テーマの見本）の地（`ThemeScreenBackground`）は変えない。敷くかどうかは `AppearanceRendering` が決める。
-/// 予定の詳細では、上の横長の写真の部分（`excludedTopHeight`）には敷かない。
+/// 予定の詳細では、上の横長の写真が溶け始める所まで（`excludedTopHeight`）は敷かない。
 struct AppearanceBackgroundPhotoView: View {
     let photo: AppearanceRendering.BackgroundPhoto
     let photos: OshiPhotoLibrary
     /// 写真の上に飾り（推しの丸い写真）を重ねるか。重ねるときは幕を濃くする（`AppearanceBackgroundStyle.scrimOpacity(isDark:isDecorated:)`）。
     let isDecorated: Bool
-    /// 上から何 pt を写真を敷かずに空けるか（予定の詳細の上の写真の部分）。空けた所には何も描かない（下の地が見える）。
+    /// 上から何 pt を写真を敷かずに空けるか（予定の詳細の上の写真が溶け始める所まで）。空けた所には何も描かない（下の地が見える）。
     var excludedTopHeight: CGFloat = 0
 
     @Environment(\.displayScale) private var displayScale
