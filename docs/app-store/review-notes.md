@@ -9,6 +9,10 @@ App Store Connect の「App Review に関する情報」→「メモ」に貼る
 確認の手順の 9（着せ替えの画面）は 1.4.0 で足した。飾り（形と並べ方）とカードの選択肢の名前は、アプリの画面と同じ語にしている（英語版は Grid・Scatter など）。
 アイコンの色を替えると iOS が必ず知らせ（OK だけの表示）を出すので、審査で不具合と取られないよう手順に書いた。
 
+確認の手順の 3 の後半（推しの人数の上限）と Plus の段落の「6 人目からの推しの登録」は、1.4.0 で無料で登録できる推しを 5 人までにした（#371）ので足した。
+アラートの題とボタンの名前は、アプリの文言（「無料で登録できる推しは 5 人までです」「Plus を見る」）と同じにしている。英語版は、アラートの訳がアプリで決まる前に書いたので、アラートの題とボタンの名前は書いていない（「Add Oshi」は今ある訳）。
+1.3.0 からの「今ある無料の機能は今後も無料のままで、有料に移しません」は、推しの登録に上限を付けたので、無料のままの機能を名前で挙げる文に直した（掲載文と同じ）。
+
 ```
 本アプリは、推しのライブ・誕生日・発売日などの予定を登録し、その日まであと何日かを数えるカウントダウンアプリです。
 
@@ -22,6 +26,8 @@ App Store Connect の「App Review に関する情報」→「メモ」に貼る
 2. ホームの「予定を追加」から予定を登録すると、ホームに「あと N 日」が表示されます。予定を押すと、秒単位のカウントダウンの画面が開きます。
 3. 「推し」タブで推しの登録・編集・削除ができます。写真は iOS の写真の選択画面で選んだものだけを読み込みます（写真ライブラリへのアクセスの許可は求めません）。
    写真を選ぶと調整画面が開き、拡大・縮小・移動・回転で丸い枠に写す範囲を決めます。保存するのは切り抜いた画像だけで、端末の外には送りません。
+   Plus が使えないときは、推しを 5 人まで登録できます。5 人を登録したあとに「推し」タブの右上の「推しを登録」（＋）を押すと、「無料で登録できる推しは 5 人までです」というアラートが出て、「Plus を見る」で課金画面が開きます。
+   Plus が使えるとき（Sandbox のアカウントで購入・復元したあと）は、6 人目からも登録できます。前のバージョンで 6 人以上を登録していた推しは消さず、表示・編集・削除・並べ替えもこれまでどおりできます（止めるのは新しい登録だけです）。
 4. ホーム画面のウィジェット（「カウントダウン」「推しカウント」）を追加できます。カウントダウンはウィジェットを編集して表示する予定を選びます。カウントダウンはロック画面（丸・長方形・1 行）にも置けます。
 5. 通知を押すと、その予定のカウントダウンの画面が開きます。
 6. 開始の時刻がある予定の当日は、開始の 3 時間前から 1 時間後まで、ロック画面と Dynamic Island のライブアクティビティで開始までの残り時間を表示します（端末の中だけで動き、プッシュ通知は使いません）。
@@ -38,14 +44,14 @@ App Store Connect の「App Review に関する情報」→「メモ」に貼る
    Plus でなくても、選んだ写真や色は保存され、見本に映ります（試着）。Plus が使えるようになると、ホームと予定の詳細（アイコンはホーム画面）に効きます。
 
 【推し活カウントダウン Plus（App 内課金）】
-推しの写真ウィジェットと、アプリの着せ替え（背景・飾りを推しの写真にする。1.4.0 から推しごとの背景・アプリアイコンの色なども）を解放する有料の機能です。商品は次の 3 つです。
+推しの写真ウィジェット、アプリの着せ替え（背景・飾りを推しの写真にする。1.4.0 から推しごとの背景・アプリアイコンの色なども）と、6 人目からの推しの登録（1.4.0 から）を解放する有料の機能です。商品は次の 3 つです。
 ・Plus（年額） jp.shilokuma.OshiCon.plus.yearly：自動更新のサブスクリプション（1 年）。1 週間の無料のお試しがあります。
 ・Plus（月額） jp.shilokuma.OshiCon.plus.monthly：自動更新のサブスクリプション（1 か月）。
 ・Plus（買い切り） jp.shilokuma.OshiCon.plus.lifetime：非消耗型。一度の購入で、今後追加する Plus の機能も含めてずっと使えます。
-年額と月額は同じサブスクリプショングループ（OshiCon Plus）です。サブスクリプションが有効な間（請求の猶予期間を含む）か、買い切りを購入したときに Plus が使えます。解約・期限切れのあとは見た目を標準に戻し、選んだ写真は端末の中に残します。
+年額と月額は同じサブスクリプショングループ（OshiCon Plus）です。サブスクリプションが有効な間（請求の猶予期間を含む）か、買い切りを購入したときに Plus が使えます。解約・期限切れのあとは見た目を標準に戻し、選んだ写真と登録した推しは端末の中に残します（推しが 5 人以上なら、新しく登録するときだけ課金画面へ案内します）。
 購入・復元は StoreKit だけで行い、購入の状態は端末の中で確かめます。自前のサーバー・解析は使いません。
 利用規約は Apple の標準の使用許諾契約（EULA）です。サブスクリプション中に買い切りを購入する場合は、サブスクリプションが自動では止まらず自分で解約する必要があることを、購入の前と後にお知らせします。
-今ある無料の機能（推しと予定の登録・カウントダウン・ホーム画面とロック画面のウィジェット・通知・ライブアクティビティ）は今後も無料のままで、有料に移しません。
+推しは 5 人まで無料で登録できます。予定の登録・カウントダウン・ホーム画面とロック画面のウィジェット・通知・ライブアクティビティ・シェアは、今後も無料です。
 サブスクリプションで使い続けていただけるよう、Plus の着せ替えのテーマや飾りを今後も定期的に追加していく予定です（1.4.0 では、推しごとの背景・アプリアイコンの色・試着の画面などを追加しました）。
 
 iPhone と iPad の両方に対応しています。
@@ -55,18 +61,20 @@ iPhone と iPad の両方に対応しています。
 
 審査員向けの英語のメモ。スクリプト（`upload-app-store-metadata.rb`）はこのファイルの**最初の**コードブロックを読むので、今は上の日本語版が登録される。英語版を登録するなら、この英語版を上に移す。
 1.4.0 で手順の 9 を足すときに、4,000 文字を超えていた（4,271 文字）ので、言い回しを詰め、細かい説明（写真の調整画面の操作・ロック画面のウィジェットの形・商品の表示名）を省いた（日本語版には残している）。
+1.4.0 で推しの人数の上限（#371）を足すときも 4,000 文字を超えた（4,045 文字）ので、通知の許可と手順の 9 のアイコンの知らせの文を詰めた（3,989 文字）。
 
 ```
 This app lets fans add upcoming events for their "oshi" (a favorite idol, artist or character), such as concerts and birthdays, and counts down the days to each.
 
 - No account or sign-in (no demo account needed). No ads.
 - No internet communication (only iOS talks to the App Store for purchases). All data stays on the device.
-- Notifications are local only, scheduled before each event (30, 7 and 1 day before, on the day, 1 hour before the start). Permission is asked when the first event is saved; they can be turned off under "Notifications" in the app's Settings tab.
+- Notifications are local only, scheduled before each event (30, 7 and 1 day before, on the day, 1 hour before the start). Permission is asked when the first event is saved; turn them off under "Notifications" in the Settings tab.
 
 [How to review]
 1. On first launch, add an oshi (Step 1 of 2) and a first event (Step 2 of 2), or skip both.
 2. Add an event with "Add Event" on Home to see "N days left". Tap it for a countdown to the second.
 3. The Oshi tab adds, edits and deletes oshi. Photos come only from the iOS photo picker (no photo library permission); only the cropped image is saved, on the device.
+   Without Plus, up to 5 oshi: with 5, "Add Oshi" (+, top right) shows an alert leading to the purchase screen. With Plus (e.g. Sandbox), a 6th can be added. Existing oshi are kept.
 4. Home Screen widgets "Countdown" and "Oshi Count" (edit Countdown to choose its event). Countdown also works on the Lock Screen.
 5. Tapping a notification opens that event's countdown.
 6. On the day of an event with a start time, a Live Activity (Lock Screen and Dynamic Island) shows the time left from 3 hours before to 1 hour after the start, on the device without push.
@@ -77,18 +85,18 @@ This app lets fans add upcoming events for their "oshi" (a favorite idol, artist
    - Decorations: round oshi photos on the background (opacity, amount, which oshi).
    - Decorations (shapes and layouts): circle, heart, star, can badge or instant photo; grid or scattered.
    - Card: the top card on Home in member color, glass or oshi photo.
-   - Icon: the app icon in one of 12 member colors. With Plus, iOS shows its own alert ("You have changed the icon for "Oshi Countdown"", OK only) whenever the icon changes, including right after a purchase or restore and when the standard icon returns after a subscription ends. This is expected iOS behavior, not a bug.
+   - Icon: the app icon in one of 12 member colors. With Plus, iOS shows its own alert ("You have changed the icon for "Oshi Countdown"", OK only) whenever the icon changes (also after a purchase or restore, and when a subscription ends). This is expected iOS behavior, not a bug.
    "Full Screen" shows the preview full screen; touch and hold to compare with before.
    Without Plus, choices are saved and shown in the previews (try-on). With Plus, they apply to Home and event details (the icon to the Home Screen).
 
 [Oshi Countdown Plus (in-app purchases)]
-Plus unlocks the Oshi Photo widget and Custom Look. Products:
+Plus unlocks the Oshi Photo widget, Custom Look and a 6th oshi or more. Products:
 - jp.shilokuma.OshiCon.plus.yearly: auto-renewable, 1 year, one-week free trial.
 - jp.shilokuma.OshiCon.plus.monthly: auto-renewable, 1 month.
 - jp.shilokuma.OshiCon.plus.lifetime: non-consumable; includes Plus features added later.
-Yearly and monthly share one group (OshiCon Plus). Plus is available while a subscription is active (including billing grace period) or after the one-time purchase. After a subscription ends, the standard look returns and chosen photos stay on the device.
+Yearly and monthly share one group (OshiCon Plus). Plus is available while a subscription is active (including billing grace period) or after the one-time purchase. After a subscription ends, the standard look returns; chosen photos and oshi stay on the device.
 StoreKit only, checked on the device; no server of our own, no analytics. Terms of Use: Apple's standard EULA. A subscriber buying the one-time purchase is told before and after that the subscription does not stop automatically.
-All existing free features (events, countdowns, widgets, notifications, Live Activities, sharing) stay free.
+Events, countdowns, widgets, notifications, Live Activities and sharing stay free.
 We add Plus options regularly (1.4.0: per-oshi backgrounds, icon colors, try-on screen).
 
 The app supports iPhone and iPad.
@@ -97,7 +105,7 @@ The app supports iPhone and iPad.
 ## 審査で聞かれそうなこと
 
 - **ユーザーが作る内容**: 推しの名前・写真・予定は本人の端末の中だけで、ほかの利用者に見せる機能は無い（通報・ブロックの仕組みは不要）
-- **サブスクリプションの続く価値（ガイドライン 3.1.2(a)）**: Plus の着せ替えのテーマや飾りを定期的に足していく（メモに書いた予定を守る）。今ある無料の機能（数える・ウィジェット・通知・ライブアクティビティ・ロック画面）は Plus に移さない
+- **サブスクリプションの続く価値（ガイドライン 3.1.2(a)）**: Plus の着せ替えのテーマや飾りを定期的に足していく（メモに書いた予定を守る）。無料のままの機能（数える・ウィジェット・通知・ライブアクティビティ・ロック画面）は Plus に移さない。推しの登録は、1.4.0 から 5 人まで無料（6 人目からは Plus。#371）
 - **メモの文字数**: App Store Connect のメモは 4,000 文字まで（`upload-app-store-metadata.rb` の `LIMITS`）。英語版は 4,000 文字に近いので、書き足すときは数える
 - **アイコンの色を替えたときの知らせ**: `setAlternateIconName` でアイコンを替えると、iOS が毎回「アイコンを変更しました」の表示を出す（アプリからは消せない）。Plus のときに色を選んだとき・購入や復元の直後・解約や期限切れで戻すときに出る。手順の 9 に書いた
 - **他社の商標・人物**: アプリの中に実在のアーティスト名や画像は入れていない。見本のデータやスクリーンショット（タスク 21）でも、実在の人物・作品名・ロゴを使わない
