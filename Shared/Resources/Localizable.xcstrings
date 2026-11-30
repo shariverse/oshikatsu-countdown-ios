@@ -15360,21 +15360,21 @@
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Plus sudah aktif" } }
       }
     },
-    "推しの写真ウィジェットと、背景と飾りの着せ替え" : {
-      "comment" : "設定画面の Plus の行の説明（Plus がまだ使えないとき）",
+    "推しの写真ウィジェット・着せ替え・%lld 人目からの推しの登録" : {
+      "comment" : "設定画面の Plus の行の説明（Plus がまだ使えないとき）。%lld は Plus が要る人数（6 人目。「6 人以上」の意味で訳してよい）",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Oshi photo widget and custom backgrounds & decorations" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しの写真ウィジェットと、背景と飾りの着せ替え" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "本命照片小组件，以及背景与装饰换装" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "我推照片小工具，以及背景與裝飾換裝" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애 사진 위젯과 배경·장식 꾸미기" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Widget photo de votre oshi, fonds et décorations personnalisés" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Oshi-Foto-Widget sowie eigene Hintergründe und Deko" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Widget con la foto de tu oshi, y fondos y adornos personalizados" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Widget com a foto do seu oshi, e fundos e enfeites personalizados" } },
-        "it" : { "stringUnit" : { "state" : "translated", "value" : "Widget con la foto del tuo oshi, sfondi e decorazioni personalizzati" } },
-        "th" : { "stringUnit" : { "state" : "translated", "value" : "วิดเจ็ตรูปโอชิ และการเปลี่ยนพื้นหลังและของตกแต่ง" } },
-        "id" : { "stringUnit" : { "state" : "translated", "value" : "Widget foto oshi serta ganti latar dan hiasan" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Oshi photo widget, custom look & %lld+ oshi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しの写真ウィジェット・着せ替え・%lld 人目からの推しの登録" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "本命照片小组件、换装、添加第 %lld 位起的本命" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "我推照片小工具、換裝、新增第 %lld 位起的我推" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애 사진 위젯·꾸미기·%lld번째부터의 최애 등록" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Widget photo de votre oshi, personnalisation et %lld oshis ou plus" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Oshi-Foto-Widget, Gestaltung und %lld oder mehr Oshis" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Widget con la foto de tu oshi, personalización y %lld oshis o más" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Widget com a foto do seu oshi, personalização e %lld oshis ou mais" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Widget con la foto del tuo oshi, personalizzazione e %lld oshi o più" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "วิดเจ็ตรูปโอชิ การตกแต่ง และการเพิ่มโอชิคนที่ %lld ขึ้นไป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Widget foto oshi, ganti tampilan, dan oshi ke-%lld dan seterusnya" } }
       }
     },
     "推しの写真ウィジェット" : {
@@ -15479,21 +15479,55 @@
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Hias latar dan hiasan aplikasi dengan foto oshi-mu" } }
       }
     },
-    "数える・ウィジェット・通知などの今ある機能は、これまでどおり無料で使えます" : {
-      "comment" : "課金画面。今ある無料の機能は有料にしないことを伝える",
+    "推しを %lld 人以上登録" : {
+      "comment" : "課金画面の Plus の機能の名前（無料の人数より多く推しを登録する）。%lld は Plus が要る人数（6）",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Countdowns, widgets, reminders and all current features stay free" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "数える・ウィジェット・通知などの今ある機能は、これまでどおり無料で使えます" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "倒计时、小组件、通知等现有功能仍可免费使用" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "倒數、小工具、通知等現有功能仍可免費使用" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "디데이·위젯·알림 등 지금 있는 기능은 앞으로도 무료로 쓸 수 있어요" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le compte à rebours, les widgets, les rappels et les autres fonctions actuelles restent gratuits" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Countdown, Widgets, Erinnerungen und alle bisherigen Funktionen bleiben kostenlos" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "La cuenta atrás, los widgets, los avisos y las demás funciones actuales siguen siendo gratis" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Contagem regressiva, widgets, lembretes e os demais recursos atuais continuam grátis" } },
-        "it" : { "stringUnit" : { "state" : "translated", "value" : "Conto alla rovescia, widget, promemoria e le altre funzioni attuali restano gratuiti" } },
-        "th" : { "stringUnit" : { "state" : "translated", "value" : "การนับถอยหลัง วิดเจ็ต การแจ้งเตือน และฟีเจอร์ที่มีอยู่ยังใช้ได้ฟรีเหมือนเดิม" } },
-        "id" : { "stringUnit" : { "state" : "translated", "value" : "Hitung mundur, widget, pengingat, dan fitur lain yang sudah ada tetap gratis" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld or More Oshi" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しを %lld 人以上登録" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加 %lld 位以上本命" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新增 %lld 位以上我推" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애 %lld명 이상 등록" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "%lld oshis ou plus" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "%lld oder mehr Oshis" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "%lld oshis o más" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "%lld oshis ou mais" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "%lld oshi o più" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เพิ่มโอชิ %lld คนขึ้นไป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "%lld oshi atau lebih" } }
+      }
+    },
+    "無料では %lld 人まで。Plus なら人数を気にせず登録できます" : {
+      "comment" : "課金画面の Plus の機能の説明（推しの登録の人数）。%lld は無料で登録できる人数（5）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Up to %lld for free. With Plus, add as many as you like" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "無料では %lld 人まで。Plus なら人数を気にせず登録できます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "免费最多 %lld 位。开通 Plus 后不限人数" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "免費最多 %lld 位。開通 Plus 後不限人數" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "무료는 %lld명까지. Plus라면 인원 걱정 없이 등록할 수 있어요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Jusqu'à %lld gratuitement. Avec Plus, ajoutez-en autant que vous voulez" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kostenlos bis zu %lld. Mit Plus so viele, wie du möchtest" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Hasta %lld gratis. Con Plus, añade todos los que quieras" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Até %lld de graça. Com o Plus, adicione quantos quiser" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Fino a %lld gratis. Con Plus, aggiungine quanti vuoi" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ฟรีสูงสุด %lld คน ใช้ Plus เพิ่มได้ไม่จำกัด" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Gratis hingga %lld. Dengan Plus, tambah sebanyak yang kamu mau" } }
+      }
+    },
+    "数える・ウィジェット・通知などは、これまでどおり無料で使えます。推しは %lld 人まで無料で登録できます" : {
+      "comment" : "課金画面。数える・ウィジェット・通知などは無料のままで、推しは無料で登録できる人数まで登録できることを伝える。%lld は無料で登録できる人数（5）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Countdowns, widgets, reminders and more stay free. You can add up to %lld oshi for free" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "数える・ウィジェット・通知などは、これまでどおり無料で使えます。推しは %lld 人まで無料で登録できます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "倒计时、小组件、通知等仍可免费使用。本命最多可免费添加 %lld 位" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "倒數、小工具、通知等仍可免費使用。我推最多可免費新增 %lld 位" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "디데이·위젯·알림 등은 앞으로도 무료로 쓸 수 있어요. 최애는 %lld명까지 무료로 등록할 수 있어요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le compte à rebours, les widgets, les rappels et le reste restent gratuits. Vous pouvez ajouter jusqu'à %lld oshis gratuitement" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Countdown, Widgets, Erinnerungen und mehr bleiben kostenlos. Bis zu %lld Oshis kannst du kostenlos hinzufügen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La cuenta atrás, los widgets, los avisos y más siguen siendo gratis. Puedes añadir hasta %lld oshis gratis" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Contagem regressiva, widgets, lembretes e mais continuam grátis. Você pode adicionar até %lld oshis de graça" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Conto alla rovescia, widget, promemoria e altro restano gratuiti. Puoi aggiungere fino a %lld oshi gratis" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การนับถอยหลัง วิดเจ็ต การแจ้งเตือน และอื่น ๆ ยังใช้ได้ฟรีเหมือนเดิม เพิ่มโอชิได้ฟรีสูงสุด %lld คน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Hitung mundur, widget, pengingat, dan lainnya tetap gratis. Kamu bisa menambah hingga %lld oshi secara gratis" } }
       }
     },
     "買い切り" : {

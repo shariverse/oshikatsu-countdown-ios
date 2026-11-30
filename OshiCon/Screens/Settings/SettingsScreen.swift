@@ -90,7 +90,7 @@ private struct PlusSettingsSection: View {
                             if isPlusUnlocked {
                                 Text("Plus をお使いいただけます")
                             } else {
-                                Text("推しの写真ウィジェットと、背景と飾りの着せ替え")
+                                Text("推しの写真ウィジェット・着せ替え・\(OshiRegistrationLimit.firstPlusOnlyPosition) 人目からの推しの登録")
                             }
                         }
                         .font(theme.typography.text(.footnote))

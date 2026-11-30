@@ -188,12 +188,17 @@ private struct PlusPaywallHeader: View {
                     title: "背景と飾りの着せ替え",
                     detail: "アプリの背景や飾りを、推しの写真で着せ替えられます"
                 )
+                PlusFeatureRow(
+                    systemImage: "person.3",
+                    title: "推しを \(OshiRegistrationLimit.firstPlusOnlyPosition) 人以上登録",
+                    detail: "無料では \(OshiRegistrationLimit.freeLimit) 人まで。Plus なら人数を気にせず登録できます"
+                )
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(theme.palette.surface.color, in: RoundedRectangle(cornerRadius: theme.shape.section))
             .themeCardBorder(RoundedRectangle(cornerRadius: theme.shape.section))
-            Text("数える・ウィジェット・通知などの今ある機能は、これまでどおり無料で使えます")
+            Text("数える・ウィジェット・通知などは、これまでどおり無料で使えます。推しは \(OshiRegistrationLimit.freeLimit) 人まで無料で登録できます")
                 .font(theme.typography.text(.footnote))
                 .foregroundStyle(theme.palette.onSurfaceVariant.color)
                 .multilineTextAlignment(.center)
@@ -211,13 +216,15 @@ private struct PlusFeatureRow: View {
     let detail: LocalizedStringKey
 
     @Environment(\.appTheme) private var theme
+    /// 記号の列の幅。いちばん幅の広い記号（推しの登録の `person.3`）に合わせ、どの行も文字の頭をそろえる。
+    @ScaledMetric(relativeTo: .title3) private var symbolWidth: CGFloat = 36
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: systemImage)
                 .font(.title3)
                 .foregroundStyle(theme.palette.brand.color)
-                .frame(minWidth: 28)
+                .frame(width: symbolWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
