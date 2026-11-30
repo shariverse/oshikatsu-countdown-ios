@@ -28,10 +28,10 @@ K-Pop Konzert & Geburtstag
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Neuer Look für Start, Termine und Oshi-Liste – gratis. Plus (kostenpflichtig): ein Hintergrund pro Oshi und 12 Symbolfarben, vorher anprobieren. Gratis bleibt gratis.
+Neuer Look für Start, Termine und Oshi-Liste – gratis. Plus (kostenpflichtig): ein Hintergrund pro Oshi und 12 Symbolfarben, zum Anprobieren. Countdowns bleiben gratis.
 ```
 
-（166 文字）
+（168 文字）
 
 ## 説明文（4,000 文字まで）
 
@@ -42,7 +42,7 @@ Zähl die Tage bis zu Konzerten, Geburtstagen, Releases und Streams deines Oshi.
 Bei Terminen mit Startzeit startet die Live-Aktivität 3 Stunden vorher. So siehst du die verbleibende Zeit, ohne die App zu öffnen.
 
 ◆ Countdowns in der Farbe deines Oshi
-Füge deinen Oshi (deinen Bias) mit Namen und Member-Farbe hinzu – seine Termine und Countdowns erscheinen in dieser Farbe. Nutze ein Foto deines Oshi als Avatar und sortiere deine Oshis, wie du willst: App und Widgets nehmen die Farbe des Oshi ganz oben an. Im Tab „Oshis“ bekommt dein Top-Oshi eine große Karte „Top-Oshi!“.
+Füge deinen Oshi (deinen Bias) mit Namen und Member-Farbe hinzu – seine Termine und Countdowns erscheinen in dieser Farbe. Bis zu 5 Oshis sind gratis, mehr mit Plus. Nutze ein Foto deines Oshi als Avatar und sortiere deine Oshis, wie du willst: App und Widgets nehmen die Farbe des Oshi ganz oben an. Im Tab „Oshis“ bekommt dein Top-Oshi eine große Karte „Top-Oshi!“.
 
 ◆ Dein nächster Termin, auf die Sekunde
 Der nächste Termin wird groß oben im Tab „Start“ als Ticket angezeigt, mit dem Foto deines Oshi als Sofortbild im Cheki-Stil. Öffne einen Termin und sieh „Noch 10 Tage“ und Kacheln für Stunden, Minuten und Sekunden herunterlaufen, dazu ein Herz, das zeigt, wie weit du bist. Pinne deinen wichtigsten Termin an und filtere nach Oshi.
@@ -66,9 +66,10 @@ Mach aus „Noch 10 Tage“ eine quadratische Karte mit dem Foto und der Farbe d
 • Formen und Anordnung der Deko: Kreise, Herzen, Sterne, Buttons oder Sofortbilder, in Reihen oder verstreut
 • Kartenstil: Mitgliedsfarbe, Glas oder das Foto deines Oshi für die oberste Karte auf „Start“
 • App-Symbol: wähle das Symbol auf dem Home-Bildschirm aus den 12 Mitgliedsfarben
+• 6 oder mehr Oshis: gratis bis zu 5, mit Plus so viele du willst
 Probiere alles vorher im Vollbild an – auch ohne Plus.
 Wähle ein Monats- oder Jahresabo (das Jahresabo enthält 1 Woche gratis zum Testen) oder einen Einmalkauf, der auch künftige Plus-Funktionen umfasst.
-Alles, was heute kostenlos ist – Countdowns, Widgets, Erinnerungen, Live-Aktivitäten und Teilen –, bleibt kostenlos. Wir verschieben es nicht zu Plus.
+Countdowns, Widgets, Erinnerungen, Live-Aktivitäten und Teilen bleiben kostenlos.
 
 ◆ iPhone und iPad, keine Werbung, Daten auf dem Gerät
 Funktioniert auf iPhone und iPad, mit dunklem Modus. Keine Werbung, kein Konto. Oshis, Fotos und Termine werden nur auf deinem Gerät gespeichert und nirgendwohin gesendet.
@@ -78,13 +79,15 @@ Funktioniert auf iPhone und iPad, mit dunklem Modus. Keine Werbung, kein Konto. 
 • Die Zahlung wird bei Bestätigung des Kaufs deinem Apple Account belastet. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des aktuellen Zeitraums gekündigt werden; die Verlängerung wird innerhalb der 24 Stunden vor Ende berechnet.
 • Der Gratis-Test geht in ein kostenpflichtiges Jahresabo über, wenn er nicht mindestens 24 Stunden vor seinem Ende gekündigt wird.
 • Verwalten oder kündigen kannst du unter Einstellungen > [dein Name] > Abonnements.
-• Nach Ende eines Abos kehrt die App zum Standard-Look zurück und behält die gewählten Fotos.
+• Nach Ende eines Abos kehrt die App zum Standard-Look zurück und behält die gewählten Fotos und deine Oshis.
 
 Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Datenschutzerklärung: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3940 文字）
+（3996 文字）
+
+4,000 文字の上限に近い（1.4.0 で推しの人数の行を足して 3,996 文字）。書き足すときは、同じだけ削る。
 
 ## キーワード（100 文字まで・カンマ区切り）
 

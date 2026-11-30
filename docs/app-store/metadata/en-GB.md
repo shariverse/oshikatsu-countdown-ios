@@ -30,10 +30,10 @@ K-pop gigs, birthdays & D-day
 ## プロモーションテキスト（170 文字まで）
 
 ```
-New look for Home, event details and the oshi list, free. Plus (paid) adds a background for each oshi and 12 app icon colours. Try it all on first. Free stays free.
+New look for Home, event details and the oshi list, free. Plus (paid) adds a background for each oshi and 12 app icon colours. Try it all on first. Countdowns stay free.
 ```
 
-（164 文字）
+（169 文字）
 
 en の color を colour にしたもの。価格の数字は書かない。
 
@@ -46,7 +46,7 @@ Count down the days to your oshi's concerts, gigs, birthdays, release days and s
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
 
 ◆ Countdowns in your oshi's colour
-Add your oshi (your favourite, your bias) with their name and member colour, and their events and countdowns appear in that colour. Use a photo of your oshi as their avatar, and put your oshi in any order: the app and widgets take on the colour of the oshi at the top. On the Oshi tab, your top oshi gets a big "Top oshi!" card, with each oshi's next event and days left.
+Add your oshi (your favourite, your bias) with their name and member colour, and their events and countdowns appear in that colour. Up to 5 oshi are free; add more with Plus. Use a photo of your oshi as their avatar, and put your oshi in any order: the app and widgets take on the colour of the oshi at the top. On the Oshi tab, your top oshi gets a big "Top oshi!" card, with each oshi's next event and days left.
 
 ◆ Your next event, down to the second
 The nearest event is shown large at the top of Home as a ticket, with your oshi's photo as a cheki-style instant photo. Open an event to see "N days left" with hour, minute and second tiles ticking down, and a heart that shows how far you've come. Pin your most important event and filter by oshi.
@@ -70,9 +70,10 @@ Turn "N days left" into a square card with your oshi's photo and member colour, 
 • Decoration shapes and layouts: circles, hearts, stars, can badges or instant photos, in a grid or scattered
 • Card looks: member colour, glass or your oshi's photo for the top card on Home
 • App icon: choose your Home Screen icon from the 12 member colours
+• 6 or more oshi: free covers up to 5; with Plus, add as many as you like
 Try it all on with big previews and on full screen before you use it, even without Plus.
 Choose a monthly or yearly subscription (yearly includes a 1-week free trial) or a one-time purchase, which also covers Plus features added later.
-Everything that's free today, including countdowns, widgets, reminders, Live Activities and sharing, stays free. We won't move it behind Plus.
+Countdowns, widgets, reminders, Live Activities and sharing stay free.
 
 ◆ iPhone and iPad, no ads, data on your device
 Works on iPhone and iPad, with Dark Mode. No ads and no account. Your oshi, photos and events are stored only on your device and are never sent anywhere.
@@ -82,13 +83,13 @@ About subscriptions
 • Payment is charged to your Apple Account at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and renewal is charged within the 24 hours before it ends.
 • The free trial turns into a paid yearly subscription unless cancelled at least 24 hours before it ends.
 • Manage or cancel in Settings > [your name] > Subscriptions.
-• After a subscription ends, the app returns to the standard look and keeps the photos you chose.
+• After a subscription ends, the app returns to the standard look and keeps the photos you chose and the oshi you added.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3713 文字）
+（3782 文字）
 
 構成は en と同じ（冒頭に無料の当日の秒読み、Plus は有料と明記、サブスクリプションの自動更新・お試しのあとの課金・解約の方法、EULA とプライバシーポリシー）。日付は英国の書き方（29 February）。
 

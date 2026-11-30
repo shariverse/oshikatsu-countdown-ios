@@ -28,10 +28,10 @@ Hitung mundur konser K-pop
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Tampilan baru untuk Beranda, detail, dan daftar oshi, gratis. Plus (berbayar) menambah latar per oshi dan 12 warna ikon, bisa dicoba dulu. Fitur gratis tetap gratis.
+Tampilan baru untuk Beranda, detail, dan daftar oshi, gratis. Plus (berbayar) menambah latar per oshi dan 12 warna ikon, bisa dicoba dulu. Hitung mundur tetap gratis.
 ```
 
-（165 文字）
+（166 文字）
 
 ## 説明文（4,000 文字まで）
 
@@ -42,7 +42,7 @@ Hitung hari menuju konser, ulang tahun, hari rilis, dan live streaming oshi-mu. 
 Untuk jadwal yang punya waktu mulai, Aktivitas Langsung muncul 3 jam sebelumnya, jadi kamu bisa melihat sisa waktu tanpa membuka aplikasi.
 
 ◆ Hitung mundur dengan warna oshi-mu
-Tambahkan oshi-mu (bias-mu) beserta nama dan warna member-nya, maka jadwal dan hitung mundurnya tampil dengan warna itu. Pakai foto oshi sebagai avatar dan urutkan oshi sesukamu: aplikasi dan widget memakai warna oshi yang ada di urutan teratas. Di tab Oshi, oshi nomor 1 tampil di kartu besar "Oshi No. 1!", lengkap dengan jadwal berikutnya dan sisa hari tiap oshi.
+Tambahkan oshi-mu (bias-mu) beserta nama dan warna member-nya, maka jadwal dan hitung mundurnya tampil dengan warna itu. Hingga 5 oshi gratis; lebih banyak dengan Plus. Pakai foto oshi sebagai avatar dan urutkan oshi sesukamu: aplikasi dan widget memakai warna oshi yang ada di urutan teratas. Di tab Oshi, oshi nomor 1 tampil di kartu besar "Oshi No. 1!", lengkap dengan jadwal berikutnya dan sisa hari tiap oshi.
 
 ◆ Jadwal berikutnya, sampai hitungan detik
 Jadwal terdekat ditampilkan besar di bagian atas Beranda dalam bentuk tiket, dengan foto oshi-mu sebagai foto instan ala cheki. Buka jadwal untuk melihat "10 hari lagi" dan kotak jam, menit, dan detik yang terus berkurang, dengan hati yang menunjukkan progresnya. Sematkan jadwal paling penting dan saring per oshi.
@@ -66,9 +66,10 @@ Ubah "10 hari lagi" menjadi kartu persegi dengan foto dan warna oshi-mu, lalu ba
 • Bentuk dan susunan hiasan: lingkaran, hati, bintang, pin badge, atau foto instan, berjajar atau acak
 • Gaya kartu: warna member, kaca, atau foto oshi-mu untuk kartu teratas di Beranda
 • Ikon aplikasi: pilih warna ikon di Layar Utama dari 12 warna member
+• 6 oshi atau lebih: gratis hingga 5, dengan Plus sebanyak yang kamu mau
 Coba semuanya dengan pratinjau besar dan di layar penuh sebelum dipakai, meski tanpa Plus.
 Pilih langganan bulanan atau tahunan (tahunan ada uji coba gratis 1 minggu) atau beli sekali, yang juga mencakup fitur Plus yang ditambahkan nanti.
-Semua yang gratis sekarang (hitung mundur, widget, pengingat, Aktivitas Langsung, dan berbagi) tetap gratis. Kami tidak akan memindahkannya ke Plus.
+Hitung mundur, widget, pengingat, Aktivitas Langsung, dan berbagi tetap gratis.
 
 ◆ iPhone dan iPad, tanpa iklan, data di perangkatmu
 Bisa dipakai di iPhone dan iPad, dengan Mode Gelap. Tanpa iklan dan tanpa akun. Oshi, foto, dan jadwal hanya disimpan di perangkatmu dan tidak pernah dikirim ke luar.
@@ -78,13 +79,13 @@ Tentang langganan
 • Pembayaran ditagihkan ke Akun Apple-mu saat pembelian dikonfirmasi. Langganan diperpanjang otomatis kecuali dibatalkan paling lambat 24 jam sebelum periode saat ini berakhir; perpanjangan ditagih dalam 24 jam sebelum periode berakhir.
 • Uji coba gratis berubah menjadi langganan tahunan berbayar kecuali dibatalkan paling lambat 24 jam sebelum uji coba berakhir.
 • Kelola atau batalkan di Pengaturan > [namamu] > Langganan.
-• Setelah langganan berakhir, aplikasi kembali ke tampilan standar dan foto yang kamu pilih tetap tersimpan.
+• Setelah langganan berakhir, aplikasi kembali ke tampilan standar dan foto yang kamu pilih serta oshi yang sudah ditambahkan tetap tersimpan.
 
 Ketentuan Penggunaan (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Kebijakan Privasi: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3827 文字）
+（3907 文字）
 
 ## キーワード（100 文字まで・カンマ区切り）
 

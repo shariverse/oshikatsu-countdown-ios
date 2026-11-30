@@ -28,10 +28,10 @@ Compte à rebours concert K-pop
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Nouveau look pour l'Accueil, le détail et la liste des oshis, gratuit. Plus (payant) ajoute un fond par oshi et 12 couleurs d'icône, à essayer avant. Le gratuit le reste.
+Nouveau look gratuit pour l'Accueil, le détail et la liste des oshis. Plus (payant) ajoute un fond par oshi et 12 couleurs d'icône, à essayer. Décompte toujours gratuit.
 ```
 
-（170 文字）
+（169 文字）
 
 ## 説明文（4,000 文字まで）
 
@@ -42,7 +42,7 @@ Comptez les jours jusqu'aux concerts, anniversaires, sorties et streams de votre
 Pour les événements avec une heure de début, l'Activité en direct démarre 3 heures avant : vous voyez le temps restant sans ouvrir l'app.
 
 ◆ Un compte à rebours aux couleurs de votre oshi
-Ajoutez votre oshi (votre bias) avec son nom et sa couleur de membre : ses événements et ses comptes à rebours s'affichent dans cette couleur. Utilisez une photo de votre oshi comme avatar et classez vos oshis comme vous voulez : l'app et les widgets prennent la couleur de l'oshi en tête de liste. Dans l'onglet Oshis, votre oshi n° 1 a sa grande carte « Oshi n° 1 ! ».
+Ajoutez votre oshi (votre bias) avec son nom et sa couleur de membre : ses événements et ses comptes à rebours s'affichent dans cette couleur. Jusqu'à 5 oshis gratuits, et davantage avec Plus. Utilisez une photo de votre oshi comme avatar et classez vos oshis comme vous voulez : l'app et les widgets prennent la couleur de l'oshi en tête de liste. Dans l'onglet Oshis, votre oshi n° 1 a sa grande carte « Oshi n° 1 ! ».
 
 ◆ Votre prochain événement, à la seconde près
 L'événement le plus proche s'affiche en grand en haut de l'Accueil, en forme de billet. Ouvrez un événement pour voir « J-10 » et des tuiles heures, minutes et secondes défiler. Épinglez votre événement le plus important et filtrez par oshi.
@@ -66,9 +66,10 @@ Transformez « J-10 » en carte carrée avec la photo et la couleur de votre osh
 • Formes des décorations : cercles, cœurs, étoiles, badges ou photos instantanées, alignés ou éparpillés
 • Style des cartes : couleur de membre, verre ou photo de votre oshi
 • Icône de l'app : 12 couleurs de membre au choix
+• 6 oshis ou plus : jusqu'à 5 en gratuit, autant que vous voulez avec Plus
 Essayez tout en plein écran avant, même sans Plus.
 Choisissez un abonnement mensuel ou annuel (l'annuel inclut 1 semaine d'essai gratuit) ou un achat unique, qui comprend aussi les futures fonctionnalités Plus.
-Tout ce qui est gratuit aujourd'hui (comptes à rebours, widgets, rappels, Activités en direct, partage) reste gratuit. Nous ne le réserverons pas à Plus.
+Les comptes à rebours, les widgets, les rappels, les Activités en direct et le partage restent gratuits.
 
 ◆ iPhone et iPad, sans pub, données sur l'appareil
 Fonctionne sur iPhone et iPad, avec le mode sombre. Sans pub et sans compte. Vos oshis, photos et événements sont enregistrés uniquement sur votre appareil et ne sont jamais envoyés ailleurs.
@@ -78,13 +79,13 @@ Fonctionne sur iPhone et iPad, avec le mode sombre. Sans pub et sans compte. Vos
 • Le paiement est débité de votre compte Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement sauf annulation au moins 24 heures avant la fin de la période en cours ; le renouvellement est facturé dans les 24 heures précédant la fin de la période.
 • L'essai gratuit devient un abonnement annuel payant sauf annulation au moins 24 heures avant sa fin.
 • Gérez ou annulez votre abonnement dans Réglages > [votre nom] > Abonnements.
-• À la fin d'un abonnement, l'app revient à l'apparence standard et conserve les photos choisies.
+• À la fin d'un abonnement, l'app revient à l'apparence standard et conserve les photos choisies et vos oshis.
 
 Conditions d'utilisation (EULA) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Politique de confidentialité : https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3870 文字）
+（3960 文字）
 
 ## キーワード（100 文字まで・カンマ区切り）
 

@@ -32,10 +32,10 @@ Cuenta regresiva K-pop y shows
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Nuevo look para Inicio, el detalle y la lista de oshis, gratis. Plus (de pago) suma un fondo por oshi y 12 colores de ícono, para probar antes. Lo gratis sigue gratis.
+Nuevo look gratis para Inicio, el detalle y la lista de oshis. Plus (de pago) suma un fondo por oshi y 12 colores de ícono. Las cuentas regresivas siguen gratis.
 ```
 
-（167 文字）
+（161 文字）
 
 es の icono を ícono にしたもの。価格の数字は書かない。
 
@@ -48,7 +48,7 @@ Cuenta los días que faltan para los conciertos, cumpleaños, lanzamientos y str
 En los eventos con hora de inicio, la Actividad en vivo empieza 3 horas antes, así ves el tiempo que falta sin abrir la app.
 
 ◆ Cuenta regresiva con el color de tu oshi
-Agrega a tu oshi (tu bias) con su nombre y su color de miembro, y sus eventos y cuentas regresivas aparecerán en ese color. Usa una foto de tu oshi como avatar y ordena a tus oshis como quieras: la app y los widgets toman el color del oshi que está arriba. En la pestaña Oshis, tu oshi n.º 1 tiene una gran tarjeta "¡Oshi n.º 1!".
+Agrega a tu oshi (tu bias) con su nombre y su color de miembro, y sus eventos y cuentas regresivas aparecerán en ese color. Hasta 5 oshis son gratis; más con Plus. Usa una foto de tu oshi como avatar y ordena a tus oshis como quieras: la app y los widgets toman el color del oshi que está arriba. En la pestaña Oshis, tu oshi n.º 1 tiene una gran tarjeta "¡Oshi n.º 1!".
 
 ◆ Tu próximo evento, al segundo
 El evento más cercano se muestra en grande arriba en Inicio como un boleto. Abre un evento para ver "Faltan 10 días" y recuadros de horas, minutos y segundos que bajan. Fija tu evento más importante y filtra por oshi.
@@ -72,9 +72,10 @@ Convierte "Faltan 10 días" en una tarjeta cuadrada con la foto y el color de tu
 • Formas de los adornos: círculos, corazones, estrellas, pines o fotos instantáneas, en fila o dispersos
 • Estilo de las tarjetas: color del miembro, vidrio o la foto de tu oshi
 • Ícono de la app: 12 colores del miembro a elegir
+• 6 oshis o más: gratis hasta 5; con Plus, todos los que quieras
 Prueba todo antes en pantalla completa, aunque no tengas Plus.
 Elige una suscripción mensual o anual (la anual incluye 1 semana de prueba gratis) o un pago único, que también incluye las funciones Plus que lleguen en el futuro.
-Todo lo que hoy es gratis (cuentas regresivas, widgets, recordatorios, Actividades en vivo y compartir) seguirá siendo gratis. No lo pasaremos a Plus.
+Las cuentas regresivas, los widgets, los recordatorios, las Actividades en vivo y compartir seguirán siendo gratis.
 
 ◆ iPhone y iPad, sin anuncios, datos en tu dispositivo
 Funciona en iPhone y iPad, con modo oscuro. Sin anuncios y sin cuenta. Tus oshis, fotos y eventos se guardan solo en tu dispositivo y nunca se envían a ninguna parte.
@@ -84,13 +85,13 @@ Sobre las suscripciones
 • El pago se cobra en tu cuenta de Apple al confirmar la compra. Las suscripciones se renuevan automáticamente a menos que se cancelen al menos 24 horas antes del final del periodo actual; la renovación se cobra en las 24 horas anteriores al final del periodo.
 • La prueba gratis se convierte en una suscripción anual de pago a menos que se cancele al menos 24 horas antes de que termine.
 • Administra o cancela tu suscripción en Configuración > [tu nombre] > Suscripciones.
-• Cuando termina una suscripción, la app vuelve al aspecto estándar y conserva las fotos que elegiste.
+• Cuando termina una suscripción, la app vuelve al aspecto estándar y conserva las fotos que elegiste y tus oshis.
 
 Términos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Política de privacidad: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3797 文字）
+（3879 文字）
 
 構成は es と同じ（冒頭に無料の当日の秒読み、Plus は有料と明記、サブスクリプションの自動更新・お試しのあとの課金・解約の方法、EULA とプライバシーポリシー）。
 
