@@ -55,6 +55,17 @@ struct StickerExportLayoutTests {
         #expect(layout.cropRect == CGRect(x: 4, y: 4, width: 3, height: 3))
     }
 
+    @Test("余白とふちの割合は、負の値・NaN を 0、1 より大きい値を 1 にする")
+    func clampsRatios() {
+        let bounds = StickerPixelBounds(minX: 0, minY: 0, maxX: 10, maxY: 10)
+        let invalidOptions = StickerExportOptions(paddingRatio: .nan, outline: StickerOutline(widthRatio: -1))
+        let invalid = StickerExportLayout(subjectBounds: bounds, options: invalidOptions)
+        #expect(invalid.cropRect == CGRect(x: -1, y: -1, width: 12, height: 12))
+        #expect(invalid.outlineWidth == 0)
+        let huge = StickerExportLayout(subjectBounds: bounds, options: StickerExportOptions(paddingRatio: 50))
+        #expect(huge.cropRect == CGRect(x: -10, y: -10, width: 30, height: 30))
+    }
+
     @Test("作業用の画像を描く矩形は、切り詰める範囲の左上が書き出す画像の左上に来る位置（y が上向きの座標）")
     func imageRect() {
         let layout = StickerExportLayout(

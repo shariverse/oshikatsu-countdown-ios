@@ -110,6 +110,23 @@ struct StickerBrushTests {
         #expect(invalid.bounds == nil)
     }
 
+    @Test("とても大きい座標・太さでも落ちず、画像の中だけを覆う")
+    func hugeValues() {
+        let far = StickerStrokeCoverage(
+            stroke: StickerBrushStroke(mode: .erase, points: [CGPoint(x: 1e300, y: 1e300)], diameter: 6, softness: 0),
+            width: 20,
+            height: 10
+        )
+        #expect(far.bounds == nil)
+        let wide = StickerStrokeCoverage(
+            stroke: StickerBrushStroke(mode: .erase, points: [CGPoint(x: 10, y: 5)], diameter: 1e300, softness: 0.5),
+            width: 20,
+            height: 10
+        )
+        #expect(wide.bounds == StickerPixelBounds(minX: 0, minY: 0, maxX: 20, maxY: 10))
+        #expect(wide.levels.allSatisfy { $0 > 0 })
+    }
+
     @Test("太さとぼかしは、範囲の外の値を収める")
     func clampsParameters() {
         let thin = StickerBrushStroke(mode: .erase, points: [], diameter: 0, softness: -1)

@@ -50,6 +50,17 @@ struct StickerSubjectsTests {
         #expect(subjects.subject(at: CGPoint(x: 15, y: 15)) == nil)
         #expect(subjects.subject(at: CGPoint(x: -5, y: 5)) == nil)
         #expect(subjects.subject(at: CGPoint(x: CGFloat.nan, y: 5)) == nil)
+        #expect(subjects.subject(at: CGPoint(x: 1e300, y: 5)) == nil)
+        #expect(subjects.subject(at: CGPoint(x: 5, y: -1e300), tolerance: 3) == nil)
+    }
+
+    @Test("許す幅がとても大きい・無限でも、画像の中だけを探して返る")
+    func hugeTolerance() throws {
+        let subjects = try Self.twoSubjects()
+        // (15, 25) からは、右の被写体の左下の角 (20, 19) がいちばん近い
+        #expect(subjects.subject(at: CGPoint(x: 15, y: 25), tolerance: 1e12) == 1)
+        #expect(subjects.subject(at: CGPoint(x: 15, y: 25), tolerance: .infinity) == nil)
+        #expect(subjects.subject(at: CGPoint(x: -30, y: 5), tolerance: 1e12) == 0)
     }
 
     @Test("被写体の少し外をタップしても、許す幅の中ならいちばん近い被写体を選ぶ")
