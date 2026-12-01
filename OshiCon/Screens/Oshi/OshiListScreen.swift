@@ -10,13 +10,20 @@ import SwiftUI
 /// 2 位からの推しを行（缶バッジのアバター・名前・次の予定と日付・残り日数）で並べる。押すと編集、「推しを登録」で登録のシートを開く。
 /// 1 分ごと（分の変わり目）に今日を確かめ、日付が変わったら次の予定と残り日数を数え直す。
 ///
+/// タイトルの下のセグメントで、順位の表示とラベルの表示（`OshiLabelGroupedList`）を切り替え、最後に選んだほうを覚える。
+/// ラベルの表示では、左上の「並べ替え」の代わりに「ラベルを編集」を置き、ラベルの管理（`OshiLabelManageScreen`）を開く。
+///
 /// 「並べ替え」で並べ替えの状態にし、行をドラッグして順番を入れ替える（いちばん上が 1 位の推し）。並べ替えの間は、読み上げの行の操作「上に移動」「下に移動」でも入れ替えられる。
 /// 並べ替えの間は、ふつうの一覧と見分けられるよう、カードをやめて同じ形の行のリストにし、一覧の上に案内・各行に順位を出し、「この順番で確定」を塗りのボタンにする。
 struct OshiListScreen: View {
     @Query(sort: OshiConStore.oshiOrder)
     private var storedOshis: [StoredOshi]
     @Query private var storedEvents: [StoredEvent]
+    @Query(sort: OshiConStore.labelOrder)
+    private var storedLabels: [StoredOshiLabel]
+    @AppStorage(AppStorageKey.oshiListGrouping) private var grouping = OshiListGrouping.rank
     @State private var editorTarget: EditorTarget?
+    @State private var isManagingLabels = false
     @State private var editMode = EditMode.inactive
     @State private var failureMessage: String?
     @Environment(AppRouter.self) private var router
@@ -64,8 +71,15 @@ struct OshiListScreen: View {
         .background(theme.palette.background.color.ignoresSafeArea())
         .navigationTitle("推し")
         .toolbar {
-            // 2 人以上いるときだけ並べ替えられる
-            if storedOshis.count > 1 || editMode.isEditing {
+            if grouping == .label, !editMode.isEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("ラベルを編集") {
+                        isManagingLabels = true
+                    }
+                    .accessibilityIdentifier("oshiList.editLabels")
+                }
+            } else if storedOshis.count > 1 || editMode.isEditing {
+                // 2 人以上いるときだけ並べ替えられる
                 ToolbarItem(placement: .topBarLeading) {
                     if editMode.isEditing {
                         // 「完了」だと何が終わるのか分かりづらいので「この順番で確定」にする。
@@ -93,6 +107,10 @@ struct OshiListScreen: View {
         .sheet(item: $editorTarget) { target in
             OshiEditorScreen(oshi: target.oshi)
         }
+        .navigationDestination(isPresented: $isManagingLabels) {
+            OshiLabelManageScreen()
+                .hidesTabBar()
+        }
         .alert(
             failureMessage ?? "",
             isPresented: Binding { failureMessage != nil } set: { if !$0 { failureMessage = nil } }
@@ -112,29 +130,21 @@ struct OshiListScreen: View {
         )
     }
 
-    /// ふつうの一覧。1 位の推しのカードと、2 位からの推しの行のまとまり。
+    /// ふつうの一覧。タイトルの下に見せ方のセグメントを置き、順位の表示かラベルの表示で並べる。
     private func cards(_ content: OshiListContent) -> some View {
         ScrollView {
-            VStack(spacing: 14) {
-                if let top = content.top {
-                    editButton(for: top.oshi, label: top.topAccessibilityLabel) {
-                        OshiTopCard(row: top)
+            VStack(alignment: .leading, spacing: 14) {
+                groupingPicker
+                switch grouping {
+                case .rank:
+                    rankCards(content)
+                case .label:
+                    OshiLabelGroupedList(
+                        content: content,
+                        sections: OshiLabelSections(oshis: content.rows.map(\.oshi), labels: storedLabels.map(OshiConStore.label(from:)))
+                    ) { oshi in
+                        editorTarget = .edit(oshi)
                     }
-                }
-                if !content.others.isEmpty {
-                    VStack(spacing: 0) {
-                        ForEach(Array(content.others.enumerated()), id: \.element.id) { index, row in
-                            if index > 0 {
-                                Divider()
-                                    .padding(.leading, 72)
-                            }
-                            editButton(for: row.oshi, label: row.accessibilityLabel) {
-                                OshiNextEventRow(row: row)
-                            }
-                        }
-                    }
-                    .background(theme.palette.surface.color, in: RoundedRectangle(cornerRadius: theme.shape.section))
-                    .themeCardBorder(RoundedRectangle(cornerRadius: theme.shape.section))
                 }
             }
             .padding(.horizontal)
@@ -142,6 +152,45 @@ struct OshiListScreen: View {
             // 広い画面でも読みやすい幅に収める
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// 見せ方（順位・ラベル）のセグメント。
+    private var groupingPicker: some View {
+        Picker("推しの並べ方", selection: $grouping) {
+            Text("順位")
+                .tag(OshiListGrouping.rank)
+            Text("ラベル")
+                .tag(OshiListGrouping.label)
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .accessibilityIdentifier("oshiList.grouping")
+    }
+
+    /// 順位の表示。1 位の推しのカードと、2 位からの推しの行のまとまり。
+    private func rankCards(_ content: OshiListContent) -> some View {
+        VStack(spacing: 14) {
+            if let top = content.top {
+                editButton(for: top.oshi, label: top.topAccessibilityLabel) {
+                    OshiTopCard(row: top)
+                }
+            }
+            if !content.others.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(content.others.enumerated()), id: \.element.id) { index, row in
+                        if index > 0 {
+                            Divider()
+                                .padding(.leading, 72)
+                        }
+                        editButton(for: row.oshi, label: row.accessibilityLabel) {
+                            OshiNextEventRow(row: row)
+                        }
+                    }
+                }
+                .background(theme.palette.surface.color, in: RoundedRectangle(cornerRadius: theme.shape.section))
+                .themeCardBorder(RoundedRectangle(cornerRadius: theme.shape.section))
+            }
         }
     }
 

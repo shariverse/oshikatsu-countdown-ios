@@ -274,6 +274,8 @@ nonisolated enum AppStorageKey {
     static let hasCompletedOnboarding = "hasCompletedOnboarding"
     /// 終わった予定もホームに表示する（既定は OFF）。
     static let showsPastEvents = "showsPastEvents"
+    /// 推しの一覧の見せ方（`OshiListGrouping` の生の値。順位 `rank`・ラベル `label`。既定は順位）。最後に選んだほうを覚える。
+    static let oshiListGrouping = "oshiListGrouping"
     /// 予定を通知する（既定は ON）。
     static let remindersEnabled = "remindersEnabled"
     /// 日付で決まる通知（N 日前・前日・当日）を出す時刻。0:00 からの分（既定は 9:00）。
