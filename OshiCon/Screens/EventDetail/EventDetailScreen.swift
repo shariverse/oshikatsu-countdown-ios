@@ -146,9 +146,9 @@ struct EventDetailScreen: View {
             }
     }
 
-    /// Plus が使えるかと着せ替えの設定から、実際に描くもの。予定の推し `oshi` の背景の写真があればそれを、無ければ共通の写真を敷く。
+    /// Plus が使えるかと着せ替えの設定から、実際に描くもの。予定の推し `oshi` の背景の写真とステッカーの置き方があればそれを、無ければ共通のものを使う。
     private func appearanceRendering(for oshi: Oshi?) -> AppearanceRendering {
-        appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: oshi?.id)
+        appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: oshi?.id, screen: .eventDetail)
     }
 
     /// 上の写真の高さと、中身のカードの重ね方。

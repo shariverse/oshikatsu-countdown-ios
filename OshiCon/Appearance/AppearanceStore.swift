@@ -64,8 +64,9 @@ final class AppearanceStore {
     }
 
     /// Plus が使えるかと設定から、実際に描くもの。`oshiID` はどの推しの画面か（その推しの背景の写真があれば敷く。`AppearanceRendering`）。
-    func rendering(isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil) -> AppearanceRendering {
-        AppearanceRendering(settings: settings, isPlusUnlocked: isPlusUnlocked, oshiID: oshiID)
+    /// `screen` はステッカーを置く画面（nil ならステッカーを置かない）。
+    func rendering(isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil, screen: StickerScreen? = nil) -> AppearanceRendering {
+        AppearanceRendering(settings: settings, isPlusUnlocked: isPlusUnlocked, oshiID: oshiID, screen: screen)
     }
 
     /// 背景の写真を地に敷くか。

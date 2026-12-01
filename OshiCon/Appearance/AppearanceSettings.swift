@@ -359,10 +359,11 @@ nonisolated struct AppearanceBackgroundStyle: Equatable, Sendable {
     }
 }
 
-/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）と、どの推しの画面か（`oshiID`）から決める。
+/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）と、どの推しの画面か（`oshiID`）・どの画面か（`screen`）から決める。
 ///
-/// Plus が使えないときは標準（背景の写真も推しの写真の飾りも無し、カードは推し色）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
+/// Plus が使えないときは標準（背景の写真も推しの写真の飾りもステッカーも無し、カードは推し色）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
 /// 背景の写真は、その推しの写真があればそれ、無ければ（推しを決めていない画面も）共通の写真。どちらも無ければ敷かない。
+/// ステッカーも同じく、その画面のその推しの置き方があればそれだけ、無ければ共通の置き方（`AppearanceSettings.stickers(on:oshiID:)`）。
 /// 推しは、ホームでは絞り込んでいる推し（すべてのときは nil）、予定の詳細とシェアのカードではその予定の推し（推しなしの予定は nil）。
 nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// 地に敷く背景の写真。
@@ -391,14 +392,22 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// ホームのカードの見た目（先頭の予定のカード・一覧のカード）。ホーム（と見本・全画面の試着のホーム）だけが使う。
     /// 透かすものが無ければ透け具合は既定にそろえる（`AppearanceCardStyle.rendered`）。
     let card: AppearanceCardStyle
+    /// 地に置くステッカー（並びが重なり順）。置かないときは空。シェアのカードには載せない。
+    let stickers: [PlacedSticker]
 
     /// 標準の見た目（着せ替えなし）。
     static let standard = Self(backgroundPhoto: nil, decoration: nil)
 
-    init(backgroundPhoto: BackgroundPhoto?, decoration: OshiPhotoDecorationStyle?, card: AppearanceCardStyle = .default) {
+    init(
+        backgroundPhoto: BackgroundPhoto?,
+        decoration: OshiPhotoDecorationStyle?,
+        card: AppearanceCardStyle = .default,
+        stickers: [PlacedSticker] = []
+    ) {
         self.backgroundPhoto = backgroundPhoto
         self.decoration = decoration
         self.card = card.rendered
+        self.stickers = stickers
     }
 
     /// 地のハートと十字の代わりに、推しの丸い写真の飾りを描くか。
@@ -409,7 +418,8 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// Plus が使えるかと設定から決める。背景の写真は、Plus が使え、背景を ON にしていて、写真を選んでいるときだけ敷く。
     /// `oshiID` はどの推しの画面か（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）。
     /// その推しの写真があればそれを、無ければ（`oshiID` が nil のときも）共通の写真を敷く。
-    init(settings: AppearanceSettings, isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil) {
+    /// `screen` はステッカーを置く画面（ホーム・予定の詳細）。nil（シェアのカードなど）ならステッカーを置かない。
+    init(settings: AppearanceSettings, isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil, screen: StickerScreen? = nil) {
         guard isPlusUnlocked else {
             self = .standard
             return
@@ -418,6 +428,7 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
         // 飾りが OFF のときは形・並べ方・濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
         decoration = settings.isDecorationEnabled ? settings.decorationStyle : nil
         card = settings.cardStyle.rendered
+        stickers = screen.map { settings.stickers(on: $0, oshiID: oshiID) } ?? []
     }
 
     /// 推し `oshiID` の画面に敷く背景の写真。その推しの写真があればそれ、無ければ共通の写真。どちらも無ければ nil。
@@ -439,13 +450,13 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
         self == .standard
     }
 
-    /// 地に写真（背景の写真か、推しの丸い写真の飾り）を描くか。
+    /// 地に写真（背景の写真か、推しの丸い写真の飾りか、ステッカー）を描くか。
     ///
     /// 描くときは、写真の色や濃さによらず読めるよう、ホームの地の上に直接描く文字の後ろに板を敷き（`AppearanceTextPlate`）、
     /// ホームの上の端をステータスバーのために幕の色で覆う（`AppearanceStatusBarFade`）。
     /// 飾りだけで写真のある推しがいない（テーマの模様のまま）ときも、同じにする（出す推しが変わるたびに見出しが変わらないように）。
     /// カードの見た目は地に描かないので数えない。
     var drawsPhotosOnGround: Bool {
-        backgroundPhoto != nil || decoration != nil
+        backgroundPhoto != nil || decoration != nil || !stickers.isEmpty
     }
 }
