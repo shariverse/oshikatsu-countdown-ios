@@ -11,6 +11,7 @@ import SwiftUI
 /// - 写真が無いとき: 写真かその下の「写真を選ぶ」を押すと、すぐ OS の写真の選択画面を開く
 /// - 写真があるとき: 写真かその下の「写真を編集」を押すと、メニュー（「写真を変える」「位置を調整」と、区切りの下に削除の色の「写真を外す」）を開く。
 ///   外す操作は、ほかの操作と取り違えないよう、メニューの区切りの下に置く
+/// - 写真を外したら、保存するまでは「写真を元に戻す」で外す前の写真（選んだばかりの写真なら、その写真と範囲）に戻せる
 /// - 写真の右下に印（写真が無ければカメラ、あればえんぴつ）を付け、写真を押せることを示す。印と下向きの山形は読み上げない
 ///
 /// `PhotosPicker` は写真ライブラリへのアクセスの許可が要らない（選んだ写真だけを受け取る）。メニューの項目から開くので、`photosPicker(isPresented:)` で出す。
@@ -33,6 +34,8 @@ struct OshiPhotoPicker<Avatar: View>: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var preview: Image?
     @State private var loadFailed = false
+    /// 外す前の写真。保存するまで「写真を元に戻す」で戻せる。nil なら外していない（または戻した・選び直した）。
+    @State private var removedPhoto: RemovedPhoto?
     /// 調整画面で調整中の写真。nil なら調整画面を出していない。
     @State private var cropping: PendingCrop?
     @Environment(\.displayScale) private var displayScale
@@ -63,6 +66,21 @@ struct OshiPhotoPicker<Avatar: View>: View {
         VStack(spacing: 10) {
             entry
                 .disabled(isLoading)
+            if removedPhoto != nil {
+                Button(action: restoreRemovedPhoto) {
+                    // Form の行の `Label` は印と文字の間が広いので、詰めて並べる
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.uturn.backward")
+                            .accessibilityHidden(true)
+                        Text("写真を元に戻す")
+                    }
+                    .font(theme.typography.text(.footnote, weight: .bold))
+                    .foregroundStyle(theme.palette.brand.color)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .disabled(isLoading)
+            }
             if loadFailed {
                 Text("写真を読み込めませんでした")
                     .font(theme.typography.text(.footnote))
@@ -207,12 +225,29 @@ struct OshiPhotoPicker<Avatar: View>: View {
         }
     }
 
-    /// 「写真を外す」。
+    /// 「写真を外す」。保存するまで「写真を元に戻す」で戻せるよう、外す前の写真を残す。
     private func removePhoto() {
+        removedPhoto = RemovedPhoto(change: photoChange, preview: preview)
         selectedItem = nil
         preview = nil
         loadFailed = false
         photoChange = .remove
+    }
+
+    /// 「写真を元に戻す」。外す前の写真（保存してある写真、または選んだばかりの写真と範囲）に戻す。
+    private func restoreRemovedPhoto() {
+        guard let removedPhoto else {
+            return
+        }
+        self.removedPhoto = nil
+        photoChange = removedPhoto.change
+        preview = removedPhoto.preview
+        if preview == nil {
+            // 保存してある写真を読み終える前に外していたら、読み直す
+            Task {
+                await loadCurrentPhoto()
+            }
+        }
     }
 
     // MARK: - 読み込みと調整
@@ -301,7 +336,15 @@ struct OshiPhotoPicker<Avatar: View>: View {
         }
         preview = Image(decorative: image, scale: 1)
         photoChange = .replace(data, crop: crop)
+        // 選び直したら、外す前の写真には戻さない
+        removedPhoto = nil
     }
+}
+
+/// 外す前の写真（「写真を元に戻す」で戻す）。
+private struct RemovedPhoto {
+    let change: PhotoChange
+    let preview: Image?
 }
 
 /// 調整画面で調整中の写真。写真ごとに id を変え、調整画面を作り直す（前の写真の範囲を引き継がない）。

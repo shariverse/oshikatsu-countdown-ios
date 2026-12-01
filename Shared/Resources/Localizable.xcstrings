@@ -27117,6 +27117,23 @@
         "th" : { "stringUnit" : { "state" : "translated", "value" : "แก้ไขรูป" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Edit Foto" } }
       }
+    },
+    "写真を元に戻す" : {
+      "comment" : "推しの登録・編集で、「写真を外す」のあと、保存する前に外す前の写真に戻すボタン",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Photo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "写真を元に戻す" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "復原照片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사진 되돌리기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Restaurer la photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto wiederherstellen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar foto" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar foto" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ripristina foto" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "คืนรูปเดิม" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kembalikan Foto" } }
+      }
     }
   },
   "version" : "1.0"
