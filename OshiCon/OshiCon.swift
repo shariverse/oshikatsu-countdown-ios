@@ -142,6 +142,8 @@ struct OshiCon: App {
                     .refreshesLiveActivities(liveActivities)
                     .providesPlusStatus(plus)
                     .environment(appearance)
+                    // 地と置く画面のステッカーの画像は、着せ替えのストアの置き場所から読む（メモリ上のストアでは一時ディレクトリ）
+                    .environment(\.stickerLibrary, appearance.stickers)
                     .synchronizesAppIcon(appIcon, plus: plus, appearance: appearance)
                     .preferredColorScheme(LaunchOptions.forcedColorScheme)
             case .failure:

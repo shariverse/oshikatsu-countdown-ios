@@ -120,15 +120,59 @@ nonisolated enum StickerRenderer {
             for channel in 0..<4 {
                 pixels[base + channel] = UInt8((UInt32(pixels[base + channel]) * level + 127) / 255)
             }
-            guard let outline else {
-                continue
-            }
-            // 白（乗算済みで (o, o, o, o)）を写真の後ろに敷く: 結果 = 写真 + 白 × (1 − 写真の不透明度)
-            let white = (UInt32(outline[index]) * (255 - UInt32(pixels[base + 3])) + 127) / 255
-            for channel in 0..<4 {
-                pixels[base + channel] = UInt8(min(UInt32(pixels[base + channel]) + white, 255))
+            if let outline {
+                addWhite(outline[index], under: pixels, at: base)
             }
         }
+    }
+
+    /// 白（乗算済みで (o, o, o, o)）を、乗算済みアルファの画素 `base` の後ろに敷く: 結果 = 画素 + 白 × (1 − 画素の不透明度)。
+    private static func addWhite(_ level: UInt8, under pixels: UnsafeMutablePointer<UInt8>, at base: Int) {
+        let white = (UInt32(level) * (255 - UInt32(pixels[base + 3])) + 127) / 255
+        for channel in 0..<4 {
+            pixels[base + channel] = UInt8(min(UInt32(pixels[base + channel]) + white, 255))
+        }
+    }
+
+    /// 棚のステッカー（`StickerExportOptions.shelf` で書き出した、ふちの余白のある透過の画像）に、同じ大きさのまま白いふちを付ける。
+    /// ふちの太さは、画像の中の被写体の範囲の長い辺に `outline` の割合を掛けたもの（書き出しで付けるふちと同じ）。
+    /// 縮めて読んだ画像にも使える。被写体の画素が無い・描けなければ nil。重いので、メインアクターの外で呼ぶ。
+    static func outlined(_ image: CGImage, outline: StickerOutline = .standard) -> CGImage? {
+        let width = image.width
+        let height = image.height
+        guard width > 0, height > 0 else {
+            return nil
+        }
+        for space in PhotoResizer.outputColorSpaces(for: image.colorSpace) {
+            guard let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width * 4,
+                space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ), let data = context.data else {
+                continue
+            }
+            context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            let count = width * height
+            let pixels = data.bindMemory(to: UInt8.self, capacity: count * 4)
+            // 行の並びは CGContext の data と同じ（左上から）なので、そのまま不透明度の並びにする
+            let alpha = (0..<count).map { pixels[$0 * 4 + 3] }
+            guard let mask = StickerMask(width: width, height: height, alpha: alpha),
+                  let bounds = mask.bounds(threshold: boundsThreshold) else {
+                return nil
+            }
+            let outlineWidth = CGFloat(max(bounds.width, bounds.height)) * StickerExportLayout.ratio(outline.widthRatio)
+            let levels = StickerOutlineMask.levels(alpha: alpha, width: width, height: height, outlineWidth: outlineWidth)
+            for index in 0..<count {
+                addWhite(levels[index], under: pixels, at: index * 4)
+            }
+            return context.makeImage()
+        }
+        return nil
     }
 
     /// 透過の PNG にする（メタデータは付けない）。書き出せなければ nil。

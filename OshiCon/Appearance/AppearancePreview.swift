@@ -70,6 +70,18 @@ nonisolated enum AppearancePreview {
             self == .home
         }
 
+        /// 見本に置くステッカーの画面。シェアのカードにはステッカーを載せないので nil。
+        var stickerScreen: StickerScreen? {
+            switch self {
+            case .home:
+                .home
+            case .eventDetail:
+                .eventDetail
+            case .share:
+                nil
+            }
+        }
+
         /// 並びのとなりの見本（`offset` が 1 なら次、-1 なら前）。端では動かない。
         func advanced(by offset: Int) -> Self {
             let all = Self.allCases
@@ -99,10 +111,15 @@ nonisolated enum AppearancePreview {
         return CGSize(width: canvasSize.width * factor, height: canvasSize.height * factor)
     }
 
-    /// 試着で描くもの。Plus が使えなくても、設定のとおりに描く。`oshiID` はどの推しの画面か（`backgroundOshiID(of:content:)`）。
-    /// 全画面の試着で長押ししている間（`isComparing`）は、着せ替える前（標準）の見た目にする。
-    static func rendering(settings: AppearanceSettings, oshiID: Oshi.ID? = nil, isComparing: Bool = false) -> AppearanceRendering {
-        isComparing ? .standard : AppearanceRendering(settings: settings, isPlusUnlocked: true, oshiID: oshiID)
+    /// 試着で描くもの。Plus が使えなくても、設定のとおりに描く。`oshiID` はどの推しの画面か（`backgroundOshiID(of:content:)`）、
+    /// `screen` はステッカーを置く画面（nil なら置かない）。全画面の試着で長押ししている間（`isComparing`）は、着せ替える前（標準）の見た目にする。
+    static func rendering(
+        settings: AppearanceSettings,
+        oshiID: Oshi.ID? = nil,
+        screen: StickerScreen? = nil,
+        isComparing: Bool = false
+    ) -> AppearanceRendering {
+        isComparing ? .standard : AppearanceRendering(settings: settings, isPlusUnlocked: true, oshiID: oshiID, screen: screen)
     }
 
     /// 見本 `kind` の推し（その推しの背景の写真があれば敷く）。実際の画面と同じく、ホームは絞り込んでいる推し（すべてのときは nil）、
@@ -116,14 +133,19 @@ nonisolated enum AppearancePreview {
         }
     }
 
-    /// 見本 `kind` で描くもの。どの推しの画面かは `backgroundOshiID(of:content:)`。
+    /// 見本 `kind` で描くもの。どの推しの画面かは `backgroundOshiID(of:content:)`。ホームと予定の詳細の見本には、その画面のステッカーを置く。
     static func rendering(
         settings: AppearanceSettings,
         kind: Kind,
         content: HomeContent,
         isComparing: Bool = false
     ) -> AppearanceRendering {
-        rendering(settings: settings, oshiID: backgroundOshiID(of: kind, content: content), isComparing: isComparing)
+        rendering(
+            settings: settings,
+            oshiID: backgroundOshiID(of: kind, content: content),
+            screen: kind.stickerScreen,
+            isComparing: isComparing
+        )
     }
 
     /// 見本に出すホームの中身。登録した予定から先頭の予定が決まればそれを、決まらない（予定が無い・終わった予定だけ）なら見本の推しと予定を出す。
@@ -191,6 +213,7 @@ nonisolated enum AppearancePreview {
 
     /// 見本の読み上げの値。ホームと予定の詳細は、地に描いているものをすべて伝える
     /// （`背景の写真あり、暗幕の濃さ 50%、ぼかしの強さ 40%、推しの写真の飾りあり、飾りの形 丸、飾りの並べ方 ならべる、飾りの濃さ 40%、飾りの量 25%`）。
+    /// ステッカーを置いているときは、その枚数も伝える（`…、ステッカー 3 枚`）。
     /// 推しごとの背景の写真を敷いているときは `推しの背景の写真あり` にする。
     /// シェアのカードは背景の写真だけを地に使うので、写真があるかだけを伝える（`背景の写真あり`）。
     /// ホームは、カードの見た目を既定（推し色・一覧のカードは透かさない）から変えているときだけ、その見た目も伝える
@@ -227,6 +250,10 @@ nonisolated enum AppearancePreview {
             parts.append(String(localized: LocalizedStringResource("飾りの量 \(amount)", locale: locale)))
         } else {
             parts.append(String(localized: LocalizedStringResource("推しの写真の飾りなし", locale: locale)))
+        }
+        // ステッカーは置いているときだけ伝える（置いていない見本の読み上げは今までのまま）
+        if !rendering.stickers.isEmpty {
+            parts.append(String(localized: LocalizedStringResource("ステッカー \(rendering.stickers.count) 枚", locale: locale)))
         }
         if kind.showsCardStyle {
             parts += cardStyleParts(of: rendering.card, locale: locale)
