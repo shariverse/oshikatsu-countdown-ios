@@ -228,12 +228,11 @@ final class OshiLabelUITests: XCTestCase {
         XCTAssertTrue(oshi.waitForExistence(timeout: 2))
         XCTAssertEqual(oshi.value as? String, "ミナト")
         // 推しの選択肢はラベルの見出しで区切り、2 つのラベルの推し（ミナト）は両方に出て、どちらにもチェックが付く
+        // （iOS 17 では、シートの後ろのホームの絞り込みの「ミナト」も見えるので、チェックの付いた項目だけを数える）
         oshi.tap()
-        let minato = app.buttons.matching(NSPredicate(format: "label == %@", "ミナト"))
-        XCTAssertTrue(minato.firstMatch.waitForExistence(timeout: 2))
-        XCTAssertEqual(minato.count, 2)
-        XCTAssertTrue(minato.element(boundBy: 0).isSelected)
-        XCTAssertTrue(minato.element(boundBy: 1).isSelected)
+        let checkedMinato = app.buttons.matching(NSPredicate(format: "label == %@ AND selected == true", "ミナト"))
+        XCTAssertTrue(checkedMinato.firstMatch.waitForExistence(timeout: 2))
+        XCTAssertEqual(checkedMinato.count, 2)
         // 別の推しを選ぶと、選んだ推しになる
         app.buttons.matching(NSPredicate(format: "label == %@", "レン")).firstMatch.tap()
         XCTAssertTrue(oshi.waitForExistence(timeout: 2))
