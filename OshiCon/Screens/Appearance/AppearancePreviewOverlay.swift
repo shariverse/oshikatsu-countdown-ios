@@ -7,6 +7,7 @@ import SwiftUI
 
 /// 見本の中の所（`AppearancePreviewRegion`）の範囲を、見本を置く側（`AppearancePreviewCarousel`）へ知らせる。
 /// 地は見本そのものなので知らせない。ホームの見本は先頭のカードの範囲を知らせる（`AppearanceHomePreview`）。
+/// 置いたステッカーの範囲は、まん中の見本（ホーム・予定の詳細）の地の層が知らせる（`StickerGroundLayer`。`\.reportsStickerRegion`）。
 struct AppearancePreviewRegionKey: PreferenceKey {
     static var defaultValue: [AppearancePreviewRegion: Anchor<CGRect>] {
         [:]
@@ -19,7 +20,7 @@ struct AppearancePreviewRegionKey: PreferenceKey {
 
 /// 着せ替えの画面の見本（まん中の 1 枚）の上に重ねるもの。見本の並び（`AppearancePreviewCarousel`）の上に、まん中の見本と同じ範囲で置く。
 ///
-/// - 見本を押す面: 押した所（地・先頭のカード）を変えるタブを開く（`onSelect`）。見本の上では横のスワイプで見本を替えない
+/// - 見本を押す面: 押した所（地・先頭のカード・置いたステッカー）を変えるタブを開く（`onSelect`。ステッカーは置く画面も開く）。見本の上では横のスワイプで見本を替えない
 ///   （替えるのは、見本の外側のスワイプと下の切り替え）。読み上げと UI テストには、この面を見本（`appearance.preview`）として見せる
 /// - 今のタブが変える所を点線で囲み、その所の名前の札を添える（`AppearanceEditorTab.highlightedRegion`）
 /// - Plus でない人には、上に「試着中」の札
@@ -37,6 +38,8 @@ struct AppearancePreviewOverlay: View {
     let featuredCardCornerRadius: CGFloat
     /// 推しの帯で選んでいる推しの名前（「すべて」なら nil）。札の文に使う。
     let editingOshiName: String?
+    /// 見本に映しているステッカーが推しの置き方なら、その推しの名前（共通の置き方なら nil）。ステッカーの札の文に使う。
+    var stickerOwnerName: String?
     /// Plus でない人の試着か（「試着中」の札を出す）。
     let isTryingOn: Bool
     /// 見本の読み上げの値（映しているもの）。
@@ -52,6 +55,8 @@ struct AppearancePreviewOverlay: View {
     private static let outlineInset: CGFloat = 4
     /// 見本に触れてから離すまでに、これより動かさなければ押したことにする（pt）。
     private static let tapSlop: CGFloat = 10
+    /// 置いたステッカーを囲む点線の角の丸み（pt）。
+    private static let stickerOutlineCornerRadius: CGFloat = 8
 
     var body: some View {
         GeometryReader { proxy in
@@ -63,11 +68,13 @@ struct AppearancePreviewOverlay: View {
             )
             // 先頭のカードは、ホームの見本を映しているときだけ（となりにのぞくホームの見本のカードは押せない）
             let featuredCard = kind == .home ? regions[.featuredCard].map { proxy[$0].intersection(page) } : nil
+            // 置いたステッカーは、ホームと予定の詳細の見本だけ（シェアのカードには載せない）。見本の外にはみ出した分は数えない
+            let stickers = kind == .share ? nil : regions[.stickers].map { proxy[$0].intersection(page) }.flatMap { $0.isEmpty ? nil : $0 }
             let notice = tab.notice(for: kind)
             ZStack(alignment: .topLeading) {
-                tapSurface(page: page, featuredCard: featuredCard)
+                tapSurface(page: page, featuredCard: featuredCard, stickers: stickers)
                 if notice == nil, let region = tab.highlightedRegion,
-                   let outline = outlineFrame(of: region, page: page, featuredCard: featuredCard) {
+                   let outline = outlineFrame(of: region, page: page, featuredCard: featuredCard, stickers: stickers) {
                     highlight(outline, region: region)
                 }
                 if isTryingOn {
@@ -89,8 +96,8 @@ struct AppearancePreviewOverlay: View {
 
     // MARK: - 見本を押す面
 
-    /// 見本を押す面。押した所（先頭のカードか地）を変えるタブを開く。横に指を動かしても、見本の並びを送らない。
-    private func tapSurface(page: CGRect, featuredCard: CGRect?) -> some View {
+    /// 見本を押す面。押した所（先頭のカード・置いたステッカー・地）を変えるタブを開く。横に指を動かしても、見本の並びを送らない。
+    private func tapSurface(page: CGRect, featuredCard: CGRect?, stickers: CGRect?) -> some View {
         let shape = RoundedRectangle(cornerRadius: pageCornerRadius)
         return Color.clear
             .contentShape(shape)
@@ -104,7 +111,7 @@ struct AppearancePreviewOverlay: View {
                             return
                         }
                         let point = CGPoint(x: value.startLocation.x + page.minX, y: value.startLocation.y + page.minY)
-                        onSelect(AppearancePreviewRegion.region(at: point, featuredCard: featuredCard))
+                        onSelect(AppearancePreviewRegion.region(at: point, featuredCard: featuredCard, stickers: stickers))
                     }
             )
             .offset(x: page.minX, y: page.minY)
@@ -122,19 +129,28 @@ struct AppearancePreviewOverlay: View {
                         onSelect(.featuredCard)
                     }
                 }
+                // ステッカーはホームと予定の詳細に置ける（シェアのカードには載せない）
+                if kind != .share {
+                    Button("ステッカーを置く") {
+                        onSelect(.stickers)
+                    }
+                }
             }
             .accessibilityIdentifier("appearance.preview")
     }
 
     // MARK: - 点線と札
 
-    /// 点線で囲む範囲。地は見本の縁の少し内側、先頭のカードはカードの少し外側。先頭のカードが見本に無ければ nil。
-    private func outlineFrame(of region: AppearancePreviewRegion, page: CGRect, featuredCard: CGRect?) -> CGRect? {
+    /// 点線で囲む範囲。地は見本の縁の少し内側、先頭のカードと置いたステッカーはその少し外側（見本の中に収める）。
+    /// 先頭のカード・置いたステッカーが見本に無ければ nil。
+    private func outlineFrame(of region: AppearancePreviewRegion, page: CGRect, featuredCard: CGRect?, stickers: CGRect?) -> CGRect? {
         switch region {
         case .ground:
             page.insetBy(dx: Self.outlineInset, dy: Self.outlineInset)
         case .featuredCard:
             featuredCard.flatMap { $0.isEmpty ? nil : $0.insetBy(dx: -Self.outlineInset, dy: -Self.outlineInset) }
+        case .stickers:
+            stickers.map { $0.insetBy(dx: -Self.outlineInset, dy: -Self.outlineInset).intersection(page) }
         }
     }
 
@@ -144,6 +160,8 @@ struct AppearancePreviewOverlay: View {
             max(pageCornerRadius - Self.outlineInset, 0)
         case .featuredCard:
             featuredCardCornerRadius + Self.outlineInset
+        case .stickers:
+            Self.stickerOutlineCornerRadius
         }
         let shape = RoundedRectangle(cornerRadius: radius)
         return shape
@@ -153,7 +171,7 @@ struct AppearancePreviewOverlay: View {
                 shape.stroke(theme.palette.brand.color, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             }
             .overlay(alignment: .bottom) {
-                AppearanceRegionTag(region: region, tab: tab, editingOshiName: editingOshiName)
+                AppearanceRegionTag(region: region, tab: tab, editingOshiName: editingOshiName, stickerOwnerName: stickerOwnerName)
                     .padding(.horizontal, 6)
                     // 地は見本の下の端の内側、先頭のカードはカードの下の端の線の上に置く
                     .alignmentGuide(.bottom) { dimension in
@@ -167,11 +185,13 @@ struct AppearancePreviewOverlay: View {
     }
 }
 
-/// 見本の中の点線に添える札（`ミナトの背景`・`共通の背景`・`飾り`・`先頭のカード`）。
+/// 見本の中の点線に添える札（`ミナトの背景`・`共通の背景`・`飾り`・`先頭のカード`・`ミナトのステッカー`・`共通のステッカー`）。
 private struct AppearanceRegionTag: View {
     let region: AppearancePreviewRegion
     let tab: AppearanceEditorTab
     let editingOshiName: String?
+    /// 見本に映しているステッカーの持ち主の推し（共通の置き方なら nil）。推しを選んでいても、その推しの置き方が無ければ共通のステッカーが映る。
+    let stickerOwnerName: String?
 
     @Environment(\.appTheme) private var theme
 
@@ -205,6 +225,12 @@ private struct AppearanceRegionTag: View {
         switch (region, tab) {
         case (.featuredCard, _):
             Text("先頭のカード")
+        case (.stickers, _):
+            if let stickerOwnerName {
+                Text("\(stickerOwnerName)のステッカー")
+            } else {
+                Text("共通のステッカー")
+            }
         case (.ground, .decoration):
             Text("飾り")
         case (.ground, _):
@@ -306,6 +332,8 @@ private struct AppearanceUnsupportedNoticeView: View {
 
     private var title: Text {
         switch notice {
+        case .stickerOnShare:
+            Text("ステッカーはシェアのカードに映りません")
         case .decorationOnShare:
             Text("飾りはシェアのカードに映りません")
         case .cardOnEventDetail:
@@ -317,6 +345,8 @@ private struct AppearanceUnsupportedNoticeView: View {
 
     private var reason: Text {
         switch notice {
+        case .stickerOnShare:
+            Text("シェアのカードには、ステッカーを載せません")
         case .decorationOnShare:
             Text("シェアのカードの地には、背景の写真だけを使います")
         case .cardOnEventDetail, .cardOnShare:

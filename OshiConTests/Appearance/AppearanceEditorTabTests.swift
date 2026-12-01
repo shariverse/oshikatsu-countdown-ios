@@ -15,29 +15,34 @@ struct AppearanceEditorTabTests {
     nonisolated private static let common = "00000000-0000-0000-0000-0000000000C0.jpg"
     nonisolated private static let minato = "00000000-0000-0000-0000-0000000000A1.jpg"
 
-    @Test("タブは「背景・飾り・カード・アイコン」の順に並ぶ（ステッカーは背景の次に足す）")
+    @Test("タブは「背景・ステッカー・飾り・カード・アイコン」の順に並ぶ")
     func order() {
-        #expect(AppearanceEditorTab.allCases == [.background, .decoration, .card, .icon])
+        #expect(AppearanceEditorTab.allCases == [.background, .sticker, .decoration, .card, .icon])
     }
 
-    @Test("背景は推しの帯で選んだ推しの分、飾り・カード・アイコンは全員共通")
+    @Test("背景とステッカーは推しの帯で選んだ推しの分、飾り・カード・アイコンは全員共通")
     func scope() {
         #expect(AppearanceEditorTab.background.scope == .perOshi)
+        #expect(AppearanceEditorTab.sticker.scope == .perOshi)
         for tab in [AppearanceEditorTab.decoration, .card, .icon] {
             #expect(tab.scope == .shared)
         }
     }
 
-    @Test("効く画面: 背景はホーム・予定の詳細・シェア、飾りはシェアに効かない、カードはホームだけ、アイコンはホーム画面")
+    @Test("効く画面: 背景はホーム・予定の詳細・シェア、ステッカーと飾りはシェアに効かない、カードはホームだけ、アイコンはホーム画面")
     func effects() {
         #expect(AppearanceEditorTab.background.effects == [.init(.home), .init(.eventDetail), .init(.share)])
+        #expect(AppearanceEditorTab.sticker.effects == [.init(.home), .init(.eventDetail), .init(.share, isApplied: false)])
         #expect(AppearanceEditorTab.decoration.effects == [.init(.home), .init(.eventDetail), .init(.share, isApplied: false)])
         #expect(AppearanceEditorTab.card.effects == [.init(.home), .init(.eventDetail, isApplied: false), .init(.share, isApplied: false)])
         #expect(AppearanceEditorTab.icon.effects == [.init(.homeScreen)])
     }
 
-    @Test("タブの設定が映らない見本にだけ案内を出す（飾り × シェア、カード × 予定の詳細・シェア）")
+    @Test("タブの設定が映らない見本にだけ案内を出す（ステッカー・飾り × シェア、カード × 予定の詳細・シェア）")
     func notices() {
+        #expect(AppearanceEditorTab.sticker.notice(for: .share) == .stickerOnShare)
+        #expect(AppearanceEditorTab.sticker.notice(for: .home) == nil)
+        #expect(AppearanceEditorTab.sticker.notice(for: .eventDetail) == nil)
         #expect(AppearanceEditorTab.decoration.notice(for: .share) == .decorationOnShare)
         #expect(AppearanceEditorTab.card.notice(for: .eventDetail) == .cardOnEventDetail)
         #expect(AppearanceEditorTab.card.notice(for: .share) == .cardOnShare)
@@ -62,22 +67,47 @@ struct AppearanceEditorTabTests {
         }
     }
 
-    @Test("見本の中で点線で囲む所: 背景と飾りは地、カードは先頭のカード、アイコンは無し")
+    @Test("見本の中で点線で囲む所: 背景と飾りは地、ステッカーは置いたステッカー、カードは先頭のカード、アイコンは無し")
     func highlightedRegion() {
         #expect(AppearanceEditorTab.background.highlightedRegion == .ground)
+        #expect(AppearanceEditorTab.sticker.highlightedRegion == .stickers)
         #expect(AppearanceEditorTab.decoration.highlightedRegion == .ground)
         #expect(AppearanceEditorTab.card.highlightedRegion == .featuredCard)
         #expect(AppearanceEditorTab.icon.highlightedRegion == nil)
     }
 
-    @Test("見本を押した所: 先頭のカードの中ならカード、それ以外（カードが無いときも）は地。開くタブはカードと背景")
+    @Test("見本を押した所: 先頭のカードの中ならカード、置いたステッカーの中ならステッカー、それ以外は地。カードはステッカーより手前")
     func regionAtPoint() {
         let card = CGRect(x: 20, y: 60, width: 120, height: 80)
+        let stickers = CGRect(x: 100, y: 120, width: 60, height: 120)
         #expect(AppearancePreviewRegion.region(at: CGPoint(x: 80, y: 100), featuredCard: card) == .featuredCard)
         #expect(AppearancePreviewRegion.region(at: CGPoint(x: 80, y: 200), featuredCard: card) == .ground)
         #expect(AppearancePreviewRegion.region(at: CGPoint(x: 80, y: 100), featuredCard: nil) == .ground)
+        #expect(AppearancePreviewRegion.region(at: CGPoint(x: 120, y: 130), featuredCard: card, stickers: stickers) == .featuredCard)
+        #expect(AppearancePreviewRegion.region(at: CGPoint(x: 120, y: 200), featuredCard: card, stickers: stickers) == .stickers)
+        #expect(AppearancePreviewRegion.region(at: CGPoint(x: 40, y: 200), featuredCard: card, stickers: stickers) == .ground)
         #expect(AppearancePreviewRegion.featuredCard.editorTab == .card)
         #expect(AppearancePreviewRegion.ground.editorTab == .background)
+        #expect(AppearancePreviewRegion.stickers.editorTab == .sticker)
+    }
+
+    @Test("ステッカーのタブの点: 選んだ推しの画面（ホームか予定の詳細）に置くステッカーがあるとき（推しの置き方が無ければ共通の置き方）")
+    func stickerInUse() {
+        let sticker = ShelfSticker(fileName: StickerPlacementFixtures.bear)
+        var settings = AppearanceSettings(stickerShelf: [sticker])
+        #expect(!AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: nil))
+        settings.setStickerPlacements(
+            [PlacedSticker(sticker: sticker, centerX: 0.5, centerY: 0.8)],
+            for: StickerPlacementTarget(screen: .eventDetail, scope: .oshi(Self.minatoID))
+        )
+        #expect(AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: Self.minatoID))
+        #expect(!AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: Self.luminaID))
+        #expect(!AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: nil))
+        let homeCommon = StickerPlacementTarget(screen: .home, scope: .common)
+        settings.setStickerPlacements([PlacedSticker(sticker: sticker, centerX: 0.5, centerY: 0.5)], for: homeCommon)
+        // 推しの置き方が無くても、共通の置き方を使うので点を付ける
+        #expect(AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: Self.luminaID))
+        #expect(AppearanceEditorTab.sticker.isInUse(settings: settings, oshiID: nil))
     }
 
     @Test("背景のタブの点: 背景が ON で、選んだ推しの画面に敷く写真（無ければ共通の写真）があるとき")
@@ -119,5 +149,22 @@ struct AppearanceEditorTabTests {
         #expect(!AppearanceSettings().hasOwnAppearance(for: nil))
         // 背景を OFF にしても、選んだ写真は残っているので点を付ける
         #expect(AppearanceSettings(isBackgroundEnabled: false, backgroundPhotoFileName: Self.common).hasOwnAppearance(for: nil))
+    }
+
+    @Test("推しの帯の点: その推しのステッカーの置き方（ホームか予定の詳細）があるときも付ける（共通の置き方には戻らない）")
+    func ownStickerMark() {
+        let sticker = ShelfSticker(fileName: StickerPlacementFixtures.bear)
+        var settings = AppearanceSettings(stickerShelf: [sticker])
+        settings.setStickerPlacements(
+            [PlacedSticker(sticker: sticker, centerX: 0.5, centerY: 0.8)],
+            for: StickerPlacementTarget(screen: .eventDetail, scope: .oshi(Self.minatoID))
+        )
+        #expect(settings.hasOwnAppearance(for: Self.minatoID))
+        #expect(!settings.hasOwnAppearance(for: Self.luminaID))
+        #expect(!settings.hasOwnAppearance(for: nil))
+        let homeCommon = StickerPlacementTarget(screen: .home, scope: .common)
+        settings.setStickerPlacements([PlacedSticker(sticker: sticker, centerX: 0.5, centerY: 0.5)], for: homeCommon)
+        #expect(settings.hasOwnAppearance(for: nil))
+        #expect(!settings.hasOwnAppearance(for: Self.luminaID))
     }
 }

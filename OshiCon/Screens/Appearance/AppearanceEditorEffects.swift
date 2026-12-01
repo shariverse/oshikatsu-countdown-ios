@@ -114,7 +114,7 @@ struct AppearanceSharedScopeNote: View {
                 Text("\(editingOshiName)を選んでいても、カードの見た目はすべての推しの画面に効きます")
             case .icon:
                 Text("\(editingOshiName)を選んでいても、アイコンは全員共通です")
-            case .background:
+            case .background, .sticker:
                 EmptyView()
             }
         }

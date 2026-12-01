@@ -13,8 +13,10 @@ import SwiftUI
 /// - 見本の舞台（`AppearancePreviewStage`）: ホーム・予定の詳細・シェアのカードの見本を大きく置き、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す
 ///   （Plus でなくても試着できる）。見本の下の切り替えと見本の外側の横のスワイプで見本を替え、「全画面」で全画面の試着（`AppearanceTryOnScreen`）を開く。
 ///   見本を押すと、押した所（地・先頭のカード）を変えるタブを開く（`open(_:)`）
-/// - 設定のトレー（`AppearanceEditorTray`）: タブ（`AppearanceEditorTab`。背景・飾り・カード・アイコン）に分けた設定。
+/// - 設定のトレー（`AppearanceEditorTray`）: タブ（`AppearanceEditorTab`。背景・ステッカー・飾り・カード・アイコン）に分けた設定。
 ///   「アイコン」のタブの間は、見本の舞台の代わりにアプリアイコンの見本（`AppearanceIconPreview`）を置く
+/// - ステッカー: 「ステッカー」のタブの棚・「置き方を変える」と、見本の中のステッカーを押したときに、置く画面（`StickerPlacementScreen`）を全画面で開く。
+///   行き先は、映している見本の画面（予定の詳細ならその画面、ほかはホーム）× 推しの帯で選んだ推し（「すべて」なら共通）。「作る」で作る画面を開く
 /// - 見本はスクロールする設定の外に置き、どの設定を変えているときも見えるようにする。幅の狭い画面では見本を上、トレーを下に置き、
 ///   幅の広い画面では見本を左、トレーを右に並べる（`AppearancePreviewLayout`）
 /// - Plus でない人も写真と設定を保存でき（`AppearanceStore`）、バーの「Plus で使う」から課金画面（`\.openPlusPaywall`）を開ける。
@@ -46,6 +48,21 @@ struct AppearanceSettingsScreen: View {
     @State private var isTryingOn = false
     /// 全画面の試着の「Plus で使う」を押した。全画面が閉じきってから課金画面を開く（重ねて出せないため）。
     @State private var opensPaywallAfterTryOn = false
+    /// 開いているステッカーの置く画面。
+    @State private var placingSticker: StickerPlacingRequest?
+    /// 「ステッカー」のタブの「作る」で、作る画面を開く。
+    @State private var isMakingSticker = false
+
+    /// ステッカーの置く画面を開く頼み。
+    struct StickerPlacingRequest: Identifiable {
+        let id = UUID()
+        let target: StickerPlacementTarget
+        /// 開いたらすぐ足すステッカー（棚のステッカーを押したとき）。
+        let adding: ShelfSticker?
+    }
+
+    /// 作る画面が閉じきるまで待つ時間。閉じている途中に置く画面（全画面）を出すと出せない。
+    private static let coverPresentationDelay = Duration.milliseconds(450)
 
     var body: some View {
         let oshis = storedOshis.map(OshiConStore.oshi(from:))
@@ -99,8 +116,27 @@ struct AppearanceSettingsScreen: View {
                     showsOshiBand: layout.arrangement == .sideBySide && !oshis.isEmpty,
                     editingOshiID: editingOshiBinding(validated: editingOshiID),
                     tab: $editorTab,
-                    isImportingPhoto: $isImportingPhoto
+                    isImportingPhoto: $isImportingPhoto,
+                    onPlaceSticker: { sticker in
+                        placeSticker(sticker, oshiID: editingOshiID)
+                    },
+                    onMakeSticker: {
+                        isMakingSticker = true
+                    }
                 )
+                // 「保存して置く」で、作ったステッカーを足して置く画面を開く（作る画面が閉じきってから）
+                .stickerMaker(isPresented: $isMakingSticker) { sticker, place in
+                    guard place else {
+                        return
+                    }
+                    Task {
+                        try? await Task.sleep(for: Self.coverPresentationDelay)
+                        placeSticker(sticker, oshiID: editingOshiID)
+                    }
+                }
+            }
+            .fullScreenCover(item: $placingSticker) { request in
+                StickerPlacementScreen(settings: store.settings, target: request.target, oshis: oshis, addingSticker: request.adding)
             }
         }
         .background {
@@ -157,12 +193,24 @@ struct AppearanceSettingsScreen: View {
 
     // MARK: - 見本を押したとき
 
-    /// 見本の所を押したとき、その所を変えるタブを開く（地 → 背景、先頭のカード → カード）。
-    /// ステッカーを足すときは、ステッカーを押したら置く画面を開く。
+    /// 見本の所を押したとき、その所を変えるタブを開く（地 → 背景、先頭のカード → カード、置いたステッカー → ステッカー）。
+    /// ステッカーは、あわせて置く画面を開く。
     private func open(_ region: AppearancePreviewRegion) {
         withAnimation(reduceMotion ? nil : .snappy) {
             editorTab = region.editorTab
         }
+        if region == .stickers {
+            let oshis = storedOshis.map(OshiConStore.oshi(from:))
+            placeSticker(nil, oshiID: HomeContent.validSelection(editingOshiID, among: oshis.map(\.id)))
+        }
+    }
+
+    /// ステッカーの置く画面を開く。行き先は、映している見本の画面（予定の詳細ならその画面、ほかはホーム）× 推し `oshiID`（nil なら共通）。
+    /// `sticker` を渡したら、開いたらすぐ足す。
+    private func placeSticker(_ sticker: ShelfSticker?, oshiID: Oshi.ID?) {
+        let screen: StickerScreen = previewKind == .eventDetail ? .eventDetail : .home
+        let target = StickerPlacementTarget(screen: screen, scope: StickerScope(oshiID: oshiID))
+        placingSticker = StickerPlacingRequest(target: target, adding: sticker)
     }
 
     // MARK: - Plus の案内

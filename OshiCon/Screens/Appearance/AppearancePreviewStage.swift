@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// 見本（ホーム・予定の詳細・シェアのカード。`AppearancePreviewCarousel`）と、その下の切り替えと「全画面」の行（`AppearancePreviewControls`）を並べる。
 /// 選んだ写真と設定を、Plus によらずその場で見本に映す（試着）。設定を変えている間もスクロールで流れないよう、トレーには入れない。
-/// 見本を押すと、押した所を変えるタブを開く（`onSelectRegion`。`AppearancePreviewOverlay`）。
+/// 見本を押すと、押した所を変えるタブを開く（`onSelectRegion`。`AppearancePreviewOverlay`）。置いたステッカーを押すと、置く画面も開く。
 struct AppearancePreviewStage: View {
     let layout: AppearancePreviewLayout
     /// 登録した推し（推しの並び）。見本の推しと飾りに使う。
@@ -112,6 +112,8 @@ struct AppearancePreviewCarousel: View {
                 LazyHStack(spacing: Self.spacing) {
                     ForEach(AppearancePreview.Kind.allCases) { pageKind in
                         page(pageKind, item: item)
+                            // 置いたステッカーの範囲は、まん中の見本の分だけを知らせる（となりの見本の分と混ざらないように）
+                            .environment(\.reportsStickerRegion, pageKind == kind)
                             .frame(width: pageWidth, height: layout.previewSize.height)
                             // 幅の広いシェアのカードが、となりの見本に重ならないようよける
                             .offset(x: layout.carouselOffset(of: pageKind, selected: kind))
@@ -162,6 +164,7 @@ struct AppearancePreviewCarousel: View {
                 regions: regions,
                 featuredCardCornerRadius: theme.shape.heroCard * factor,
                 editingOshiName: editingOshiName,
+                stickerOwnerName: stickerOwnerName(of: kind),
                 isTryingOn: !isPlusUnlocked,
                 accessibilityValue: accessibilityValue,
                 onSelect: onSelectRegion
@@ -171,6 +174,17 @@ struct AppearancePreviewCarousel: View {
                 }
             }
         }
+    }
+
+    /// 見本 `pageKind` に映しているステッカーが、推しの置き方ならその推しの名前。共通の置き方（推しの置き方が無くて共通に戻ったときも）なら nil。
+    /// 点線の札（「ミナトのステッカー」「共通のステッカー」）に使う。
+    private func stickerOwnerName(of pageKind: AppearancePreview.Kind) -> String? {
+        guard let screen = pageKind.stickerScreen,
+              let oshiID = AppearancePreview.backgroundOshiID(of: pageKind, content: content),
+              !settings.stickerPlacements(for: StickerPlacementTarget(screen: screen, scope: .oshi(oshiID))).isEmpty else {
+            return nil
+        }
+        return decorationOshis.first { $0.id == oshiID }?.name
     }
 
     /// まん中に映している見本の大きさ（pt）。シェアのカードは正方形。

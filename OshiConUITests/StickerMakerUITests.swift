@@ -5,29 +5,17 @@
 
 import XCTest
 
-/// ステッカーを作る画面（切り抜く → 手直し → 仕上げ）の導線。
+/// ステッカーを作る画面（切り抜く → 手直し → 仕上げ）の導線。起動と操作は `AppearanceUITestCase`。
 ///
 /// - `PhotosPicker` は操作できないので、`-useTestPhoto` で生成した画像を選ぶ（「作る」を押すとすぐ作る画面を開く）
 /// - Simulator では Vision が動かないので、`-useTestStickerCutout` の偽物で切り抜く（被写体が 2 つ。続けて `noSubject`・`failure`）
-/// - 着せ替えの画面のタブにつなぐまでは、棚の画面（`-openStickerStudio`）の「作る」から開く
-final class StickerMakerUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
+/// - 「作る」は、着せ替えの画面の「ステッカー」のタブの棚から開く
+final class StickerMakerUITests: AppearanceUITestCase {
     @MainActor
     private func launch(cutout: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-useInMemoryStore", "-seedSampleData", "-openStickerStudio", "-useTestPhoto", "-plusUnlocked",
-            "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP", "-useTestStickerCutout"
-        ] + cutout
-        app.launchEnvironment = [
-            "OSHICON_DEFAULT_hasCompletedOnboarding": "YES",
-            "OSHICON_DEFAULT_showsPastEvents": "NO"
-        ]
-        app.launch()
-        XCTAssertTrue(app.navigationBars["ステッカー"].waitForExistence(timeout: 5))
+        let app = launchSettings(arguments: ["-seedSampleData", "-plusUnlocked", "-useTestStickerCutout"] + cutout)
+        openAppearance(in: app)
+        selectEditorTab("sticker", in: app)
         return app
     }
 
@@ -35,8 +23,18 @@ final class StickerMakerUITests: XCTestCase {
     private func openMaker(in app: XCUIApplication) {
         let make = app.buttons["stickerShelf.make"]
         XCTAssertTrue(make.waitForExistence(timeout: 5))
+        reveal(make, in: app)
         make.tap()
         XCTAssertTrue(app.buttons["stickerMaker.cancel"].waitForExistence(timeout: 5))
+    }
+
+    /// タブの置いた枚数が `summary` になるまで待つ。
+    @MainActor
+    private func waitForPlacedSummary(_ summary: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let label = app.staticTexts["stickerShelf.placedCount"]
+        XCTAssertTrue(label.waitForExistence(timeout: 10), file: file, line: line)
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", summary), object: label)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, label.label, file: file, line: line)
     }
 
     /// 手順の読み上げの値（`切り抜く`・`手直し`・`仕上げ`）が `title` になるまで待つ。
@@ -107,8 +105,7 @@ final class StickerMakerUITests: XCTestCase {
         XCTAssertTrue(count.label.hasPrefix("置いたステッカー 1 枚"), count.label)
         XCTAssertEqual(app.switches["stickerPlacement.shadow"].value as? String, "0")
         app.buttons["stickerPlacement.done"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 1 / 10 · 予定の詳細 0 / 10")
+        waitForPlacedSummary("ホーム 1 / 10 · 予定の詳細 0 / 10", in: app)
         XCTAssertEqual(app.buttons.matching(identifier: "stickerShelf.item").count, 1)
     }
 
@@ -134,9 +131,8 @@ final class StickerMakerUITests: XCTestCase {
         app.buttons["stickerMaker.save"].tap()
 
         // 棚に入り、置き方は変わらない
-        XCTAssertTrue(app.navigationBars["ステッカー"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons.matching(identifier: "stickerShelf.item").element.waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 0 / 10 · 予定の詳細 0 / 10")
+        XCTAssertTrue(app.buttons.matching(identifier: "stickerShelf.item").element.waitForExistence(timeout: 10))
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 0 / 10", in: app)
     }
 
     /// 探せない（端末が対応していない）: 切り抜けなかった画面で、写真を選び直せる。「キャンセル」では何も保存しない。
@@ -148,7 +144,7 @@ final class StickerMakerUITests: XCTestCase {
         app.buttons["stickerMaker.repick"].tap()
         XCTAssertTrue(app.staticTexts["stickerMaker.failed"].waitForExistence(timeout: 10))
         app.buttons["stickerMaker.cancel"].tap()
-        XCTAssertTrue(app.navigationBars["ステッカー"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["着せ替え"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons.matching(identifier: "stickerShelf.item").element.exists)
     }
 }

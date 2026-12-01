@@ -210,14 +210,6 @@ nonisolated enum LaunchOptions {
             .flatMap(FixedStickerSubjectDetector.Outcome.init(rawValue:)) ?? .subjects
     }
 
-    /// 起動したら、ステッカーの棚の画面（`StickerStudioScreen`）を開く（UI テスト・スクリーンショット）。
-    /// 着せ替えの画面の「ステッカー」のタブにつなぐまでの口。メモリ上のストアのときだけ効く。
-    static let stickerStudioArgument = "-openStickerStudio"
-
-    static var opensStickerStudio: Bool {
-        usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(stickerStudioArgument)
-    }
-
     /// 見本のステッカーを棚に入れておく（`StickerSamples`。UI テスト・スクリーンショット）。続けて `placed` を渡すと、
     /// ホームと予定の詳細の共通の置き方にも置く。メモリ上のストアのときだけ効く。
     static let sampleStickersArgument = "-sampleStickers"
