@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@3e0541bd42d0de5326fc8cddd78f759bb0e0a153 oshikatsu-countdown/README.md
+  元: shariverse/app-specs@c6ea9399c1145d5108d130b15f4ec6993dfccc69 oshikatsu-countdown/README.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
@@ -36,6 +36,8 @@
 | [背景・飾りの着せ替え](features/17-dress-up.md) | あり |
 | [推し活のモチーフ](features/18-oshikatsu-motifs.md) | あり |
 | [残り時間のタイル](features/19-countdown-tiles.md) | あり |
+| [推しのラベル](features/20-oshi-labels.md) | あり |
+| [ステッカー](features/21-stickers.md) | あり |
 
 ## 読む順番
 

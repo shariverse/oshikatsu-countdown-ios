@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@3e0541bd42d0de5326fc8cddd78f759bb0e0a153 oshikatsu-countdown/features/05-event-editor.md
+  元: shariverse/app-specs@c6ea9399c1145d5108d130b15f4ec6993dfccc69 oshikatsu-countdown/features/05-event-editor.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
@@ -23,6 +23,7 @@
 - タイトルが空白だけのときは、保存できない（[規則](../rules.md)の「文字数」）
 - 編集で保存しても、ピン留めと登録した時刻は変えない。追加した予定はピン留めしない
 - 予定の通知の項目は置かない（[通知](09-notifications.md)は設定でアプリ全体に対して切り替える）
+- ラベルの付いた推しがいれば、推しの選択肢をラベルの見出しで区切る（[推しのラベル](20-oshi-labels.md#予定の追加編集)）
 
 シートで出す。閉じるボタンは「キャンセル」。「推しなし」は推しの選択肢の先頭に置く。
 
