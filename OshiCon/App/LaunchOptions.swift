@@ -273,6 +273,14 @@ nonisolated enum LaunchOptions {
                 defaults.set(value == "YES", forKey: key)
             }
         }
+        // 文字列の設定は渡された値を書き、渡されなければ既定に戻す（前の UI テストで切り替えた値を、次のテストやスクリーンショットに残さない）
+        for key in AppStorageKey.resetStrings {
+            if let value = environment[defaultEnvironmentPrefix + key] {
+                defaults.set(value, forKey: key)
+            } else {
+                defaults.removeObject(forKey: key)
+            }
+        }
     }
 }
 
@@ -328,4 +336,7 @@ nonisolated enum AppStorageKey {
 
     /// UI テストが初期値を渡せるキー。どれも Bool（`LaunchOptions.applyDefaultEnvironment()`）
     static let all = [hasCompletedOnboarding, showsPastEvents, remindersEnabled]
+
+    /// UI テストが初期値を渡せる文字列のキー。渡さなければ、メモリ上のストアで起動するたびに既定に戻す（`LaunchOptions.applyDefaultEnvironment()`）
+    static let resetStrings = [oshiListGrouping]
 }
