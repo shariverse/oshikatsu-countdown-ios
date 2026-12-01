@@ -6,7 +6,8 @@
 import SwiftData
 import SwiftUI
 
-/// 推しの登録・編集のシート。写真・名前・推し色を入れて保存する。編集のときだけ削除を置く。
+/// 推しの登録・編集のシート。写真・名前・推し色・ラベルを入れて保存する。編集のときだけ削除を置く。
+/// ラベルは「ラベルを付ける」で選ぶシート（`OshiLabelPickerScreen`）を開いて選び、札の × で外す。どちらも「保存」で確定し、「キャンセル」で元に戻る。
 /// 保存・削除の途中は閉じられないようにし、失敗したら知らせて入力を残す（もう一度押せる）。
 /// `onboarding` を渡すと、初回の導線の 1 歩目として出す（シートとして閉じず、保存したら `onSaved` を呼ぶ）。
 struct OshiEditorScreen: View {
@@ -21,7 +22,10 @@ struct OshiEditorScreen: View {
     @Environment(\.appTheme) private var theme
     /// 推しを削除したら、着せ替えのその推しの背景の写真も消す。
     @Environment(AppearanceStore.self) private var appearance
+    @Query(sort: OshiConStore.labelOrder)
+    private var storedLabels: [StoredOshiLabel]
     @State private var form: OshiForm
+    @State private var isPickingLabels = false
     /// 新しく登録するときの id。保存に失敗してやり直しても同じ推しとして保存する。
     @State private var newOshiID = UUID()
     @State private var photoChange = PhotoChange.keep
@@ -58,10 +62,9 @@ struct OshiEditorScreen: View {
                         .padding(.vertical, 4)
                 } header: {
                     Text("推し色（メンバーカラー）")
-                } footer: {
-                    Text("写真と推し色はこの端末の中だけに保存されます")
                 }
                 .themeRowBackground()
+                labelSection
                 if oshi != nil {
                     Section {
                         Button("推しを削除", role: .destructive, action: requestDelete)
@@ -89,6 +92,11 @@ struct OshiEditorScreen: View {
         .font(theme.typography.text(.body))
         .tint(theme.palette.brand.color)
         .interactiveDismissDisabled(isBusy)
+        .sheet(isPresented: $isPickingLabels) {
+            OshiLabelPickerScreen(oshiName: form.name, selection: form.labelIDs) { labelIDs in
+                form.labelIDs = labelIDs
+            }
+        }
         .alert(
             failureMessage ?? "",
             isPresented: Binding { failureMessage != nil } set: { if !$0 { failureMessage = nil } }
@@ -122,6 +130,53 @@ struct OshiEditorScreen: View {
             .padding(.vertical, 8)
         }
         .listRowBackground(Color.clear)
+    }
+
+    /// ラベル（任意）。付けたラベルの札（× で外す）と「ラベルを付ける」。
+    private var labelSection: some View {
+        Section {
+            FlowLayout {
+                ForEach(form.attachedLabels(in: storedLabels.map(OshiConStore.label(from:)))) { label in
+                    OshiLabelChip(name: label.name) {
+                        form.labelIDs.remove(label.id)
+                    }
+                }
+                Button {
+                    isPickingLabels = true
+                } label: {
+                    // Form の行の `Label` は印と文字の間が広いので、詰めて並べる
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus")
+                            .accessibilityHidden(true)
+                        Text("ラベルを付ける")
+                    }
+                    .font(theme.typography.text(.footnote, weight: .bold))
+                    .foregroundStyle(theme.palette.brand.color)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 34)
+                    .overlay {
+                        Capsule()
+                            .strokeBorder(theme.palette.brand.color, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("oshiEditor.addLabel")
+            }
+            .padding(.vertical, 6)
+        } header: {
+            HStack(spacing: 6) {
+                Image(systemName: "tag")
+                    .accessibilityHidden(true)
+                Text("ラベル（任意）")
+            }
+        } footer: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("グループ名やユニット名のラベルを付けると、推しの一覧とホームでまとめて見られます。1 人にいくつでも付けられます")
+                Text("写真と推し色はこの端末の中だけに保存されます")
+            }
+        }
+        .themeRowBackground()
     }
 
     private var nameSection: some View {
@@ -180,6 +235,7 @@ struct OshiEditorScreen: View {
                 name: form.name,
                 color: form.color,
                 photoChange: photoChange,
+                labelIDs: form.labelIDs,
                 now: .now,
                 newOshiID: newOshiID
             ) else {
