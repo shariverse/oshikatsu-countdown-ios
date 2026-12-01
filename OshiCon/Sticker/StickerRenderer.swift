@@ -175,6 +175,66 @@ nonisolated enum StickerRenderer {
         return nil
     }
 
+    /// 透過の画像（同梱のステッカーの絵など、写真から切り抜いていないもの）を、画像の不透明度を被写体として、
+    /// 棚のステッカーと同じ形（`StickerExportOptions.shelf`。被写体の周りの余白・白いふちのぶんの余白・長い辺 1024px）に描き直す。
+    /// 不透明度は画像のものをそのまま使う（`render(image:mask:options:)` のようにマスクと掛け合わせないので、なめらかな端が細らない）。
+    /// 被写体の画素が無い・描けなければ nil。重いので、メインアクターの外で呼ぶ。
+    static func shelfImage(fromTransparent image: CGImage) -> CGImage? {
+        let width = image.width
+        let height = image.height
+        guard width > 0, height > 0,
+              let alpha = alphaLevels(of: image),
+              let mask = StickerMask(width: width, height: height, alpha: alpha),
+              let subjectBounds = mask.bounds(threshold: boundsThreshold) else {
+            return nil
+        }
+        let layout = StickerExportLayout(subjectBounds: subjectBounds, options: .shelf)
+        let imageRect = layout.imageRect(imageWidth: width, imageHeight: height)
+        for space in PhotoResizer.outputColorSpaces(for: image.colorSpace) {
+            guard let context = CGContext(
+                data: nil,
+                width: layout.outputWidth,
+                height: layout.outputHeight,
+                bitsPerComponent: 8,
+                bytesPerRow: layout.outputWidth * 4,
+                space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                continue
+            }
+            context.interpolationQuality = .high
+            context.clear(CGRect(x: 0, y: 0, width: layout.outputWidth, height: layout.outputHeight))
+            context.draw(image, in: imageRect)
+            return context.makeImage()
+        }
+        return nil
+    }
+
+    /// 画像の不透明度（左上から行ごと）。描けなければ nil。
+    private static func alphaLevels(of image: CGImage) -> [UInt8]? {
+        let width = image.width
+        let height = image.height
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil,
+                  width: width,
+                  height: height,
+                  bitsPerComponent: 8,
+                  bytesPerRow: width * 4,
+                  space: space,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ),
+              let data = context.data else {
+            return nil
+        }
+        context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let count = width * height
+        let pixels = data.bindMemory(to: UInt8.self, capacity: count * 4)
+        // 行の並びは CGContext の data と同じ（左上から）
+        return (0..<count).map { pixels[$0 * 4 + 3] }
+    }
+
     /// 透過の PNG にする（メタデータは付けない）。書き出せなければ nil。
     static func pngData(from image: CGImage) -> Data? {
         let output = NSMutableData()
