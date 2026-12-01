@@ -31,20 +31,22 @@ nonisolated enum InputField: CaseIterable, Sendable {
     case eventVenue
     /// 推しの名前
     case oshiName
+    /// 推しのラベルの名前（グループ名・ユニット名など）
+    case oshiLabelName
 
     /// 上限の文字数（空白を潰した後）。
     var maxLength: Int {
         switch self {
         case .eventTitle, .eventVenue:
             40
-        case .oshiName:
+        case .oshiName, .oshiLabelName:
             20
         }
     }
 
     var isRequired: Bool {
         switch self {
-        case .eventTitle, .oshiName:
+        case .eventTitle, .oshiName, .oshiLabelName:
             true
         case .eventVenue:
             false

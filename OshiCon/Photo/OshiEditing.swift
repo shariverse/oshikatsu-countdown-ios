@@ -41,6 +41,7 @@ final class OshiEditing {
     ///
     /// - Parameters:
     ///   - current: 編集中の推し。新しく登録するときは nil。
+    ///   - labelIDs: 付けるラベル。推しと一緒に保存する（見つからないラベルは付けない）。nil なら今のまま（新しく登録するときは付けない）。
     ///   - newOshiID: 新しく登録するときの id。画面で一度だけ作って渡す（保存に失敗してやり直したときに、
     ///     別の推しとして重ねて登録しないため）。
     /// - Returns: 保存した推し。名前が空のときは保存せず nil。
@@ -49,6 +50,7 @@ final class OshiEditing {
         name: String,
         color: OshiColor,
         photoChange: PhotoChange,
+        labelIDs: Set<OshiLabel.ID>? = nil,
         now: Date,
         newOshiID: Oshi.ID = UUID()
     ) async throws -> Oshi? {
@@ -74,6 +76,9 @@ final class OshiEditing {
         oshi.name = normalizedName
         oshi.color = color
         oshi.photoFileName = photoFileName
+        if let labelIDs {
+            oshi.labelIDs = labelIDs
+        }
         do {
             try store.save(oshi, now: now)
         } catch {
