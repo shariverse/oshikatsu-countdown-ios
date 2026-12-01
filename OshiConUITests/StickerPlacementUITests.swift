@@ -5,31 +5,46 @@
 
 import XCTest
 
-/// ステッカーの棚（着せ替えの画面の「ステッカー」のタブの中身）と、ステッカーを置く画面の導線。
+/// 着せ替えの画面の「ステッカー」のタブ（棚・置いた枚数・置き方を変える）と、ステッカーを置く画面の導線。起動と操作は `AppearanceUITestCase`。
 ///
-/// 着せ替えの画面のタブにつなぐまでは、起動引数 `-openStickerStudio` で開く棚の画面（`StickerStudioScreen`）から確かめる。
-/// 棚には見本のステッカー（`-sampleStickers`。3 枚）を入れておく。地に描いたかは、ホームと予定の詳細の口（`home.appearance`・`eventDetail.appearance`）の値で確かめる。
-final class StickerPlacementUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
-
-    /// 見本の推しと予定・見本のステッカーを入れ、棚の画面を開いて起動する。
+/// 棚には見本のステッカー（`-sampleStickers`。3 枚。`placed` を続けると、ホームと予定の詳細の共通の置き方にも置く）を入れておく。
+/// 地に描いたかは、ホームと予定の詳細の口（`home.appearance`・`eventDetail.appearance`）の値で確かめる。
+final class StickerPlacementUITests: AppearanceUITestCase {
+    /// 見本の推しと予定・見本のステッカーを入れて起動し、着せ替えの画面の「ステッカー」のタブを開く。
     @MainActor
     private func launch(arguments: [String]) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-useInMemoryStore", "-seedSampleData", "-openStickerStudio", "-sampleStickers",
-            "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"
-        ] + arguments
-        app.launchEnvironment = [
-            "OSHICON_DEFAULT_hasCompletedOnboarding": "YES",
-            "OSHICON_DEFAULT_showsPastEvents": "NO"
-        ]
-        app.launch()
-        XCTAssertTrue(app.navigationBars["ステッカー"].waitForExistence(timeout: 5))
+        let app = launchSettings(arguments: ["-seedSampleData", "-sampleStickers"] + arguments)
+        openAppearance(in: app)
+        selectEditorTab("sticker", in: app)
         XCTAssertTrue(shelfItems(in: app).element(boundBy: 2).waitForExistence(timeout: 5))
         return app
+    }
+
+    /// 棚のステッカー `index` を押して、置く画面を開く。
+    @MainActor
+    private func openPlacement(fromShelfItem index: Int, in app: XCUIApplication) {
+        let item = shelfItems(in: app).element(boundBy: index)
+        reveal(item, in: app)
+        item.tap()
+        XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+    }
+
+    /// 「置き方を変える」で、置く画面を開く。
+    @MainActor
+    private func openPlacement(in app: XCUIApplication) {
+        let place = app.buttons["stickerShelf.place"]
+        reveal(place, in: app)
+        place.tap()
+        XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+    }
+
+    /// 置く画面を閉じて、タブの置いた枚数が `summary` になるまで待つ。
+    @MainActor
+    private func waitForPlacedSummary(_ summary: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let label = app.staticTexts["stickerShelf.placedCount"]
+        XCTAssertTrue(label.waitForExistence(timeout: 5), file: file, line: line)
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", summary), object: label)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, label.label, file: file, line: line)
     }
 
     @MainActor
@@ -67,20 +82,13 @@ final class StickerPlacementUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, marker.label, file: file, line: line)
     }
 
-    @MainActor
-    private func closeStudio(in app: XCUIApplication) {
-        app.navigationBars["ステッカー"].buttons["閉じる"].tap()
-        XCTAssertTrue(app.navigationBars["ステッカー"].waitForNonExistence(timeout: 5))
-    }
-
     /// Plus: 棚のステッカーを押すと足して置く画面を開き、足す・取り消す・やり直す・動かす。「完了」でホームの地に描く。
     @MainActor
     func testPlaceStickersOnHome() throws {
         let app = launch(arguments: ["-plusUnlocked"])
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 0 / 10 · 予定の詳細 0 / 10")
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 0 / 10", in: app)
 
-        shelfItems(in: app).element(boundBy: 0).tap()
-        XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+        openPlacement(fromShelfItem: 0, in: app)
         XCTAssertFalse(app.descendants(matching: .any)["stickerPlacement.tryOn"].exists)
         waitForCount(1, in: app)
         XCTAssertEqual(placedStickers(in: app).count, 1)
@@ -109,9 +117,10 @@ final class StickerPlacementUITests: XCTestCase {
         waitForCount(2, in: app)
 
         app.buttons["stickerPlacement.done"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 2 / 10 · 予定の詳細 0 / 10")
-        closeStudio(in: app)
+        waitForPlacedSummary("ホーム 2 / 10 · 予定の詳細 0 / 10", in: app)
+        // 見本にも映り、ホームの地にも描く
+        waitForPreview(in: app, containing: ["ステッカー 2 枚"])
+        leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", containing: "stickers:2", in: app)
     }
 
@@ -119,7 +128,7 @@ final class StickerPlacementUITests: XCTestCase {
     @MainActor
     func testLimitAndCancel() throws {
         let app = launch(arguments: ["-plusUnlocked"])
-        app.buttons["stickerShelf.place"].tap()
+        openPlacement(in: app)
         let shelf = app.buttons.matching(identifier: "stickerPlacement.shelfItem").element(boundBy: 0)
         XCTAssertTrue(shelf.waitForExistence(timeout: 5))
         for _ in 0..<10 {
@@ -132,21 +141,32 @@ final class StickerPlacementUITests: XCTestCase {
         waitForCount(10, in: app)
 
         app.buttons["stickerPlacement.cancel"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 0 / 10 · 予定の詳細 0 / 10")
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 0 / 10", in: app)
     }
 
-    /// Plus でない人も置いて保存できる（「試着中」の札）。ホームの地には描かない。
+    /// Plus でない人も置いて保存できる（「試着中」の札）。見本と全画面の試着には映り、ホームの地には描かない。
     @MainActor
     func testPlaceWithoutPlusIsTryOn() throws {
         let app = launch(arguments: ["-plusLocked"])
-        shelfItems(in: app).element(boundBy: 0).tap()
+        openPlacement(fromShelfItem: 0, in: app)
         XCTAssertTrue(app.descendants(matching: .any)["stickerPlacement.tryOn"].waitForExistence(timeout: 5))
         waitForCount(1, in: app)
         app.buttons["stickerPlacement.done"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 1 / 10 · 予定の詳細 0 / 10")
-        closeStudio(in: app)
+        waitForPlacedSummary("ホーム 1 / 10 · 予定の詳細 0 / 10", in: app)
+        waitForPreview(in: app, containing: ["試着中", "ステッカー 1 枚"])
+
+        // 全画面の試着にも映る
+        let fullScreen = app.buttons["appearance.fullScreen"]
+        XCTAssertTrue(fullScreen.waitForExistence(timeout: 5))
+        fullScreen.tap()
+        let tryOn = app.descendants(matching: .any)["appearance.tryOn.preview"].firstMatch
+        XCTAssertTrue(tryOn.waitForExistence(timeout: 5))
+        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value CONTAINS %@", "ステッカー 1 枚"), object: tryOn)
+        XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, "\(tryOn.value ?? "")")
+        app.buttons["appearance.tryOn.close"].tap()
+        XCTAssertTrue(tryOn.waitForNonExistence(timeout: 5))
+
+        leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", containing: "standard", in: app)
     }
 
@@ -154,7 +174,7 @@ final class StickerPlacementUITests: XCTestCase {
     @MainActor
     func testPlaceOnEventDetail() throws {
         let app = launch(arguments: ["-plusUnlocked"])
-        app.buttons["stickerShelf.place"].tap()
+        openPlacement(in: app)
         let target = app.buttons["stickerPlacement.target"]
         XCTAssertTrue(target.waitForExistence(timeout: 5))
         XCTAssertEqual(target.value as? String, "ホーム · すべて")
@@ -165,10 +185,9 @@ final class StickerPlacementUITests: XCTestCase {
         app.buttons.matching(identifier: "stickerPlacement.shelfItem").element(boundBy: 0).tap()
         waitForCount(1, in: app)
         app.buttons["stickerPlacement.done"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 0 / 10 · 予定の詳細 1 / 10")
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 1 / 10", in: app)
 
-        closeStudio(in: app)
+        leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", containing: "standard", in: app)
         let featured = app.buttons["home.featuredEvent"]
         XCTAssertTrue(featured.waitForExistence(timeout: 5))
@@ -176,17 +195,56 @@ final class StickerPlacementUITests: XCTestCase {
         waitForMarker("eventDetail.appearance", containing: "stickers:1", in: app)
     }
 
+    /// 推しの帯で推しを選ぶと、その推しの置き方を開き、その推しの画面にだけ描く（共通の置き方には足さない）。
+    @MainActor
+    func testPlaceForSelectedOshi() throws {
+        let app = launch(arguments: ["-plusUnlocked"])
+        let oshi = app.buttons["appearance.oshi.0"]
+        XCTAssertTrue(oshi.waitForExistence(timeout: 5))
+        oshi.tap()
+        XCTAssertTrue(oshi.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        let oshiName = oshi.label
+        openPlacement(fromShelfItem: 0, in: app)
+        let target = app.buttons["stickerPlacement.target"]
+        XCTAssertTrue((target.value as? String)?.hasPrefix("ホーム · ") == true)
+        XCTAssertFalse((target.value as? String)?.hasSuffix("すべて") == true, "\(target.value ?? "")")
+        waitForCount(1, in: app)
+        app.buttons["stickerPlacement.done"].tap()
+        waitForPlacedSummary("ホーム 1 / 10 · 予定の詳細 0 / 10", in: app)
+
+        // 「すべて」に戻すと、共通の置き方はまだ空
+        app.buttons["appearance.oshi.common"].tap()
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 0 / 10", in: app)
+        XCTAssertFalse(oshiName.isEmpty)
+    }
+
+    /// 見本の中のステッカーを押すと、ステッカーのタブにして、置く画面を開く。
+    @MainActor
+    func testTapStickerInPreviewOpensPlacement() throws {
+        let app = launchSettings(arguments: ["-seedSampleData", "-sampleStickers", "placed", "-plusUnlocked"])
+        openAppearance(in: app)
+        selectEditorTab("background", in: app)
+        waitForPreview(in: app, containing: ["ステッカー 3 枚"])
+        // 見本の左下のステッカー（共通の置き方の 1 枚目。枠の横 22%・縦 62%）を押す
+        preview(in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.62)).tap()
+        XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+        waitForCount(3, in: app)
+        app.buttons["stickerPlacement.cancel"].tap()
+        XCTAssertTrue(app.buttons["appearance.tab.sticker"].wait(for: \.isSelected, toEqual: true, timeout: 5))
+    }
+
     /// 棚からステッカーを削除すると、置いたものも消える。
     @MainActor
     func testDeleteFromShelfRemovesPlacements() throws {
         let app = launch(arguments: ["-plusUnlocked"])
-        shelfItems(in: app).element(boundBy: 0).tap()
+        openPlacement(fromShelfItem: 0, in: app)
         waitForCount(1, in: app)
         app.buttons["stickerPlacement.done"].tap()
-        XCTAssertTrue(app.staticTexts["stickerShelf.placedCount"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 1 / 10 · 予定の詳細 0 / 10")
+        waitForPlacedSummary("ホーム 1 / 10 · 予定の詳細 0 / 10", in: app)
 
-        shelfItems(in: app).element(boundBy: 0).press(forDuration: 1.2)
+        let item = shelfItems(in: app).element(boundBy: 0)
+        reveal(item, in: app)
+        item.press(forDuration: 1.2)
         let delete = app.buttons["棚から削除"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5))
         delete.tap()
@@ -196,8 +254,8 @@ final class StickerPlacementUITests: XCTestCase {
         confirm.tap()
         XCTAssertTrue(shelfItems(in: app).element(boundBy: 2).waitForNonExistence(timeout: 5))
         XCTAssertEqual(shelfItems(in: app).count, 2)
-        XCTAssertEqual(app.staticTexts["stickerShelf.placedCount"].label, "ホーム 0 / 10 · 予定の詳細 0 / 10")
-        closeStudio(in: app)
+        waitForPlacedSummary("ホーム 0 / 10 · 予定の詳細 0 / 10", in: app)
+        leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", containing: "standard", in: app)
     }
 }
