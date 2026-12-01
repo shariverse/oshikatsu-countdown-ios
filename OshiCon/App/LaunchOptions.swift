@@ -314,6 +314,8 @@ nonisolated enum AppStorageKey {
     static let appearanceStickerShelf = "appearanceStickerShelf"
     /// 着せ替え: ステッカーの置き方（画面 × 共通・推しごとの、置いたステッカーの JSON。`StickerSettingsCoding`。既定は空）。
     static let appearanceStickerPlacements = "appearanceStickerPlacements"
+    /// ステッカーを置く画面で、2 本指の操作の案内を出した（初めてのときだけ出す。既定は OFF）。
+    static let stickerGestureHintShown = "stickerGestureHintShown"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {
