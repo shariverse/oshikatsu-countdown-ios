@@ -78,7 +78,9 @@ final class OshiLabelUITests: XCTestCase {
         XCTAssertEqual(sectionHeaders(app), ["ラベルなし、6 人"])
 
         // ミナトの編集から、新しいラベルを作って付ける
-        let minato = app.buttons.matching(identifier: "oshiList.row").matching(NSPredicate(format: "label BEGINSWITH %@", "ミナト、")).firstMatch
+        let minato = app.buttons.matching(identifier: "oshiList.row")
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "ミナト、"))
+            .firstMatch
         minato.tap()
         XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 2))
         let addLabel = app.buttons["oshiEditor.addLabel"]
