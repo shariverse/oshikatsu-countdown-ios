@@ -123,6 +123,29 @@
 - 影は `StickerShadowStyle`（ライトで不透明度 0.28、暗い地で見えにくいのでダークは 0.55。ぼかしは長い辺の 2.5%）
 - 読み上げない・押せる範囲を変えない。UI テストの口（`home.appearance`・`eventDetail.appearance`）の値に、置いた枚数を `stickers:<枚数>` で足す。見本の読み上げの値には「ステッカー 3 枚」を足す
 
+## 作る画面（`OshiCon/Screens/Sticker/`。#385）
+
+デザインのキャンバスの C1〜C6。棚・置く画面の「作る」で OS の写真の選択画面（`PhotosPicker`。許可は要らない）を開き、選んだらすぐ全画面で開く（`stickerMaker(isPresented:onSaved:)`）。
+
+| 役割 | 場所 |
+| --- | --- |
+| 手順と決まり（次の手順・ブラシの太さ・拡大・写真の置き方・画素への変換） | `OshiCon/Sticker/StickerMakerFlow.swift` |
+| 画面の状態（読む・探す・選ぶ・手直し・書き出し・保存） | `StickerMakerModel.swift` |
+| 画面（上の手順・バー・写真を選び直す） | `StickerMakerScreen.swift` |
+| 切り抜く（探している間・被写体が複数・切り抜けなかった） | `StickerMakerPhases.swift` |
+| 手直し（塗る面・虫めがね・道具） | `StickerEditingView.swift`（1 本指で塗る・2 本指で拡大と移動は `StickerTouchSurface.swift`） |
+| 仕上げ（明るい地と暗い地・白いふち・影・保存） | `StickerFinishingView.swift` |
+| 「作る」から写真を選んで開く | `StickerMakerLauncher.swift` |
+
+- 手順は 3 つ（切り抜く → 手直し → 仕上げ）。被写体が 1 つなら手直しへ、複数なら選ぶ、見つからない・探せないなら切り抜けなかった（`StickerMakerFlow.phase(after:)`）
+- 被写体を選ぶ: タップした点の被写体（少し外でも 12pt まで）を選ぶ・外す。「すべて選ぶ」。選んだものを 1 枚にする。読み上げでは被写体ごとのボタン（「被写体 1」）
+- 切り抜けなかった・写真は読めた: 「ブラシで塗って作る」で、すべて透明から戻すのブラシで始める。写真が読めなければ、写真を選び直すだけ
+- 手直し: ブラシの太さは画面で 8〜80pt（既定 24pt）で、今の拡大の画素 1 つの pt で割って画素にする。ぼかしは太さの 35%。
+  拡大は 1〜8 倍で、写真の半分までは枠の外に動かせる。2 本指を触れたら、塗っている途中の筆跡は捨てる。戻すときは元の写真を不透明度 0.3 で見せる
+- 仕上げ: 棚に保存するステッカー（`StickerExportOptions.shelf`。ふちなし）に書き出し、見本には白いふちを付けたもの（`StickerRenderer.outlined(_:)`）を出す。
+  選んだ白いふち・影は、置くときの既定（`ShelfSticker.hasOutline`・`hasShadow`）。「保存して置く」で置く画面を開いて足す。棚が 50 枚なら保存できない
+- 読み上げでは塗る面を使わないので、自動で切り抜いた形のまま「次へ」で仕上げに進む
+
 ## 置く画面（`OshiCon/Screens/Sticker/`。#386）
 
 デザインのキャンバスの D1・D2。棚のステッカーを押すか「置き方を変える」で、全画面で開く（`StickerPlacementScreen`）。
@@ -160,6 +183,8 @@
 - 棚の画面を開く: `-openStickerStudio`（メモリ上のストアのとき）。起動したら、着せ替えの画面の「ステッカー」のタブの中身（`StickerShelfTab`）と置く画面を確かめる画面を開く。
   着せ替えの画面の作り直しが develop に入り、タブにつないだら、UI テストはタブから開く形に替える
 - 見本のステッカー: `-sampleStickers`（メモリ上のストアのとき）。色分けした画像から偽物の被写体を切り抜いた 3 枚を棚に入れる（`StickerSamples`）。続けて `placed` を渡すと、ホームと予定の詳細の共通の置き方にも置く
+- UI テスト: `StickerMakerUITests`（被写体が 2 つ → 選ぶ → 手直し → 仕上げ → 保存して置く・見つからないときにブラシで塗って作る・探せないときに選び直す・キャンセル）。
+  「作る」は `-useTestPhoto` で、写真の選択画面の代わりに生成した画像ですぐ作る画面を開く
 - UI テスト: `StickerPlacementUITests`（棚から足して置く・取り消す・やり直す・動かす・複製・削除・10 枚の上限・キャンセル・Plus でない人・予定の詳細・棚から削除）
 
 ### 単体テスト（`OshiConTests/Sticker/`）
