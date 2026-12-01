@@ -40,6 +40,30 @@ nonisolated enum StickerFixtures {
         return image
     }
 
+    /// 幅 `width`・高さ `height` の透明の画像。`subjectRect`（左上が原点の画素の範囲）を、不透明度 `alpha` の赤で塗る（同梱のステッカーの絵の代わり）。
+    static func transparentImage(width: Int, height: Int, subjectRect: CGRect? = nil, alpha: UInt8 = 255) -> CGImage {
+        guard let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            preconditionFailure("画像を作れない")
+        }
+        context.clear(CGRect(x: 0, y: 0, width: width, height: height))
+        if let subjectRect {
+            context.setFillColor(color(subject).copy(alpha: CGFloat(alpha) / 255) ?? color(subject))
+            context.fill(subjectRect.offsetBy(dx: 0, dy: CGFloat(height) - subjectRect.maxY - subjectRect.minY))
+        }
+        guard let image = context.makeImage() else {
+            preconditionFailure("画像を作れない")
+        }
+        return image
+    }
+
     /// `rect`（左上が原点の画素の範囲）を `level`、ほかを 0 にしたマスク。
     static func mask(width: Int, height: Int, opaque rect: StickerPixelBounds, level: UInt8 = 255) -> StickerMask {
         var mask = StickerMask(width: width, height: height)

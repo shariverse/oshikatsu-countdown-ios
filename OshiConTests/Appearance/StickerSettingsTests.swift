@@ -107,17 +107,29 @@ struct StickerSettingsTests {
         #expect(settings.stickerShelf.count == 3)
     }
 
-    @Test("ステッカーの棚と置き方を UserDefaults に書き、読み直しても同じ。どちらも空ならキーを消す")
+    @Test("ステッカーの棚と置き方と、棚に入れた同梱のステッカーを UserDefaults に書き、読み直しても同じ。空ならキーを消す")
     func persistence() throws {
         let defaults = try AppearanceFixtures.makeDefaults()
         var settings = settingsWithShelf()
         settings.setStickerPlacements([PlacedSticker(fileName: Fixture.bear, rotation: 30)], for: target(.home, minatoID))
+        settings.markBundledStickerAdded("bear")
+        settings.markBundledStickerAdded("uchiwa")
         settings.write(to: defaults)
         #expect(AppearanceSettings(defaults: defaults) == settings)
+        #expect(defaults.stringArray(forKey: AppStorageKey.appearanceBundledStickers) == ["bear", "uchiwa"])
 
         AppearanceSettings().write(to: defaults)
         #expect(defaults.object(forKey: AppStorageKey.appearanceStickerShelf) == nil)
         #expect(defaults.object(forKey: AppStorageKey.appearanceStickerPlacements) == nil)
+        #expect(defaults.object(forKey: AppStorageKey.appearanceBundledStickers) == nil)
+    }
+
+    @Test("同梱のステッカーを入れたことは、棚から外しても残す")
+    func bundledStickerMarkSurvivesRemoval() {
+        var settings = settingsWithShelf()
+        settings.markBundledStickerAdded("bear")
+        settings.removeShelfSticker(fileName: Fixture.bear)
+        #expect(settings.addedBundledStickerIDs == ["bear"])
     }
 
     @Test("読むときは、棚に無いステッカーの置き方と、置き場所の外を指す棚の名前を使わない")
