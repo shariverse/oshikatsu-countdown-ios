@@ -24,6 +24,14 @@ nonisolated enum LaunchOptions {
         usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleDataArgument)
     }
 
+    /// 見本のラベルも入れる（UI テストと PR のスクリーンショット。`SampleData.labels(language:)`）。
+    /// App Store 用スクリーンショットのホームの絞り込みが変わらないよう、見本の既定では入れない。見本を入れるときだけ効く。
+    static let sampleLabelsArgument = "-seedSampleLabels"
+
+    static var seedsSampleLabels: Bool {
+        seedsSampleData && ProcessInfo.processInfo.arguments.contains(sampleLabelsArgument)
+    }
+
     /// 見本の推しに付ける写真を置いたディレクトリを渡す環境変数（App Store 用スクリーンショット。写真は UI テストのバンドルの中）。
     static let sampleOshiPhotosEnvironmentKey = "OSHICON_SAMPLE_OSHI_PHOTOS"
 
