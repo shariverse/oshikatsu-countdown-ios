@@ -48,6 +48,15 @@ nonisolated struct OshiListContent: Equatable, Sendable {
             EventText.joinedForSpeech([oshi.name] + nextEventSpeech(orEventCount: true), locale: locale)
         }
 
+        /// ラベルの表示の行の読み上げ。1 位の推しは名前の横の王冠の印（`最推し`）を先に読む（`最推し、LUMINA、…`）。
+        var labeledAccessibilityLabel: String {
+            guard rank == 1 else {
+                return accessibilityLabel
+            }
+            let crown = String(localized: LocalizedStringResource("最推し", locale: locale, comment: "推しの一覧のラベルの表示で、1 位の推しの名前の横に付ける王冠の印"))
+            return EventText.joinedForSpeech([crown, accessibilityLabel], locale: locale)
+        }
+
         /// 1 位の推しのカードの読み上げ（`最推し！、テーマカラー、LUMINA、5th LIVE、10月25日 日曜日、あと 7 日、予定 2 件`）。
         var topAccessibilityLabel: String {
             let themeColor = String(localized: LocalizedStringResource("テーマカラー", locale: locale))

@@ -115,11 +115,13 @@ struct OshiTopCard: View {
 
 /// 2 位からの推しの行。缶バッジのアバター・名前・次の予定のタイトルと日付（`5th LIVE · 10月25日(日)`）と、右に残り日数を推し色で出す（当日は「今日！」の札）。
 /// これからの予定が無い推しは、名前の下に予定の件数を出し、残り日数は出さない。
+/// ラベルの表示では 1 位の推しも行で出すので、`showsCrown` で名前の横に王冠の印（`OshiCrownBadge`）を付ける。
 struct OshiNextEventRow: View {
     /// アバターの一辺。
     private static let avatarSize: CGFloat = 48
 
     let row: OshiListContent.Row
+    var showsCrown = false
 
     @Environment(\.appTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -129,10 +131,7 @@ struct OshiNextEventRow: View {
             OshiPhotoAvatar(oshi: row.oshi, size: Self.avatarSize)
                 .canBadgeStyle(color: row.oshi.color, size: Self.avatarSize)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.oshi.name)
-                    .font(theme.typography.text(.body, weight: .bold))
-                    .foregroundStyle(theme.palette.onSurface.color)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                name
                 supportingText
                     .font(theme.typography.text(.footnote))
                     .foregroundStyle(theme.palette.onSurfaceVariant.color)
@@ -159,6 +158,28 @@ struct OshiNextEventRow: View {
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// 名前。王冠の印を付けるときは、名前の横に並べ、入りきらなければ名前の下に回す。
+    @ViewBuilder private var name: some View {
+        let text = Text(row.oshi.name)
+            .font(theme.typography.text(.body, weight: .bold))
+            .foregroundStyle(theme.palette.onSurface.color)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+        if showsCrown {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    text
+                    OshiCrownBadge()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    text
+                    OshiCrownBadge()
+                }
+            }
+        } else {
+            text
+        }
     }
 
     /// 名前の下の補足。次の予定があれば「タイトル · 日付」、無ければ予定の件数。

@@ -6,7 +6,7 @@
 import SwiftData
 import SwiftUI
 
-/// ホーム。推しで絞り込み、先頭の予定のカードと、これからの予定・終わった予定を出す。
+/// ホーム。推しかラベルで絞り込み、先頭の予定のカードと、これからの予定・終わった予定を出す。
 /// 1 分ごと（分の変わり目）に今日を確かめ、日付が変わったら数え直す。
 struct HomeScreen: View {
     /// ウィジェットの ＋ から予定の追加のシートを開くまで待つ時間。ほかのシートが閉じる動きが終わるのを待つ。
@@ -15,8 +15,10 @@ struct HomeScreen: View {
     @Query private var storedEvents: [StoredEvent]
     @Query(sort: OshiConStore.oshiOrder)
     private var storedOshis: [StoredOshi]
+    @Query(sort: OshiConStore.labelOrder)
+    private var storedLabels: [StoredOshiLabel]
     @AppStorage(AppStorageKey.showsPastEvents) private var showsPastEvents = false
-    @State private var selectedOshiID: Oshi.ID?
+    @State private var filter = OshiEventFilter.all
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appTheme) private var theme
@@ -27,8 +29,9 @@ struct HomeScreen: View {
     @State private var isAddEventSheetVisible = false
 
     var body: some View {
-        // 推しで絞り込んでいるときは、その推しの背景の写真とステッカーの置き方があればそれを使う（無ければ共通のもの）
-        let rendering = appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: selectedOshiID, screen: .home)
+        // 推しで絞り込んでいるときは、その推しの背景の写真とステッカーの置き方があればそれを使う（無ければ共通のもの）。
+        // ラベルで絞り込んでいるときは画面の推しを決めないので、共通のものを使う
+        let rendering = appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: filter.selectedOshiID, screen: .home)
         TimelineView(.everyMinute) { context in
             content(makeContent(now: context.date))
         }
@@ -66,9 +69,10 @@ struct HomeScreen: View {
                     .accessibilityIdentifier("home.addEvent")
             }
         }
-        // 選んでいた推しが削除されたら「すべて」に戻す。中身（`HomeContent`）だけでなく、絞り込みの選択肢と予定の追加で選んでおく推しも合わせる
-        .onChange(of: storedOshis.map(\.id), initial: true) { _, oshiIDs in
-            selectedOshiID = HomeContent.validSelection(selectedOshiID, among: oshiIDs)
+        // 選んでいた推し・ラベルが削除されたら（ラベルの推しがいなくなったときも）「すべて」に戻す。
+        // 中身（`HomeContent`）だけでなく、絞り込みの選択肢・背景の写真・予定の追加で選んでおく推しも合わせる
+        .onChange(of: filterOptions, initial: true) { _, options in
+            filter = filter.validated(oshis: options.oshis, labels: options.labels)
         }
         // ウィジェットのリンクで画面を切り替えるときは、予定の追加のシートを閉じる（予定の追加のリンクのときは開いたまま）
         .onChange(of: router.sheetDismissal) { _, dismissal in
@@ -92,8 +96,8 @@ struct HomeScreen: View {
             }
         }
         .sheet(isPresented: $isAddingEvent) {
-            // 推しで絞り込んでいるときは、その推しを選んでおく
-            EventEditorScreen(event: nil, preselectedOshiID: selectedOshiID)
+            // 推しで絞り込んでいるときはその推し、ラベルで絞り込んでいるときはそのラベルのいちばん上の推しを選んでおく
+            EventEditorScreen(event: nil, preselectedOshiID: filter.preselectedOshiID(oshis: storedOshis.map(OshiConStore.oshi(from:))))
                 .onAppear {
                     isAddEventSheetVisible = true
                 }
@@ -134,10 +138,23 @@ struct HomeScreen: View {
         return HomeContent(
             events: storedEvents.compactMap(OshiConStore.event(from:)),
             oshis: storedOshis.map(OshiConStore.oshi(from:)),
-            selectedOshiID: selectedOshiID,
+            labels: storedLabels.map(OshiConStore.label(from:)),
+            filter: filter,
             showsPastEvents: showsPastEvents,
             today: CalendarDay(now, calendar: calendar)
         )
+    }
+
+    /// 絞り込みの選択肢（推しと、推しの付いたラベル）。変わったら、選んでいたものが残っているかを確かめる。
+    private var filterOptions: FilterOptions {
+        let oshis = storedOshis.map(OshiConStore.oshi(from:))
+        return FilterOptions(oshis: oshis, labels: HomeContent.filterLabels(storedLabels.map(OshiConStore.label(from:)), oshis: oshis))
+    }
+
+    /// 絞り込みの選択肢。
+    private struct FilterOptions: Equatable {
+        let oshis: [Oshi]
+        let labels: [OshiLabel]
     }
 
     @ViewBuilder private func content(_ content: HomeContent) -> some View {
@@ -156,10 +173,10 @@ struct HomeScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if !content.oshis.isEmpty {
-                        OshiFilterBar(oshis: content.oshis, selection: $selectedOshiID)
+                        OshiFilterBar(oshis: content.oshis, labels: content.labels, selection: $filter, caption: content.filterCaption)
                     }
-                    if content.emptyState == .noEventsForOshi {
-                        Text("この推しの予定はまだありません")
+                    if let message = filteredEmptyMessage(content.emptyState) {
+                        Text(message)
                             .foregroundStyle(theme.palette.onSurfaceVariant.color)
                             .appearanceTextPlate()
                             .frame(maxWidth: .infinity)
@@ -176,6 +193,18 @@ struct HomeScreen: View {
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
             }
+        }
+    }
+
+    /// 絞り込んだ推し・ラベルの予定が無いときの案内。ほかのときは nil。
+    private func filteredEmptyMessage(_ emptyState: HomeContent.EmptyState?) -> LocalizedStringKey? {
+        switch emptyState {
+        case .noEventsForOshi:
+            "この推しの予定はまだありません"
+        case .noEventsForLabel:
+            "このラベルの推しの予定はまだありません"
+        case .noEvents, nil:
+            nil
         }
     }
 

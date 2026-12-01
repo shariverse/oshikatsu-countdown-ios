@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// ホームに出す中身（画面から切り離してテストする）。推しで絞り込み、先頭の予定・これからの予定・終わった予定に分ける。
+/// ホームに出す中身（画面から切り離してテストする）。推しかラベルで絞り込み、先頭の予定・これからの予定・終わった予定に分ける。
 nonisolated struct HomeContent: Equatable, Sendable {
     /// ホームの予定の 1 件。
     struct Item: Identifiable, Equatable, Sendable {
@@ -84,39 +84,90 @@ nonisolated struct HomeContent: Equatable, Sendable {
         case noEvents
         /// 絞り込んだ推しの予定が無い。
         case noEventsForOshi
+        /// 絞り込んだラベルの推しの予定が無い。
+        case noEventsForLabel
     }
 
-    /// 絞り込みに出す推し（登録した順）。推しが 1 人もいなければ空で、絞り込みを出さない。
+    /// 絞り込みに出す推し（推しの並びの順）。推しが 1 人もいなければ空で、絞り込みを出さない。
     let oshis: [Oshi]
-    /// 絞り込み中の推し。すべてのときと、選んでいた推しが消えたときは nil。
-    let selectedOshiID: Oshi.ID?
+    /// 絞り込みに出すラベル（ラベルの並びの順）。推しが 1 人も付いていないラベルは出さない（`filterLabels(_:oshis:)`）。
+    let labels: [OshiLabel]
+    /// 絞り込み。選んでいた推し・ラベルが消えたとき（ラベルの推しがいなくなったときも）は、すべてに戻す。
+    let filter: OshiEventFilter
     let featured: Item?
     let upcoming: [Item]
     /// 終わった予定。設定で表示しないときは空。
     let past: [Item]
     let emptyState: EmptyState?
+    /// ラベルで絞り込んでいるときに、絞り込みの下に添える文（`ミナト・レン の予定`）。ほかのときは nil。
+    let filterCaption: String?
 
-    init(events: [OshiEvent], oshis: [Oshi], selectedOshiID: Oshi.ID?, showsPastEvents: Bool, today: CalendarDay, locale: Locale = .app) {
+    /// 絞り込み中の推し。すべて・ラベルのときと、選んでいた推しが消えたときは nil。
+    var selectedOshiID: Oshi.ID? {
+        filter.selectedOshiID
+    }
+
+    /// - Parameters:
+    ///   - oshis: 推しの並び（`OshiConStore.oshiOrder`）の順。
+    ///   - labels: ラベルの並び（`OshiConStore.labelOrder`）の順。
+    init(
+        events: [OshiEvent],
+        oshis: [Oshi],
+        labels: [OshiLabel],
+        filter: OshiEventFilter,
+        showsPastEvents: Bool,
+        today: CalendarDay,
+        locale: Locale = .app
+    ) {
         let oshiByID = Dictionary(oshis.map { ($0.id, $0) }) { first, _ in first }
-        let validSelectedID = Self.validSelection(selectedOshiID, among: oshis.map(\.id))
-        let filtered = validSelectedID.map { id in events.filter { $0.oshiID == id } } ?? events
+        let filterLabels = Self.filterLabels(labels, oshis: oshis)
+        let validFilter = filter.validated(oshis: oshis, labels: filterLabels)
+        let filtered = validFilter.events(events, oshis: oshis)
         let schedule = EventSchedule(events: filtered, today: today)
         let item = { (scheduled: ScheduledEvent) in
             Item(scheduled: scheduled, oshi: scheduled.event.oshiID.flatMap { oshiByID[$0] }, locale: locale)
         }
 
         self.oshis = oshis
-        self.selectedOshiID = validSelectedID
+        self.labels = filterLabels
+        self.filter = validFilter
         featured = schedule.featured.map(item)
         upcoming = schedule.upcoming.map(item)
         past = showsPastEvents ? schedule.past.map(item) : []
-        emptyState = if events.isEmpty {
+        emptyState = switch (events.isEmpty, filtered.isEmpty, validFilter) {
+        case (true, _, _):
             .noEvents
-        } else if filtered.isEmpty {
+        case (false, true, .label):
+            .noEventsForLabel
+        case (false, true, _):
             .noEventsForOshi
+        case (false, false, _):
+            nil
+        }
+        filterCaption = if case let .label(id) = validFilter {
+            OshiLabelText.eventsCaption(of: oshis.filter { $0.labelIDs.contains(id) }, locale: locale)
         } else {
             nil
         }
+    }
+
+    /// 推しだけで絞り込む（ラベルを使わない見本。着せ替えの見本のホームなど）。`selectedOshiID` が nil ならすべて。
+    init(events: [OshiEvent], oshis: [Oshi], selectedOshiID: Oshi.ID?, showsPastEvents: Bool, today: CalendarDay, locale: Locale = .app) {
+        self.init(
+            events: events,
+            oshis: oshis,
+            labels: [],
+            filter: selectedOshiID.map(OshiEventFilter.oshi) ?? .all,
+            showsPastEvents: showsPastEvents,
+            today: today,
+            locale: locale
+        )
+    }
+
+    /// 絞り込みに出すラベル。推しが 1 人も付いていないラベルは、選んでも予定が出ないので出さない。並びは `labels` のまま。
+    static func filterLabels(_ labels: [OshiLabel], oshis: [Oshi]) -> [OshiLabel] {
+        let attached = Set(oshis.flatMap(\.labelIDs))
+        return labels.filter { attached.contains($0.id) }
     }
 
     /// 絞り込む推し。選んでいた推しが `oshiIDs` に無ければ（削除されたら）nil（すべて）に戻す。

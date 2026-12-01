@@ -88,6 +88,10 @@ struct OshiCon: App {
             sample = sample.movingToTop(role)
         }
         SampleData.insert(sample, into: container.mainContext, now: now)
+        if LaunchOptions.seedsSampleLabels {
+            let labels = SampleData.labels(language: SampleData.Language(.app))
+            SampleData.insertLabels(labels, oshiIDs: oshiIDs, into: container.mainContext, now: now)
+        }
         return oshiIDs
     }
 

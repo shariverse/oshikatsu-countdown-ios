@@ -5,37 +5,77 @@
 
 import SwiftUI
 
-/// 推しの絞り込み。「すべて」と推しごとのボタンを横に並べる。読み上げでは選んでいるかを伝える。
+/// 推しの絞り込み。「すべて」、ラベルごと（タグの印）、区切りの後に推しごとのボタンを横に並べる。読み上げでは選んでいるかを伝え、ラベルは「ラベル 舞台」と読んで推しと区別する。
+/// ラベルを選んでいるときは、下に出している予定の推し（`ミナト・レン の予定`）を添える。
 struct OshiFilterBar: View {
     let oshis: [Oshi]
-    @Binding var selection: Oshi.ID?
+    /// 絞り込みに出すラベル（`HomeContent.labels`）。無ければ区切りも出さない。
+    var labels: [OshiLabel] = []
+    @Binding var selection: OshiEventFilter
+    /// ラベルを選んでいるときに添える文（`HomeContent.filterCaption`）。
+    var caption: String?
 
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                chip(title: String(localized: "すべて"), color: nil, isSelected: selection == nil) {
-                    selection = nil
-                }
-                ForEach(oshis) { oshi in
-                    chip(title: oshi.name, color: oshi.color, isSelected: selection == oshi.id) {
-                        selection = oshi.id
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip(title: String(localized: "すべて"), filter: .all) {
+                        EmptyView()
+                    }
+                    ForEach(labels) { label in
+                        chip(title: label.name, filter: .label(label.id), accessibilityLabel: OshiLabelText.filterSpeech(label: label)) {
+                            Image(systemName: "tag")
+                                .font(.caption.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    if !labels.isEmpty {
+                        Capsule()
+                            .fill(theme.palette.outlineVariant.color)
+                            .frame(width: 1.5, height: 22)
+                            .accessibilityHidden(true)
+                    }
+                    ForEach(oshis) { oshi in
+                        chip(title: oshi.name, filter: .oshi(oshi.id), color: oshi.color) {
+                            OshiColorDot(color: oshi.color)
+                        }
                     }
                 }
+                .padding(.vertical, 2)
             }
-            .padding(.vertical, 2)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("推しで絞り込む")
+            if let caption {
+                Label {
+                    Text(caption)
+                } icon: {
+                    Image(systemName: "tag")
+                }
+                .font(theme.typography.text(.caption))
+                .foregroundStyle(theme.palette.onSurfaceVariant.color)
+                .lineLimit(2)
+                .padding(.leading, 4)
+                .appearanceTextPlate()
+                .accessibilityIdentifier("home.filterCaption")
+            }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("推しで絞り込む")
     }
 
-    private func chip(title: String, color: OshiColor?, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func chip(
+        title: String,
+        filter: OshiEventFilter,
+        color: OshiColor? = nil,
+        accessibilityLabel: String? = nil,
+        @ViewBuilder icon: () -> some View
+    ) -> some View {
+        let isSelected = selection == filter
+        return Button {
+            selection = filter
+        } label: {
             HStack(spacing: 6) {
-                if let color {
-                    OshiColorDot(color: color)
-                }
+                icon()
                 Text(title)
                     .font(theme.typography.text(.subheadline, weight: isSelected ? .bold : .regular))
                     .lineLimit(1)
@@ -55,6 +95,7 @@ struct OshiFilterBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: accessibilityLabel ?? title))
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

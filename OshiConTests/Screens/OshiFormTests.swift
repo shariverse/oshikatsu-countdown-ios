@@ -23,6 +23,19 @@ struct OshiFormTests {
         #expect(form.canSave)
     }
 
+    @Test("ラベルは推しに付いたものから始め、付けたラベルはラベルの並びの順に出す。削除されたラベルは出さない")
+    func labels() {
+        let stage = OshiLabel(name: "舞台")
+        let voice = OshiLabel(name: "声優")
+        let deleted = OshiLabel(name: "消したラベル")
+        #expect(OshiForm(oshi: nil).labelIDs.isEmpty)
+        let form = OshiForm(oshi: Oshi(name: "ミナト", labelIDs: [voice.id, stage.id, deleted.id]))
+        #expect(form.labelIDs == [voice.id, stage.id, deleted.id])
+        #expect(form.attachedLabels(in: [stage, voice]) == [stage, voice])
+        #expect(form.attachedLabels(in: [voice]) == [voice])
+        #expect(OshiForm(oshi: Oshi(name: "レオ")).attachedLabels(in: [stage, voice]).isEmpty)
+    }
+
     @Test(
         "名前は空白を潰した後の見た目の文字数で数え、空白だけ・20 文字を超えると保存できない",
         arguments: [

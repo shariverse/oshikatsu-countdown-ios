@@ -130,7 +130,12 @@ final class OshiConUITests: XCTestCase {
         // 削除する
         renamed.tap()
         XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 2))
-        app.buttons["推しを削除"].tap()
+        // ラベルの欄の下にあり、画面の外の行は読み込まれていないことがあるので、見えるまで送る
+        let deleteOshi = app.buttons["推しを削除"]
+        for _ in 0..<3 where !(deleteOshi.exists && deleteOshi.isHittable) {
+            app.swipeUp()
+        }
+        deleteOshi.tap()
         let alert = app.alerts["「ミナトくん」を削除しますか？"]
         XCTAssertTrue(alert.waitForExistence(timeout: 2))
         XCTAssertTrue(alert.staticTexts["元に戻せません。"].exists)

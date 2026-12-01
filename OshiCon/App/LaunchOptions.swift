@@ -24,6 +24,14 @@ nonisolated enum LaunchOptions {
         usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleDataArgument)
     }
 
+    /// 見本のラベルも入れる（UI テストと PR のスクリーンショット。`SampleData.labels(language:)`）。
+    /// App Store 用スクリーンショットのホームの絞り込みが変わらないよう、見本の既定では入れない。見本を入れるときだけ効く。
+    static let sampleLabelsArgument = "-seedSampleLabels"
+
+    static var seedsSampleLabels: Bool {
+        seedsSampleData && ProcessInfo.processInfo.arguments.contains(sampleLabelsArgument)
+    }
+
     /// 見本の推しに付ける写真を置いたディレクトリを渡す環境変数（App Store 用スクリーンショット。写真は UI テストのバンドルの中）。
     static let sampleOshiPhotosEnvironmentKey = "OSHICON_SAMPLE_OSHI_PHOTOS"
 
@@ -281,6 +289,14 @@ nonisolated enum LaunchOptions {
                 defaults.set(value == "YES", forKey: key)
             }
         }
+        // 文字列の設定は渡された値を書き、渡されなければ既定に戻す（前の UI テストで切り替えた値を、次のテストやスクリーンショットに残さない）
+        for key in AppStorageKey.resetStrings {
+            if let value = environment[defaultEnvironmentPrefix + key] {
+                defaults.set(value, forKey: key)
+            } else {
+                defaults.removeObject(forKey: key)
+            }
+        }
     }
 }
 
@@ -290,6 +306,8 @@ nonisolated enum AppStorageKey {
     static let hasCompletedOnboarding = "hasCompletedOnboarding"
     /// 終わった予定もホームに表示する（既定は OFF）。
     static let showsPastEvents = "showsPastEvents"
+    /// 推しの一覧の見せ方（`OshiListGrouping` の生の値。順位 `rank`・ラベル `label`。既定は順位）。最後に選んだほうを覚える。
+    static let oshiListGrouping = "oshiListGrouping"
     /// 予定を通知する（既定は ON）。
     static let remindersEnabled = "remindersEnabled"
     /// 日付で決まる通知（N 日前・前日・当日）を出す時刻。0:00 からの分（既定は 9:00）。
@@ -340,4 +358,7 @@ nonisolated enum AppStorageKey {
 
     /// UI テストが初期値を渡せるキー。どれも Bool（`LaunchOptions.applyDefaultEnvironment()`）
     static let all = [hasCompletedOnboarding, showsPastEvents, remindersEnabled]
+
+    /// UI テストが初期値を渡せる文字列のキー。渡さなければ、メモリ上のストアで起動するたびに既定に戻す（`LaunchOptions.applyDefaultEnvironment()`）
+    static let resetStrings = [oshiListGrouping]
 }

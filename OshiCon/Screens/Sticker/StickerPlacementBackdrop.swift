@@ -69,7 +69,7 @@ struct StickerPlacementBackdrop: View {
     private var homeContent: some View {
         VStack(alignment: .leading, spacing: 24) {
             if !content.oshis.isEmpty {
-                OshiFilterBar(oshis: content.oshis, selection: .constant(content.selectedOshiID))
+                OshiFilterBar(oshis: content.oshis, labels: content.labels, selection: .constant(content.filter))
             }
             if let featured = content.featured {
                 FeaturedEventCard(item: featured)

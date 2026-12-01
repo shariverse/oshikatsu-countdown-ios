@@ -175,6 +175,15 @@ struct OshiListContentTests {
         #expect(makeContent([], oshis: [minato]).rows[0].topAccessibilityLabel == "最推し！、テーマカラー、ミナト、予定 0 件")
     }
 
+    @Test("ラベルの表示の行の読み上げは、1 位の推しだけ先に「最推し」を読む")
+    func labeledAccessibilityLabels() {
+        let content = makeContent([event("5th LIVE", oshi: lumina, day: DomainFixtures.day(2026, 10, 25))])
+        #expect(content.rows[0].labeledAccessibilityLabel == "最推し、LUMINA、5th LIVE、10月25日 日曜日、あと 7 日")
+        #expect(content.rows[1].labeledAccessibilityLabel == content.rows[1].accessibilityLabel)
+        let english = makeContent([], locale: DomainFixtures.english)
+        #expect(english.rows[0].labeledAccessibilityLabel == "Top oshi, LUMINA, 0 events")
+    }
+
     @Test("英語では、日付・件数・残り日数・読み上げの区切りも英語の書き方になる")
     func textsInEnglish() {
         let content = makeContent(

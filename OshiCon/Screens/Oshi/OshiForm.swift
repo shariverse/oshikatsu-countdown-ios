@@ -5,18 +5,26 @@
 
 import Foundation
 
-/// 推しの登録・編集の入力と、その規則（画面から切り離してテストする）。
+/// 推しの登録・編集の入力（名前・推し色・ラベル）と、その規則（画面から切り離してテストする）。
 ///
 /// 名前は打っている途中では切らない。日本語の変換中（確定前の文字）を上限で切ると、変換が壊れるため。
 /// 上限を超えたら文字数を赤く出して（`InputLengthFooter`）保存できないようにし、削ってもらう。
 nonisolated struct OshiForm: Equatable, Sendable {
     var name: String
     var color: OshiColor
+    /// 付けるラベル。「保存」で推しと一緒に保存する（ラベルを選ぶシートの「完了」では、まだ保存しない）。
+    var labelIDs: Set<OshiLabel.ID>
 
     /// 新しく登録するときは `oshi` に nil を渡す。
     init(oshi: Oshi?) {
         name = oshi?.name ?? ""
         color = oshi?.color ?? .defaultColor
+        labelIDs = oshi?.labelIDs ?? []
+    }
+
+    /// 付けたラベル。`labels`（ラベルの並びの順）のうち付けたもの。削除されたラベルは出さない。
+    func attachedLabels(in labels: [OshiLabel]) -> [OshiLabel] {
+        labels.filter { labelIDs.contains($0.id) }
     }
 
     /// 名前の文字数（空白を潰した後の、見た目の 1 文字の数）。

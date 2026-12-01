@@ -24,6 +24,8 @@ struct EventEditorScreen: View {
     @Environment(\.appTheme) private var theme
     @Query(sort: OshiConStore.oshiOrder)
     private var storedOshis: [StoredOshi]
+    @Query(sort: OshiConStore.labelOrder)
+    private var storedLabels: [StoredOshiLabel]
     /// 入力。開いたときの推しの一覧と今日から作る。
     @State private var form: EventForm?
     /// 新しく追加するときの id。保存に失敗してやり直しても同じ予定として保存する。
@@ -37,7 +39,12 @@ struct EventEditorScreen: View {
         NavigationStack {
             Group {
                 if let form = Binding($form) {
-                    EventFormFields(form: form, oshis: storedOshis.map(OshiConStore.oshi(from:)), onboarding: onboarding)
+                    EventFormFields(
+                        form: form,
+                        oshis: storedOshis.map(OshiConStore.oshi(from:)),
+                        labels: storedLabels.map(OshiConStore.label(from:)),
+                        onboarding: onboarding
+                    )
                 }
             }
             .navigationTitle(onboarding?.title ?? (event == nil ? String(localized: "予定を追加") : String(localized: "予定を編集")))
@@ -113,6 +120,8 @@ struct EventEditorScreen: View {
 private struct EventFormFields: View {
     @Binding var form: EventForm
     let oshis: [Oshi]
+    /// ラベル（ラベルの並びの順）。推しの選択肢をラベルの見出しで区切る。
+    let labels: [OshiLabel]
     let onboarding: OnboardingStep?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -126,14 +135,7 @@ private struct EventFormFields: View {
                 OnboardingHeading(step: onboarding)
             }
             Section {
-                Picker("推し", selection: $form.oshiID) {
-                    Text("推しなし")
-                        .tag(Oshi.ID?.none)
-                    ForEach(oshis) { oshi in
-                        Text(oshi.name)
-                            .tag(Oshi.ID?.some(oshi.id))
-                    }
-                }
+                oshiPicker
             }
             .themeRowBackground()
             Section("種類") {
@@ -186,6 +188,72 @@ private struct EventFormFields: View {
         }
         .scrollContentBackground(.hidden)
         .background(theme.palette.background.color)
+    }
+
+    /// 推しの選択肢。ラベルが付いた推しがいれば、ラベルの見出し（ラベルの並びの順。最後に「ラベルなし」）で区切ったメニューにする。
+    /// ラベルを複数付けた推しはそれぞれの見出しに出て、どちらにもチェックが付く（`Picker` は同じ値の項目の 1 つにしかチェックを付けないので、
+    /// 項目を `Toggle` にする）。ラベルが付いた推しがいなければ、今までどおり推しの並びの `Picker`。
+    @ViewBuilder private var oshiPicker: some View {
+        let sections = OshiLabelSections(oshis: oshis, labels: labels)
+        if sections.hasLabeledSections {
+            Menu {
+                Section {
+                    Toggle("推しなし", isOn: isSelected(nil))
+                }
+                ForEach(sections.sections) { section in
+                    Section(section.label?.name ?? String(localized: "ラベルなし")) {
+                        ForEach(section.oshis) { oshi in
+                            Toggle(oshi.name, isOn: isSelected(oshi.id))
+                        }
+                    }
+                }
+            } label: {
+                LabeledContent {
+                    // ラベルの無いときの `Picker` と同じく、選んだ値はシステムの書体で出す
+                    HStack(spacing: 4) {
+                        Text(selectedOshiName)
+                            .font(.body)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.footnote.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(theme.palette.brand.color)
+                } label: {
+                    Text("推し")
+                        .foregroundStyle(theme.palette.onSurface.color)
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("推し"))
+            .accessibilityValue(Text(selectedOshiName))
+            .accessibilityIdentifier("eventEditor.oshi")
+        } else {
+            Picker("推し", selection: $form.oshiID) {
+                Text("推しなし")
+                    .tag(Oshi.ID?.none)
+                ForEach(oshis) { oshi in
+                    Text(oshi.name)
+                        .tag(Oshi.ID?.some(oshi.id))
+                }
+            }
+            .accessibilityIdentifier("eventEditor.oshi")
+        }
+    }
+
+    /// 選んでいる推しの名前。推しなしは「推しなし」。
+    private var selectedOshiName: String {
+        oshis.first { $0.id == form.oshiID }?.name ?? String(localized: "推しなし")
+    }
+
+    /// メニューの項目のチェック。押すとその推しを選ぶ（選んでいる項目をもう一度押しても外さない）。
+    private func isSelected(_ oshiID: Oshi.ID?) -> Binding<Bool> {
+        Binding {
+            form.oshiID == oshiID
+        } set: { isOn in
+            if isOn {
+                form.oshiID = oshiID
+            }
+        }
     }
 
     /// 開始時刻。決まっていなければ「未定」で、押すと 18:00 から選べるようにする。消すボタンで時刻なしに戻す。
