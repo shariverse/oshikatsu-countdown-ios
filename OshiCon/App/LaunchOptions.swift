@@ -310,6 +310,10 @@ nonisolated enum AppStorageKey {
     static let appearanceCardTransparency = "appearanceCardTransparency"
     /// 着せ替え: ホームの予定の一覧のカードも透かす（既定は OFF。`AppearanceCardStyle`）。
     static let appearanceCardListTranslucent = "appearanceCardListTranslucent"
+    /// 着せ替え: 作ったステッカーの棚（`ShelfSticker` の配列の JSON。`StickerSettingsCoding`。既定は空）。
+    static let appearanceStickerShelf = "appearanceStickerShelf"
+    /// 着せ替え: ステッカーの置き方（画面 × 共通・推しごとの、置いたステッカーの JSON。`StickerSettingsCoding`。既定は空）。
+    static let appearanceStickerPlacements = "appearanceStickerPlacements"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {
