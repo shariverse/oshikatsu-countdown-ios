@@ -172,26 +172,33 @@ struct HomeScreen: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
+                    // 絞り込みの帯は列の外に置き、画面の幅いっぱいまで左右にスクロールさせる（はじめの位置は列にそろえる）
                     if !content.oshis.isEmpty {
-                        OshiFilterBar(oshis: content.oshis, labels: content.labels, selection: $filter, caption: content.filterCaption)
+                        OshiFilterBar(
+                            oshis: content.oshis,
+                            labels: content.labels,
+                            selection: $filter,
+                            caption: content.filterCaption,
+                            column: .home
+                        )
                     }
-                    if let message = filteredEmptyMessage(content.emptyState) {
-                        Text(message)
-                            .foregroundStyle(theme.palette.onSurfaceVariant.color)
-                            .appearanceTextPlate()
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 40)
-                    } else {
-                        sections(content)
+                    VStack(alignment: .leading, spacing: 24) {
+                        if let message = filteredEmptyMessage(content.emptyState) {
+                            Text(message)
+                                .foregroundStyle(theme.palette.onSurfaceVariant.color)
+                                .appearanceTextPlate()
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 40)
+                        } else {
+                            sections(content)
+                        }
                     }
+                    // 広い画面でも読みやすい幅に収める
+                    .homeColumn()
                 }
-                .padding(.horizontal)
                 .padding(.vertical, 8)
                 // 予定が増える・消える・絞り込みやピン留めで入れ替わるときに、カードと行を短く出入りさせる
                 .animation(AppMotion.animation(for: cardMotion), value: content)
-                // 広い画面でも読みやすい幅に収める
-                .frame(maxWidth: 720)
-                .frame(maxWidth: .infinity)
             }
         }
     }
