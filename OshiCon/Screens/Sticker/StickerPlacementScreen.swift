@@ -12,7 +12,7 @@ import SwiftUI
 /// - 中身（カード）は薄く出し、ステッカーが後ろに隠れる所が分かるようにする（目の印で消せる）
 /// - ホームの上の端は、時刻の表示のための覆いで暗くなることを斜線で示す。予定の詳細の上の写真の帯は、ステッカーが映らないので斜線で示して置けない。
 ///   予定の詳細で地が見えるのは中身のカードの下なので、そこを点線で示す
-/// - 下（予定の詳細では上）の棚から足す。白いふち・影は選んだ 1 枚に効く。元に戻す・やり直し
+/// - 下（予定の詳細では上）の棚から足す。棚の「作る」で作る画面を開き、「保存して置く」で作ったステッカーを足す。白いふち・影は選んだ 1 枚に効く。元に戻す・やり直し
 /// - 「完了」で、変えた行き先だけを保存する。「キャンセル」では何も変えない
 /// - Plus でない人も置いて保存できる（「試着中」の札。映るのは見本と全画面の試着だけ）
 struct StickerPlacementScreen: View {
@@ -20,8 +20,6 @@ struct StickerPlacementScreen: View {
     let oshis: [Oshi]
     /// 棚のステッカーを押して開いたときは、そのステッカー（開いたらすぐ足す）。
     let addingSticker: ShelfSticker?
-    /// 棚の「作る」を押したとき。nil なら「作る」を出さない。
-    var onMake: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppearanceStore.self) private var store
@@ -38,6 +36,8 @@ struct StickerPlacementScreen: View {
     /// 予定の詳細の中身のカードの下端（画面の座標）。
     @State private var detailCardBottom: CGFloat?
     @State private var hasAddedInitialSticker = false
+    /// 棚の「作る」で、作る画面を開く。
+    @State private var isMaking = false
 
     /// 画面の下（予定の詳細では上）に出す短い案内。
     enum Toast: Equatable {
@@ -45,16 +45,9 @@ struct StickerPlacementScreen: View {
         case gestureHint
     }
 
-    init(
-        settings: AppearanceSettings,
-        target: StickerPlacementTarget,
-        oshis: [Oshi],
-        addingSticker: ShelfSticker? = nil,
-        onMake: (() -> Void)? = nil
-    ) {
+    init(settings: AppearanceSettings, target: StickerPlacementTarget, oshis: [Oshi], addingSticker: ShelfSticker? = nil) {
         self.oshis = oshis
         self.addingSticker = addingSticker
-        self.onMake = onMake
         _draft = State(initialValue: StickerPlacementDraft(settings: settings, target: target))
     }
 
@@ -124,6 +117,12 @@ struct StickerPlacementScreen: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: toast)
         .sensoryFeedback(.selection, trigger: draft.stickers.count)
         .onAppear(perform: addInitialSticker)
+        // 「保存して置く」で作ったステッカーは、今の行き先に足す
+        .stickerMaker(isPresented: $isMaking) { sticker, place in
+            if place {
+                add(sticker)
+            }
+        }
         .task(id: toast) {
             guard toast != nil else {
                 return
@@ -252,7 +251,7 @@ struct StickerPlacementScreen: View {
         StickerPlacementPanel(
             draft: $draft,
             shelf: store.stickerShelf,
-            onMake: onMake,
+            onMake: store.settings.isStickerShelfFull ? nil : { isMaking = true },
             onAdd: add
         )
     }

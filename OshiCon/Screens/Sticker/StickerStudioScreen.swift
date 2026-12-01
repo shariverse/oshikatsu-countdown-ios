@@ -21,6 +21,8 @@ struct StickerStudioScreen: View {
     @State private var screen = StickerScreen.home
     /// 開いている置く画面。
     @State private var placing: Placing?
+    /// 「作る」で、作る画面を開く。
+    @State private var isMaking = false
 
     /// 開く置く画面。
     struct Placing: Identifiable {
@@ -53,8 +55,9 @@ struct StickerStudioScreen: View {
                         .accessibilityIdentifier("stickerStudio.oshi")
                     }
                     StickerShelfTab(oshiID: oshiID) { sticker in
-                        let target = StickerPlacementTarget(screen: screen, scope: StickerScope(oshiID: oshiID))
-                        placing = Placing(target: target, adding: sticker)
+                        place(sticker)
+                    } onMake: {
+                        isMaking = true
                     }
                 }
                 .padding()
@@ -70,9 +73,26 @@ struct StickerStudioScreen: View {
                 }
             }
         }
+        // 「保存して置く」で、作ったステッカーを足して置く画面を開く
+        .stickerMaker(isPresented: $isMaking) { sticker, place in
+            if place {
+                Task {
+                    // 作る画面が閉じきってから開く
+                    try? await Task.sleep(for: .milliseconds(450))
+                    self.place(sticker)
+                }
+            }
+        }
         .fullScreenCover(item: $placing) { placing in
             StickerPlacementScreen(settings: store.settings, target: placing.target, oshis: oshis, addingSticker: placing.adding)
         }
+    }
+}
+
+extension StickerStudioScreen {
+    /// 今の行き先の置く画面を開く。`sticker` を渡したら、開いたらすぐ足す。
+    private func place(_ sticker: ShelfSticker?) {
+        placing = Placing(target: StickerPlacementTarget(screen: screen, scope: StickerScope(oshiID: oshiID)), adding: sticker)
     }
 }
 
