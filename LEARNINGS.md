@@ -71,6 +71,9 @@
 
 ## 古い OS（iOS 17・18）
 
+- iOS 17 の SwiftData は、削除を含む保存に失敗した後の `context.rollback()` で止まる（`EXC_BREAKPOINT`。#382）。書き込める設定のストアでも、ファイルに書けない・削除の規則（`.deny`）などで保存に失敗すると止まる。読み取り専用（`allowsSave: false`）のストアでは、保存せずに取り消しても止まる。18.6・26.5 では止まらない。
+  `UndoManager` の `undo()` で戻すと止まらないが、関係（予定の推し）が戻らない。別の context だけで消すと、元の context には消えたことが届かず、残ったモデルを読むと止まる。
+  iOS 17 では「別の context で消して保存できてから、元の context でも同じモデルを消して保存する」と止まらない（ストアに無い行を消す保存は通る）。ただし iOS 18 からは、この形だと元の context の保存で `backing data could no longer be found` で止まるので、iOS 17 だけに使う（`OshiConStore.deleteAndSave`）（2026-12-01）
 - CI の Build は iOS 26 の Simulator でしか流れないので、iOS 17・18 でだけ起きる不具合に気づけない。1.2.0 から、iOS 17 では起動した直後に dyld が止めていた（#330）。Xcode 26.6 の SDK が `ActivityStyle` を `@available(iOS 16.1, *)` と宣言している（実際は iOS 18 から）ため、`#available(iOS 26.0, *)` の中で `.standard` を使っても強いリンクになる。ActivityKit を `-weak_framework` にして直した。新しい OS の API を使ったら、iOS 17.5 の Simulator（`xcodebuild -downloadPlatform iOS -buildVersion 17.5`）で起動を確かめ、`xcrun nm -m` で `(undefined) external`（weak でない）の記号に古い OS に無いものが無いかを見る（2026-11-26）
 - iOS 17・18 の iPad の縦向きでは、`NavigationSplitView` のサイドバーは右の列に重ねて出て（`UISplitViewController` の `oneOverSecondary`）、サイドバーの `List` で選んでも閉じない。
   閉じないまま右の列の行を押すと、最初のひと押しはサイドバーを閉じるだけになる（#339。iOS 26 の iPad は縦向きでも並べて出すか自分で閉じるので起きない）。
