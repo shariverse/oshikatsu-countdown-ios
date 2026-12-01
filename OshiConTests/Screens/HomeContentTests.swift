@@ -209,3 +209,110 @@ struct HomeContentTests {
         #expect(item.supportingText == "10月25日(日) · 推しなし")
     }
 }
+
+/// ホームのラベルの絞り込み。
+struct HomeContentLabelTests {
+    private let stage = OshiLabel(name: "舞台")
+    private let stream = OshiLabel(name: "配信")
+    private let unused = OshiLabel(name: "誰もいない")
+    private let today = DomainFixtures.day(2026, 12, 1)
+    private let minato: Oshi
+    private let ren: Oshi
+    private let lumina = Oshi(name: "LUMINA", color: .pink)
+
+    init() {
+        minato = Oshi(name: "ミナト", color: .navy, labelIDs: [stage.id])
+        ren = Oshi(name: "レン", color: .purple, labelIDs: [stage.id, stream.id])
+    }
+
+    private var oshis: [Oshi] {
+        [lumina, minato, ren]
+    }
+
+    private func event(_ title: String, oshi: Oshi?, days: Int, isPinned: Bool = false) -> OshiEvent {
+        OshiEvent(
+            oshiID: oshi?.id,
+            kind: .live,
+            title: title,
+            day: today.adding(days: days),
+            isPinned: isPinned,
+            createdAt: DomainFixtures.date(2026, 11, 1)
+        )
+    }
+
+    private var events: [OshiEvent] {
+        [
+            event("ドーム", oshi: lumina, days: 12, isPinned: true),
+            event("ミナトの誕生日", oshi: minato, days: 3),
+            event("大千秋楽", oshi: ren, days: 18),
+            event("遠征の宿", oshi: nil, days: 6)
+        ]
+    }
+
+    private func content(
+        _ filter: OshiEventFilter,
+        events: [OshiEvent]? = nil,
+        oshis: [Oshi]? = nil,
+        locale: Locale = DomainFixtures.japanese
+    ) -> HomeContent {
+        HomeContent(
+            events: events ?? self.events,
+            oshis: oshis ?? self.oshis,
+            labels: [stage, stream, unused],
+            filter: filter,
+            showsPastEvents: false,
+            today: today,
+            locale: locale
+        )
+    }
+
+    @Test("絞り込みに出すラベルは、推しが付いたものだけ。並びはラベルの並びのまま")
+    func filterLabels() {
+        #expect(content(.all).labels == [stage, stream])
+        #expect(HomeContent.filterLabels([stream, unused, stage], oshis: oshis) == [stream, stage])
+        #expect(HomeContent.filterLabels([stage], oshis: [lumina]).isEmpty)
+    }
+
+    @Test("ラベルを選ぶと、そのラベルの推しの予定をまとめて出し、先頭もその中から選ぶ。推しなしの予定は出さない")
+    func filterByLabel() {
+        let filtered = content(.label(stage.id))
+        #expect(filtered.filter == .label(stage.id))
+        #expect(filtered.featured?.event.title == "ミナトの誕生日")
+        #expect(filtered.upcoming.map(\.event.title) == ["ミナトの誕生日", "大千秋楽"])
+        #expect(filtered.emptyState == nil)
+        #expect(filtered.filterCaption == "ミナト・レン の予定")
+        // 画面の推しは決めない（着せ替えの背景は共通の写真）
+        #expect(filtered.selectedOshiID == nil)
+    }
+
+    @Test("推しで絞り込んだとき・すべてのときは、添え書きを出さない")
+    func noCaptionOutsideLabels() {
+        #expect(content(.all).filterCaption == nil)
+        #expect(content(.oshi(minato.id)).filterCaption == nil)
+        #expect(content(.oshi(minato.id)).selectedOshiID == minato.id)
+    }
+
+    @Test("選んでいたラベルが消えたとき・ラベルの推しがいなくなったときは、すべてに戻す")
+    func removedLabelFallsBackToAll() {
+        let deleted = content(.label(OshiLabel(name: "消したラベル").id))
+        #expect(deleted.filter == .all)
+        #expect(deleted.upcoming.count == 4)
+        #expect(content(.label(unused.id)).filter == .all)
+        let detached = content(.label(stream.id), oshis: [lumina, minato, Oshi(id: ren.id, name: "レン", color: .purple)])
+        #expect(detached.filter == .all)
+        #expect(detached.filterCaption == nil)
+    }
+
+    @Test("選んだラベルの推しの予定が無ければ、ラベルの案内を出す")
+    func emptyLabel() {
+        let filtered = content(.label(stream.id), events: [event("ドーム", oshi: lumina, days: 12)])
+        #expect(filtered.emptyState == .noEventsForLabel)
+        #expect(filtered.featured == nil)
+        #expect(content(.oshi(ren.id), events: [event("ドーム", oshi: lumina, days: 12)]).emptyState == .noEventsForOshi)
+    }
+
+    @Test("英語では、添え書きの名前の区切りと文も英語になる")
+    func captionInEnglish() {
+        #expect(content(.label(stage.id), locale: DomainFixtures.english).filterCaption == "Events for ミナト, レン")
+    }
+}

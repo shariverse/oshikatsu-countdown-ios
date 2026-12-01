@@ -76,6 +76,23 @@ struct OshiEventFilterTests {
         #expect(titles(.label(empty.id)).isEmpty)
     }
 
+    @Test("推しで絞り込んでいるときだけ、画面の推しを決める（ラベルのときは決めない）")
+    func selectedOshiID() {
+        #expect(OshiEventFilter.all.selectedOshiID == nil)
+        #expect(OshiEventFilter.oshi(haru.id).selectedOshiID == haru.id)
+        #expect(OshiEventFilter.label(lumina.id).selectedOshiID == nil)
+    }
+
+    @Test("予定の追加で選んでおく推しは、推しならその推し、ラベルならそのラベルの並びのいちばん上の推し")
+    func preselectedOshiID() {
+        #expect(OshiEventFilter.all.preselectedOshiID(oshis: oshis) == nil)
+        #expect(OshiEventFilter.oshi(sora.id).preselectedOshiID(oshis: oshis) == sora.id)
+        #expect(OshiEventFilter.label(lumina.id).preselectedOshiID(oshis: oshis) == minato.id)
+        // 推しの並びが変わると、いちばん上の推しも変わる
+        #expect(OshiEventFilter.label(lumina.id).preselectedOshiID(oshis: [sora, haru, minato]) == haru.id)
+        #expect(OshiEventFilter.label(empty.id).preselectedOshiID(oshis: oshis) == nil)
+    }
+
     @Test("選んでいた推し・ラベルが削除されたら、すべてに戻す")
     func validated() {
         #expect(OshiEventFilter.all.validated(oshis: oshis, labels: labels) == .all)
