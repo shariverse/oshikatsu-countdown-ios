@@ -137,8 +137,9 @@ struct OshiConStoreFileTests {
             #expect(throws: (any Error).self) {
                 try readOnly.save(Oshi(id: minato.id, name: "ミナト", labelIDs: [unit.id]), now: .now)
             }
-            // ラベルの削除は確かめない。iOS 17 の SwiftData は、削除を含む保存に失敗した後の取り消し（`rollback()`）で止まる
-            // （推し・予定の削除も同じ。ラベルに限らない）ため、iOS 17 の Simulator でテストが落ちる
+            #expect(throws: (any Error).self) {
+                try readOnly.deleteLabel(id: unit.id)
+            }
             #expect(!readOnly.context.hasChanges)
         }
         let reopened = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
