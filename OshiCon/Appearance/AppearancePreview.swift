@@ -94,6 +94,8 @@ nonisolated enum AppearancePreview {
 
     /// 見本のホームと予定の詳細を組む大きさ（pt）。iPhone の縦の画面（背景の写真の枠と同じ約 9:19.5）。これを縮めて見せる。
     static let canvasSize = CGSize(width: 390, height: (390 / PhotoCrop.backgroundAspectRatio).rounded())
+    /// 見本のホームと予定の詳細の枠の角の丸み（pt。縮める前の大きさで数える）。見本を小さく見せても、端末の角のような形を保つ。
+    static let canvasCornerRadius: CGFloat = 52
     /// 見本のホームと予定の詳細の上の、ステータスバーの分の余白（pt。縮める前の大きさで数える）。
     static let canvasTopInset: CGFloat = 54
     /// 見本に出す「これからの予定」の行の数。
@@ -150,7 +152,7 @@ nonisolated enum AppearancePreview {
 
     /// 見本に出すホームの中身。登録した予定から先頭の予定が決まればそれを、決まらない（予定が無い・終わった予定だけ）なら見本の推しと予定を出す。
     ///
-    /// `selectedOshiID` は、着せ替えの画面の「背景」で選んでいる推し（共通なら nil）。登録した推しなら、ホームの見本をその推しで絞り込む。
+    /// `selectedOshiID` は、着せ替えの画面の推しの帯で選んでいる推し（「すべて」なら nil）。登録した推しなら、ホームの見本をその推しで絞り込む。
     /// その推しに先頭の予定が無ければ、見本の先頭の予定（ピン留めのライブ）をその推しの予定として出す（その推しの背景の写真を、予定の詳細とシェアのカードの見本でも見せる）。
     static func content(
         events: [OshiEvent],

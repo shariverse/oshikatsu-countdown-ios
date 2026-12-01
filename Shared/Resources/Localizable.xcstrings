@@ -17980,21 +17980,429 @@
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Pakai Foto sebagai Latar" } }
       }
     },
-    "推しごとに選べます" : {
-      "comment" : "着せ替えの画面の「背景」のタブ。背景の写真の切り替えの下に添える（写真は共通と推しごとに選べる）",
+    "着せ替える推し" : {
+      "comment" : "着せ替えの画面の推しの帯の名前（読み上げ）と、iPad・横向きで帯の上に添える見出し。どの推しの着せ替えを変えるかを選ぶ",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can pick one for each oshi" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しごとに選べます" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "可以为每位本命分别选择" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "可以為每位我推分別選擇" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애마다 고를 수 있어요" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Vous pouvez en choisir une par oshi" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Für jedes Oshi einzeln wählbar" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Puedes elegir una para cada oshi" } },
-        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Você pode escolher uma para cada oshi" } },
-        "it" : { "stringUnit" : { "state" : "translated", "value" : "Puoi sceglierne una per ogni oshi" } },
-        "th" : { "stringUnit" : { "state" : "translated", "value" : "เลือกแยกให้แต่ละโอชิได้" } },
-        "id" : { "stringUnit" : { "state" : "translated", "value" : "Bisa dipilih untuk tiap oshi" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Oshi to customize" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "着せ替える推し" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "要换装的本命" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "要換裝的我推" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "꾸밀 최애" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Oshi à personnaliser" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Oshi zum Gestalten" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Oshi que personalizar" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Oshi para personalizar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Oshi da personalizzare" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "โอชิที่จะตกแต่ง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Oshi yang diganti tampilannya" } }
+      }
+    },
+    "推しの着せ替えあり" : {
+      "comment" : "着せ替えの画面の推しの帯。その推しだけの着せ替え（推しの背景の写真など）がある推しの読み上げの値",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Has own look" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "推しの着せ替えあり" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "有本命专属换装" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "有我推專屬換裝" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최애 꾸미기 있음" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Personnalisation propre" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Eigene Gestaltung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Con personalización propia" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Com personalização própria" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Con personalizzazione propria" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "มีการตกแต่งของโอชิ" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Ada tampilan khusus oshi" } }
+      }
+    },
+    "共通の着せ替えあり" : {
+      "comment" : "着せ替えの画面の推しの帯。「すべて」に共通の着せ替え（共通の背景の写真など）があるときの読み上げの値",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Has default look" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "共通の着せ替えあり" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "有通用换装" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "有通用換裝" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공통 꾸미기 있음" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Personnalisation par défaut" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standardgestaltung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Con personalización general" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Com personalização geral" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Con personalizzazione generale" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "มีการตกแต่งทั่วไป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Ada tampilan umum" } }
+      }
+    },
+    "効く画面" : {
+      "comment" : "着せ替えの画面のタブの下の札の読み上げの名前。そのタブの設定が効く画面（ホーム・予定の詳細・シェア・ホーム画面）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applies to" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "効く画面" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "生效的画面" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "生效的畫面" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "적용되는 화면" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "S'applique à" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gilt für" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se aplica a" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Aplica-se a" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Si applica a" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "หน้าที่มีผล" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Berlaku di" } }
+      }
+    },
+    "ホーム画面" : {
+      "comment" : "着せ替えの画面のタブの下の札。アプリアイコンの色が効く、端末のホーム画面",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home Screen" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ホーム画面" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主屏幕" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "主畫面" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "홈 화면" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran d'accueil" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Home-Bildschirm" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla de inicio" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tela de início" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Schermata Home" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "หน้าจอโฮม" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Layar Utama" } }
+      }
+    },
+    "%@の分" : {
+      "comment" : "着せ替えの画面のタブの下の札。推しの帯で選んだ推しの分を変えるタブ（背景）で出す。%@ は推しの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "For %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@の分" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@专属" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%@專屬" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 전용" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Pour %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Für %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Para %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Para %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Per %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "สำหรับ %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Untuk %@" } }
+      }
+    },
+    "共通の分" : {
+      "comment" : "着せ替えの画面のタブの下の札。推しの帯で「すべて」を選んでいるとき、推しごとのタブ（背景）で共通の分を変えることを示す",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "共通の分" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通用" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공통" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Par défaut" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standard" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "General" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Geral" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Generale" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ทั่วไป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Umum" } }
+      }
+    },
+    "全員共通" : {
+      "comment" : "着せ替えの画面のタブの下の札。推しの帯で推しを選んでいても、すべての推しに効くタブ（飾り・カード・アイコン）で出す",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All oshis" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "全員共通" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全员通用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "全員通用" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모두 공통" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Tous les oshis" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Alle Oshis" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Todos los oshis" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Todos os oshis" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Tutti gli oshi" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ใช้กับทุกคน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Semua oshi" } }
+      }
+    },
+    "%@を選んでいても、飾りはすべての推しの画面に効きます" : {
+      "comment" : "着せ替えの画面の「飾り」のタブ。推しの帯で推しを選んでいるときに添える。%@ は推しの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Even with %@ selected, decorations apply to every oshi's screens." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@を選んでいても、飾りはすべての推しの画面に効きます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "即使选择了%@，装饰也会应用到所有本命的画面。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "即使選擇了%@，裝飾也會套用到所有我推的畫面。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 선택 중에도 장식은 모든 최애의 화면에 적용돼요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Même avec %@ sélectionné, les décorations s'appliquent aux écrans de tous les oshis." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch wenn %@ ausgewählt ist, gilt die Deko für die Ansichten aller Oshis." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aunque elijas a %@, los adornos se aplican a las pantallas de todos los oshis." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mesmo com %@ selecionado, os enfeites valem para as telas de todos os oshis." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Anche con %@ selezionato, le decorazioni valgono per le schermate di tutti gli oshi." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้จะเลือก %@ อยู่ ของตกแต่งก็มีผลกับหน้าของโอชิทุกคน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Meski %@ dipilih, hiasan berlaku di layar semua oshi." } }
+      }
+    },
+    "%@を選んでいても、カードの見た目はすべての推しの画面に効きます" : {
+      "comment" : "着せ替えの画面の「カード」のタブ。推しの帯で推しを選んでいるときに添える。%@ は推しの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Even with %@ selected, the card look applies to every oshi's screens." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@を選んでいても、カードの見た目はすべての推しの画面に効きます" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "即使选择了%@，卡片外观也会应用到所有本命的画面。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "即使選擇了%@，卡片外觀也會套用到所有我推的畫面。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 선택 중에도 카드 모양은 모든 최애의 화면에 적용돼요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Même avec %@ sélectionné, le style des cartes s'applique aux écrans de tous les oshis." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch wenn %@ ausgewählt ist, gilt der Kartenstil für die Ansichten aller Oshis." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aunque elijas a %@, el estilo de tarjeta se aplica a las pantallas de todos los oshis." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mesmo com %@ selecionado, o visual do cartão vale para as telas de todos os oshis." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Anche con %@ selezionato, lo stile della scheda vale per le schermate di tutti gli oshi." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้จะเลือก %@ อยู่ รูปแบบการ์ดก็มีผลกับหน้าของโอชิทุกคน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Meski %@ dipilih, tampilan kartu berlaku di layar semua oshi." } }
+      }
+    },
+    "%@を選んでいても、アイコンは全員共通です" : {
+      "comment" : "着せ替えの画面の「アイコン」のタブ。推しの帯で推しを選んでいるときに添える。%@ は推しの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Even with %@ selected, the icon is shared by all oshis." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@を選んでいても、アイコンは全員共通です" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "即使选择了%@，图标也是全员通用的。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "即使選擇了%@，圖示也是全員通用的。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 선택 중에도 아이콘은 모두 공통이에요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Même avec %@ sélectionné, l'icône est la même pour tous les oshis." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auch wenn %@ ausgewählt ist, gilt das Symbol für alle Oshis." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aunque elijas a %@, el icono es el mismo para todos los oshis." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mesmo com %@ selecionado, o ícone é o mesmo para todos os oshis." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Anche con %@ selezionato, l'icona è la stessa per tutti gli oshi." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แม้จะเลือก %@ อยู่ ไอคอนก็ใช้ร่วมกันทุกคน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Meski %@ dipilih, ikon sama untuk semua oshi." } }
+      }
+    },
+    "飾りはシェアのカードに映りません" : {
+      "comment" : "着せ替えの画面。「飾り」のタブでシェアのカードの見本を出しているとき、見本の上に出す案内の見出し",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Decorations don't appear on share cards" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "飾りはシェアのカードに映りません" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "装饰不会显示在分享卡片上" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "裝飾不會顯示在分享卡片上" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "장식은 공유 카드에 나타나지 않아요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les décorations n'apparaissent pas sur les cartes à partager" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Deko erscheint nicht auf Karten zum Teilen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los adornos no aparecen en las tarjetas para compartir" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os enfeites não aparecem nos cartões para compartilhar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Le decorazioni non appaiono nelle schede da condividere" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ของตกแต่งจะไม่แสดงในการ์ดสำหรับแชร์" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Hiasan tidak tampil di kartu untuk dibagikan" } }
+      }
+    },
+    "シェアのカードの地には、背景の写真だけを使います" : {
+      "comment" : "着せ替えの画面。「飾り」のタブでシェアのカードの見本を出しているとき、案内の見出しの下に添える理由",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share cards use only the background photo." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "シェアのカードの地には、背景の写真だけを使います" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享卡片的底图只使用背景照片。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "分享卡片的底圖只使用背景照片。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공유 카드의 바탕에는 배경 사진만 써요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les cartes à partager n'utilisent que la photo de fond." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Karten zum Teilen verwenden nur das Hintergrundfoto." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Las tarjetas para compartir solo usan la foto de fondo." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os cartões para compartilhar usam só a foto de fundo." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Le schede da condividere usano solo la foto di sfondo." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การ์ดสำหรับแชร์ใช้เฉพาะรูปพื้นหลังเท่านั้น" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kartu untuk dibagikan hanya memakai foto latar." } }
+      }
+    },
+    "カードの見た目は予定の詳細に映りません" : {
+      "comment" : "着せ替えの画面。「カード」のタブで予定の詳細の見本を出しているとき、見本の上に出す案内の見出し",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The card look doesn't appear on event details" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カードの見た目は予定の詳細に映りません" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卡片外观不会显示在日程详情中" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "卡片外觀不會顯示在行程詳情中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드 모양은 일정 상세에 나타나지 않아요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le style des cartes n'apparaît pas dans le détail des événements" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Kartenstil erscheint nicht in den Termindetails" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El estilo de tarjeta no aparece en el detalle de los eventos" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O visual do cartão não aparece nos detalhes dos eventos" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lo stile della scheda non appare nei dettagli degli eventi" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปแบบการ์ดจะไม่แสดงในรายละเอียดกิจกรรม" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilan kartu tidak tampil di detail acara" } }
+      }
+    },
+    "カードの見た目はシェアのカードに映りません" : {
+      "comment" : "着せ替えの画面。「カード」のタブでシェアのカードの見本を出しているとき、見本の上に出す案内の見出し",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The card look doesn't appear on share cards" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カードの見た目はシェアのカードに映りません" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卡片外观不会显示在分享卡片上" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "卡片外觀不會顯示在分享卡片上" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드 모양은 공유 카드에 나타나지 않아요" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le style des cartes n'apparaît pas sur les cartes à partager" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Kartenstil erscheint nicht auf Karten zum Teilen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El estilo de tarjeta no aparece en las tarjetas para compartir" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O visual do cartão não aparece nos cartões para compartilhar" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lo stile della scheda non appare nelle schede da condividere" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปแบบการ์ดจะไม่แสดงในการ์ดสำหรับแชร์" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilan kartu tidak tampil di kartu untuk dibagikan" } }
+      }
+    },
+    "カードの見た目が変わるのは、ホームだけです" : {
+      "comment" : "着せ替えの画面。「カード」のタブで予定の詳細かシェアのカードの見本を出しているとき、案内の見出しの下に添える理由",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The card look changes only on Home." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カードの見た目が変わるのは、ホームだけです" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "卡片外观只会在主页改变。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "卡片外觀只會在主頁改變。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드 모양은 홈에서만 바뀌어요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le style des cartes ne change que sur l'accueil." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der Kartenstil ändert sich nur auf Start." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El estilo de tarjeta solo cambia en el inicio." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O visual do cartão muda só no início." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Lo stile della scheda cambia solo nella Home." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปแบบการ์ดจะเปลี่ยนเฉพาะในหน้าหลัก" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Tampilan kartu hanya berubah di Beranda." } }
+      }
+    },
+    "ホームで見る" : {
+      "comment" : "着せ替えの画面。タブの設定が映らない見本の上の案内のボタン。押すとホームの見本にする",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "View on Home" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ホームで見る" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在主页查看" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在主頁查看" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "홈에서 보기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Voir sur l'accueil" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auf Start ansehen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ver en el inicio" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ver no início" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Vedi nella Home" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ดูในหน้าหลัก" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Lihat di Beranda" } }
+      }
+    },
+    "先頭のカード" : {
+      "comment" : "着せ替えの画面の見本の中で、「カード」のタブが変える所（ホームの先頭の予定のカード）を点線で囲み、添える札",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Top card" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "先頭のカード" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首张卡片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "首張卡片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "맨 위 카드" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Carte du haut" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Oberste Karte" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tarjeta principal" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Cartão principal" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Scheda in alto" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การ์ดแรก" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kartu teratas" } }
+      }
+    },
+    "%@の背景" : {
+      "comment" : "着せ替えの画面。推しの帯で選んだ推しの背景の写真の名前（「背景」のタブと、見本の中の点線に添える札）。%@ は推しの名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@'s background" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@の背景" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@的背景" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "%@的背景" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 배경" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fond de %@" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hintergrund von %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fondo de %@" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Fundo de %@" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sfondo di %@" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "พื้นหลังของ %@" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Latar %@" } }
+      }
+    },
+    "共通の背景" : {
+      "comment" : "着せ替えの画面。推しの帯で「すべて」を選んでいるときの背景の写真の名前（「背景」のタブと、見本の中の点線に添える札）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default background" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "共通の背景" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通用背景" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通用背景" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "공통 배경" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fond par défaut" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Standardhintergrund" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fondo general" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Fundo geral" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sfondo generale" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "พื้นหลังทั่วไป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Latar umum" } }
+      }
+    },
+    "背景の写真" : {
+      "comment" : "着せ替えの画面の「背景」のタブ。推しを登録していないときの、背景の写真の名前",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Background photo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "背景の写真" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "背景照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "背景照片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "배경 사진" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Photo de fond" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hintergrundfoto" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Foto de fondo" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Foto de fundo" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Foto di sfondo" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "รูปพื้นหลัง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Foto latar" } }
+      }
+    },
+    "背景を変える" : {
+      "comment" : "着せ替えの画面の見本の読み上げの操作。「背景」のタブを開く（見本の地を押したときと同じ）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change background" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "背景を変える" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更改背景" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "更改背景" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "배경 바꾸기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Changer le fond" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hintergrund ändern" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cambiar el fondo" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mudar o fundo" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Cambia lo sfondo" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เปลี่ยนพื้นหลัง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Ganti latar" } }
+      }
+    },
+    "カードを変える" : {
+      "comment" : "着せ替えの画面のホームの見本の読み上げの操作。「カード」のタブを開く（見本の先頭のカードを押したときと同じ）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change card" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カードを変える" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更改卡片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "更改卡片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "카드 바꾸기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Changer la carte" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Karte ändern" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cambiar la tarjeta" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mudar o cartão" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Cambia la scheda" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "เปลี่ยนการ์ด" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Ganti kartu" } }
+      }
+    },
+    "使用中" : {
+      "comment" : "着せ替えの画面のタブの読み上げの値。そのタブの着せ替えを使っている（タブの右上の点）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "In use" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "使用中" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用中" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "使用中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사용 중" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Utilisé" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "In Verwendung" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "En uso" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Em uso" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "In uso" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "กำลังใช้" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Digunakan" } }
+      }
+    },
+    "ON/OFF と暗幕・ぼかしは全員共通です" : {
+      "comment" : "着せ替えの画面の「背景」のタブ。「背景に写真を敷く」の下に添える（写真は推しごと、ON/OFF と暗幕・ぼかしはすべての推しに効く）",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "On/off, dimming and blur are shared by all oshis." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ON/OFF と暗幕・ぼかしは全員共通です" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开关、遮罩和模糊为全员通用。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "開關、遮罩和模糊為全員通用。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "켜기/끄기와 가림·흐림은 모두 공통이에요." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "L'activation, le voile et le flou sont les mêmes pour tous les oshis." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ein/Aus, Abdunklung und Unschärfe gelten für alle Oshis." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El encendido, el velo y el difuminado son los mismos para todos los oshis." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ligar/desligar, o véu e o desfoque valem para todos os oshis." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Attivazione, velatura e sfocatura valgono per tutti gli oshi." } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "การเปิด/ปิด การเคลือบ และการเบลอ ใช้ร่วมกันทุกคน" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Aktif/nonaktif, lapisan, dan blur berlaku untuk semua oshi." } }
       }
     },
     "共通" : {

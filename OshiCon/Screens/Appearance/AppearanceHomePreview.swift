@@ -42,6 +42,8 @@ struct AppearanceHomePreview: View {
             }
             if let featured = content.featured {
                 FeaturedEventCard(item: featured)
+                    // 着せ替えの画面で、押すと「カード」のタブを開く範囲と、点線で囲む範囲に使う
+                    .anchorPreference(key: AppearancePreviewRegionKey.self, value: .bounds) { [.featuredCard: $0] }
             }
             HomeSection(title: "これからの予定") {
                 ForEach(Array(AppearancePreview.rows(of: content).enumerated()), id: \.element.id) { index, item in
