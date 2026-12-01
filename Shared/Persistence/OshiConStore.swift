@@ -301,8 +301,8 @@ final class OshiConStore {
         return try context.fetch(descriptor).first
     }
 
-    /// `context` の中で `predicate` に合う最初のモデル。
-    private static func first<Model: PersistentModel>(_ predicate: Predicate<Model>, in context: ModelContext) throws -> Model? {
+    /// `context` の中で `predicate` に合う最初のモデル。ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    static func first<Model: PersistentModel>(_ predicate: Predicate<Model>, in context: ModelContext) throws -> Model? {
         var descriptor = FetchDescriptor<Model>(predicate: predicate)
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
@@ -311,7 +311,8 @@ final class OshiConStore {
     /// 削除を保存する。失敗したら投げ、消す前のままにする。
     ///
     /// `models` は受け取った context の中の消すモデルを引いて返す（消さない）。iOS 17 では、渡された context と別の context で呼ぶ。
-    private func deleteAndSave(_ models: (ModelContext) throws -> [any PersistentModel]) throws {
+    /// ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    func deleteAndSave(_ models: (ModelContext) throws -> [any PersistentModel]) throws {
         if #available(iOS 18, *) {
             try performChanges {
                 for model in try models(context) {

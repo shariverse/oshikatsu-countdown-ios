@@ -81,11 +81,11 @@ extension OshiConStore {
 
     /// ラベルを消す。付けていた推しは残る（ラベルが外れるだけ）。見つからなければ何もしない。
     func deleteLabel(id: OshiLabel.ID) throws {
-        guard let stored = try storedLabel(id: id) else {
+        guard try storedLabel(id: id) != nil else {
             return
         }
-        try performChanges {
-            context.delete(stored)
+        try deleteAndSave { context in
+            try Self.first(#Predicate<StoredOshiLabel> { $0.id == id }, in: context).map { [$0] } ?? []
         }
     }
 
