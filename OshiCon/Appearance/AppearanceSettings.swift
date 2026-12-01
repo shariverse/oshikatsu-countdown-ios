@@ -11,7 +11,8 @@ import Foundation
 /// アプリだけの UserDefaults（`AppStorageKey`。`PrivacyInfo.xcprivacy` の CA92.1）に置き、SwiftData のスキーマは変えない。
 /// 背景の写真のファイルは推しの写真と同じ置き場所（`OshiPhotoLibrary`。App Group のコンテナ）に置く。
 /// 背景の写真は、共通の 1 枚（`backgroundPhotoFileName`）と推しごとの写真（`oshiBackgroundPhotoFileNames`）を持つ。どれを敷くかは `AppearanceRendering`。
-/// ステッカーは、作ったものの棚（`stickerShelf`）と、画面 × 共通・推しごとの置き方（`stickerPlacements`）を持つ。画像は `StickerLibrary`（App Group のコンテナ）。
+/// ステッカーは、作ったものの棚（`stickerShelf`）と、画面 × 共通・推しごとの置き方（`stickerPlacements`）と、棚に入れた同梱のステッカー（`addedBundledStickerIDs`）を持つ。
+/// 画像は `StickerLibrary`（App Group のコンテナ）。
 /// Plus が使えなくなっても設定とファイルは残す（描くものは `AppearanceRendering` が決める）。
 nonisolated struct AppearanceSettings: Equatable, Sendable {
     /// 背景の写真をホームと予定の詳細の地に敷く（写真を選んだときだけ効く）。既定は ON。
@@ -37,6 +38,8 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     /// ステッカーの置き方（行き先 → 置いたステッカー。並びが重なり順）。置いていない行き先は入れない。
     /// 棚に無いステッカーは置かない。推しを削除したら、その推しの分を外す（`AppearanceStore.removeStickerPlacements(for:)`）。
     private(set) var stickerPlacements: [StickerPlacementTarget: [PlacedSticker]]
+    /// 棚に入れた同梱のステッカー（`BundledSticker.id`）。棚から消しても残し、入れ直さない。
+    private(set) var addedBundledStickerIDs: Set<String>
 
     init(
         isBackgroundEnabled: Bool = true,
@@ -48,7 +51,8 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         appIconColor: OshiColor = .defaultColor,
         cardStyle: AppearanceCardStyle = .default,
         stickerShelf: [ShelfSticker] = [],
-        stickerPlacements: [StickerPlacementTarget: [PlacedSticker]] = [:]
+        stickerPlacements: [StickerPlacementTarget: [PlacedSticker]] = [:],
+        addedBundledStickerIDs: Set<String> = []
     ) {
         self.isBackgroundEnabled = isBackgroundEnabled
         self.isDecorationEnabled = isDecorationEnabled
@@ -60,6 +64,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         self.cardStyle = cardStyle
         self.stickerShelf = Self.normalizedShelf(stickerShelf)
         self.stickerPlacements = [:]
+        self.addedBundledStickerIDs = addedBundledStickerIDs
         for (target, stickers) in stickerPlacements {
             setStickerPlacements(stickers, for: target)
         }
@@ -105,7 +110,8 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
                 isListTranslucent: defaults.object(forKey: AppStorageKey.appearanceCardListTranslucent) as? Bool ?? false
             ),
             stickerShelf: StickerSettingsCoding.shelf(from: defaults.data(forKey: AppStorageKey.appearanceStickerShelf)),
-            stickerPlacements: StickerSettingsCoding.placements(from: defaults.data(forKey: AppStorageKey.appearanceStickerPlacements))
+            stickerPlacements: StickerSettingsCoding.placements(from: defaults.data(forKey: AppStorageKey.appearanceStickerPlacements)),
+            addedBundledStickerIDs: Set(defaults.stringArray(forKey: AppStorageKey.appearanceBundledStickers) ?? [])
         )
     }
 
@@ -170,7 +176,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         writeStickers(to: defaults)
     }
 
-    /// ステッカーの棚と置き方を書く。どちらも空ならキーを消す。
+    /// ステッカーの棚と置き方と、棚に入れた同梱のステッカーを書く。空ならキーを消す。
     private func writeStickers(to defaults: UserDefaults) {
         if let shelf = StickerSettingsCoding.data(shelf: stickerShelf) {
             defaults.set(shelf, forKey: AppStorageKey.appearanceStickerShelf)
@@ -181,6 +187,11 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
             defaults.set(placements, forKey: AppStorageKey.appearanceStickerPlacements)
         } else {
             defaults.removeObject(forKey: AppStorageKey.appearanceStickerPlacements)
+        }
+        if addedBundledStickerIDs.isEmpty {
+            defaults.removeObject(forKey: AppStorageKey.appearanceBundledStickers)
+        } else {
+            defaults.set(addedBundledStickerIDs.sorted(), forKey: AppStorageKey.appearanceBundledStickers)
         }
     }
 }
@@ -240,6 +251,11 @@ nonisolated extension AppearanceSettings {
             .filter { shelfFileNames.contains($0.fileName) && seen.insert($0.id).inserted }
             .prefix(StickerPlacementRules.maxStickersPerTarget)
         stickerPlacements[target] = kept.isEmpty ? nil : Array(kept)
+    }
+
+    /// 同梱のステッカー `id` を、棚に入れたことにする（棚がいっぱいで入れられなかったときも）。
+    mutating func markBundledStickerAdded(_ id: String) {
+        addedBundledStickerIDs.insert(id)
     }
 
     /// 推し `oshiID` の置き方を、すべての画面から外す（推しを削除したとき）。

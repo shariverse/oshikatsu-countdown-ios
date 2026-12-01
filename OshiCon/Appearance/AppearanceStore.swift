@@ -15,6 +15,7 @@ import Observation
 ///
 /// - 書き出したステッカーは `stickers`（App Group のコンテナの Stickers）に置き、棚と置き方を設定に持つ。棚から消したら置いたものも外し、
 ///   推しを削除したら、その推しの置き方も外す（`OshiEditing.delete(oshiID:)` が呼ぶ）。Plus でなくても作って置いて残せる
+/// - 同梱のステッカー（`BundledSticker`）は、起動したときに、まだ入れていないものを棚に入れる（`addBundledStickers(_:bundle:)`）
 ///
 /// UI テスト・スクリーンショット（メモリ上のストア）では端末の設定を書き換えないよう、別の UserDefaults と一時ディレクトリを使い、
 /// 起動するたびに空にする（`forLaunch()`。ステッカーは背景の写真の一時ディレクトリの中の Stickers）。
@@ -204,6 +205,27 @@ final class AppearanceStore {
             return nil
         }
         return sticker
+    }
+
+    /// 同梱のステッカー（`BundledSticker`）のうち、まだ棚に入れていないものを入れる（起動のたびに呼ぶ。`OshiCon` の init）。
+    /// - 白いふちと影は ON で入れ、`stickers` の順に棚に並ぶよう、後ろから先頭に足す
+    /// - 入れたものは覚え（`AppearanceSettings.addedBundledStickerIDs`）、棚から消しても入れ直さない。あとの版で絵を足したら、その絵だけを入れる
+    /// - 棚がいっぱいで入れられなかったものも、入れたことにする（棚が空いたときに、急に増えないように）
+    /// - 同梱の PNG が読めないものは飛ばし、保存に失敗したらそこでやめる（どちらも入れたことにせず、次の起動でもう一度入れる）
+    func addBundledStickers(_ stickers: [BundledSticker] = BundledSticker.all, bundle: Bundle = .main) async {
+        for sticker in stickers.reversed() where !settings.addedBundledStickerIDs.contains(sticker.id) {
+            guard let pngData = await sticker.shelfPNGData(in: bundle),
+                  // 作っている間に、ほかの呼び出しが入れていたら入れない
+                  !settings.addedBundledStickerIDs.contains(sticker.id) else {
+                continue
+            }
+            do {
+                _ = try await addSticker(pngData: pngData, hasOutline: true, hasShadow: true)
+            } catch {
+                return
+            }
+            update { $0.markBundledStickerAdded(sticker.id) }
+        }
     }
 
     /// 棚からステッカーを消す。置いたものもすべての画面から外し、ファイルを消す。棚に無ければ何もしない。
