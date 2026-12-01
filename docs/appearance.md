@@ -208,10 +208,22 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
 - 設定画面の Plus の行の下に「着せ替え」の行を置き、押すと着せ替えの画面を開く。
   Plus の行と同じく `PlusEntryPolicy.showsEntry(in:)` で出す。1.3.0 から App Store 版でも出す（それまでは開発版と TestFlight だけ。#284）
-- 着せ替えの画面は、**見本の舞台**と**設定のトレー**に分ける（1.4.0 で作り直した。#323）。見本はスクロールする設定の外に置き、どの設定を変えているときも見える。
+- 着せ替えの画面は、**推しの帯**・**見本の舞台**・**設定のトレー**に分ける（1.4.0 で見本の舞台とトレーに作り直し（#323）、1.5.0 で推しの帯と見本のタップを足した（#387）。
+  デザインは 1.5.0 のキャンバスの B0〜B5）。見本はスクロールする設定の外に置き、どの設定を変えているときも見える。
   見本とトレーに場所を空けるため、開いている間はタブバーを隠す
 - バーの右に Plus の案内を置く。Plus でない人には課金画面を開く「Plus で使う」（`openPlusPaywall`）、Plus の人には使えていることの印（「Plus」。読み上げは「Plus をお使いいただけます」）。
   iOS 26 のバーが項目の後ろに敷くガラスの地は外す（自分で地を描くボタンと、押せない印のため）
+
+#### 推しの帯
+
+- どの推しの着せ替えを変えるかを、画面の 1 か所で選ぶ（`AppearanceOshiBand`）。「すべて」（共通。人の記号）と、推しの並びの推し（丸い写真と名前）を横に並べる。推しがいなければ出さない
+- 縦向きの iPhone では見本の上、iPad・横向きでは設定の列のいちばん上（見出し「着せ替える推し」を添える）に置く
+- 選んでいる推しはアクセントの塗りで示す。その推しだけの着せ替えがある推しには右上に点を付ける（`AppearanceSettings.hasOwnAppearance(for:)`。今は背景の写真。「すべて」は共通の背景の写真）
+- 推しごとのタブ（背景・ステッカー）は、選んでいる推しの分を変える。全員共通のタブ（飾り・カード・アイコン）は、推しを選んでいても全員に効く（タブの下の札で示す）
+- 選んでいる推しは見本にも映す（下の「見本の舞台」）。選んでいる推しは着せ替えの画面が持ち（タブを替えても残る）、トレー・見本・全画面の試着に渡す。選んでいた推しが消えたら「すべて」に戻す
+- 背景の写真を読んでいる・取り込んでいる間は、帯を替えられない（選んだときの推しに取り込む）
+- 読み上げはホームの「推しで絞り込む」と同じ形にする（帯の名前は「着せ替える推し」、名前で読むボタン。選んでいる推しは選択中、点のある推しは値に「推しの着せ替えあり」（「すべて」は「共通の着せ替えあり」））。
+  UI テストの口は `appearance.oshi.common`・`appearance.oshi.<推しの並びの番号>`
 
 #### 見本の舞台
 
@@ -222,19 +234,31 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   - シェア: シェアのカード（`ShareCardView`）。背景の写真だけを地に使う（`ShareCardStyle.appearance(_:)`）。暗幕とぼかし・飾りは関わらない
   - ホームと予定の詳細は 390 × 845pt で組み、画面の大きさに合わせて縮める（`AppearancePhoneFrame`）。中の文字は標準の大きさのまま。シェアのカードは 360pt 四方を、収まる大きさに縮める
   - 予定があれば先頭の予定を、無ければ見本の推しと予定を出す。予定の詳細とシェアのカードの見本も、ホームの見本の先頭のカードと同じ予定を出す（`AppearancePreview.featuredItem(of:)`）
-  - 「背景」のタブで推しの枠を選んでいるときは、ホームの見本をその推しで絞り込み（絞り込みの選択にも映す）、予定の詳細とシェアのカードの見本にその推しの予定を出す。
-    その推しに予定が無ければ、見本の先頭の予定（ピン留めのライブ）をその推しの予定として出す（`AppearancePreview.content(events:oshis:selectedOshiID:today:now:locale:)`）。共通の枠なら絞り込まない
+  - 推しの帯で推しを選んでいるときは、ホームの見本をその推しで絞り込み（絞り込みの選択にも映す）、予定の詳細とシェアのカードの見本にその推しの予定を出す。
+    その推しに予定が無ければ、見本の先頭の予定（ピン留めのライブ）をその推しの予定として出す（`AppearancePreview.content(events:oshis:selectedOshiID:today:now:locale:)`）。「すべて」なら絞り込まない
   - どの背景の写真を映すかは、実際の画面と同じ規則で見本ごとに決める（ホームは絞り込んでいる推し、予定の詳細とシェアのカードは出す予定の推し。`AppearancePreview.backgroundOshiID(of:content:)`）。
     全画面の試着も同じ
-- 見本を横に並べ、まん中の見本を大きく見せて、となりの見本を薄く小さくのぞかせる（`AppearancePreviewCarousel`）。見本を替えるのは、**横のスワイプ**と、見本の下の**切り替え**（「ホーム」「予定の詳細」「シェア」。`AppearancePreviewSwitcher`）
+- 見本を横に並べ、まん中の見本を大きく見せて、となりの見本を薄く小さくのぞかせる（`AppearancePreviewCarousel`）。見本を替えるのは、**見本の外側の横のスワイプ**と、見本の下の**切り替え**（「ホーム」「予定の詳細」「シェア」。`AppearancePreviewSwitcher`）。
+  見本の上の横のスワイプでは替えない（見本を押す面が指を取る。見本の並びにも、画面を戻す操作にも渡さない）
   - どの見本も、並びの上ではホームの見本と同じ幅にそろえる（どの見本もまん中で止まる）。幅の広いシェアのカードは、その幅からはみ出して描き、となりの見本に重ならないよう、はみ出す幅だけよける
     （`AppearancePreviewLayout.carouselOffset(of:selected:)`。シェアのカードがとなりにのぞくときはカードを右へ、シェアのカードを映しているときはほかの見本を左へ）
   - 速く払っても、となりの見本までで止める
 - 切り替えのとなりに「全画面」を置き、全画面の試着を開く。切り替えと「全画面」が幅に収まらないとき（長い訳・大きな文字・左の細い列）は、「全画面」を記号だけにし、それでも収まらなければ切り替えも記号にする。
   この行の文字は `accessibility1` までしか大きくせず、長押しで大きく表示する
-- 見本は押せず（`allowsHitTesting(false)`）、中の予定や絞り込みは反応しない。読み上げでは 1 つの要素にし、名前で映している見本（「ホームの見本」「予定の詳細の見本」「シェアのカードの見本」）を、
-  値で映しているものを伝える（推しの背景の写真を映しているときは「推しの背景の写真あり」）。シェアのカードの見本は、背景の写真があるかだけを伝える。
-  この要素は、見本の並びそのものではなく、見えている範囲に重ねた透明な面に付ける（並びに付けると、画面の外まで続く並びの幅が要素の大きさになる）
+- 見本の中の予定や絞り込みは反応しない（`allowsHitTesting(false)`）。まん中の見本の上に、見本と同じ範囲で重ねるもの（`AppearancePreviewOverlay`）:
+  - **見本を押す面**: 押した所を変えるタブを開く（先頭のカード → 「カード」、置いたステッカー → 「ステッカー」、それ以外の地 → 「背景」。`AppearancePreviewRegion`）。
+    ステッカーを押したときは、あわせて置く画面（`StickerPlacementScreen`）を開く。行き先は、映している見本の画面（予定の詳細ならその画面、ほかはホーム）× 推しの帯で選んだ推し。
+    先頭のカードの範囲は、ホームの見本が知らせる（`AppearancePreviewRegionKey`。縮めた見本の上の範囲）。置いたステッカーをすべて囲む範囲は、まん中の見本（ホーム・予定の詳細）の地の層が知らせる
+    （`StickerGroundLayer`。見本の並びがまん中の見本にだけ `\.reportsStickerRegion` を入れる）。カードはステッカーより手前なので、カードの範囲を先に見る
+  - **点線**: 今のタブが変える所を点線で囲み、その所の名前の札を添える（`AppearanceEditorTab.highlightedRegion`。背景と飾りは地（見本の縁の少し内側）で札は「ミナトの背景」「共通の背景」「飾り」、カードは先頭のカード（カードの少し外側）で札は「先頭のカード」、
+    ステッカーは置いたステッカーをすべて囲む範囲（少し外側。置いていなければ囲まない）で札は「ミナトのステッカー」「共通のステッカー」（推しを選んでいても、その推しの置き方が無くて共通のステッカーが映っているときは「共通のステッカー」））
+  - **「試着中」の札**: Plus でない人の見本の上の端に置く（アイコンの見本にも）
+  - **効かない見本の案内**: 今のタブの設定が映らない見本（ステッカー・飾り × シェア、カード × 予定の詳細・シェア。`AppearanceEditorTab.notice(for:)`）では、見本を暗い幕（不透明度 0.66。見本が真っ白でも白い文字が 4.5:1 以上）で覆い、
+    タブの記号・見出し（「飾りはシェアのカードに映りません」など）・理由と「ホームで見る」を出す。「ホームで見る」でホームの見本にする。見本が小さくて収まらなければ、理由を外し、それでも収まらなければ見出しも外す
+- 見本は読み上げでは 1 つの要素（見本を押す面）にし、名前で映している見本（「ホームの見本」「予定の詳細の見本」「シェアのカードの見本」）を、
+  値で映しているものを伝える（推しの背景の写真を映しているときは「推しの背景の写真あり」。Plus でない人には先に「試着中」）。シェアのカードの見本は、背景の写真があるかだけを伝える。
+  見本を押してタブを開く操作は、見本の操作「背景を変える」（ホームの見本は「カードを変える」も、ホームと予定の詳細の見本は置く画面を開く「ステッカーを置く」も）にする。
+  この要素は、見本の並びそのものではなく、まん中の見本に重ねた面に付ける（並びに付けると、画面の外まで続く並びの幅が要素の大きさになる）
 - スライダーは動かしている間も、値が変わるたび（5% ごと）に見本に映す。暗幕・ぼかし・飾りの濃さ・量だけが変わったときは写真を読み直さず、
   背景の写真の ON/OFF でも飾りの推しの写真を読み直さない（模様に戻ってちらつかない）
 
@@ -242,25 +266,34 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
 並べ方と見本の大きさは `AppearancePreviewLayout` が、ナビゲーションバーを除いた中身の大きさから決める。
 
-- 幅の狭い画面（縦向きの iPhone、iPad の狭い分割・スライドオーバー）: 見本を上のまん中に大きく置き、その下に設定のトレーを置く。
-  見本の高さは中身の高さの 54%（縦向きの iPhone で、バーを含む画面の高さの 45% 前後。120〜480pt）。いちばん小さい iPhone（SE）でも、トレーに 200pt を残す
-- 幅の広い画面（幅 700pt 以上か、横長で幅 480pt 以上。iPad・横向きの iPhone）: 見本を左の列、設定のトレーを右に並べる。見本は列の高さに収め、幅は 280pt・画面の幅の 40% まで
+- 幅の狭い画面（縦向きの iPhone、iPad の狭い分割・スライドオーバー）: 見本の上に推しの帯、見本を上のまん中に大きく置き、その下に設定のトレーを置く。
+  見本の高さは、推しの帯の高さ（測った高さ。`reservedTopHeight`）を除いた中身の高さの 54%（120〜480pt）。いちばん小さい iPhone（SE）でも、トレーに 200pt を残す
+- 幅の広い画面（幅 700pt 以上か、横長で幅 480pt 以上。iPad・横向きの iPhone）: 見本を左の列、設定のトレーを右に並べる（B5）。見本は列の高さに収め、幅は 280pt・画面の幅の 40% まで。
+  トレーは角の丸い板（26pt）にし、いちばん上に推しの帯を置く。見本は今どおりスマートフォンの縦の画面（iPad の画面そのものではない）
 - アクセシビリティの大きな文字: 見本は隠さず、中身の高さの 30% までに小さくして、行が高くなった設定に場所を譲る。切り替えの行は高くする
 - 回転などで並べ方が変わっても、見本とトレーは作り直さない（`AnyLayout`。スクロールの位置と読んだ写真を保つ）。
   見本の大きさが変わると、横に送る並びのスクロールの位置が前の大きさのまま残るので、新しい並びになってから映している見本へ送り直す
 
 #### 設定のトレー
 
-- カードの地の色の板で、見本の下に置くときは上の角を丸める。上にタブ（`AppearanceEditorTab`）を並べ、その下に選んだタブの設定をスクロールで出す（`AppearanceEditorTray`）。
-  タブを足すとき（「カード」「アイコン」など）は、`AppearanceEditorTab` に case を足し、`AppearanceEditorTray` の `content(of:)` に中身を足す
-- 「背景」のタブ（`AppearanceBackgroundSettings`）: 背景の ON/OFF、写真を選ぶ／変える・写真を外す、暗幕の濃さ（薄い〜濃い）とぼかしの強さ（なし〜強い）のスライダー。
-  写真を選び直したら背景を ON にする。背景が OFF のときもスライダーの値は見せ、押せなくする
-  - 推しがいれば、ON/OFF に「推しごとに選べます」を添え、その下に「共通」と推しの枠（推しの並び）を横に並べる。枠は選んだ写真の小さな見本（無ければ ＋）と名前で、選んでいる枠はアクセントの色の線と太字。
-    写真を選ぶ／変える・外すは、選んでいる枠の写真に効く。写真を読んでいる・取り込んでいる間は枠を替えられない（選んだときの枠に取り込む）
-  - 枠の下に、共通の枠なら「共通の写真は、推しで絞り込んでいないホームと、写真を選んでいない推しの画面に敷きます」、推しの枠なら「この推しで絞り込んだホームと、この推しの予定の詳細・シェアのカードに敷きます。選んでいなければ、共通の写真を敷きます」を添える
-  - 枠の読み上げは、名前と、写真があるか（「背景の写真あり」「背景の写真なし」）。選んでいる枠は選択中として読む
-  - 推しがいなければ枠を出さず、今までどおり共通の写真だけを選ぶ
-  - 選んでいる枠は着せ替えの画面が持ち（タブを替えても残る）、見本と全画面の試着にも渡す。選んでいた推しが消えたら共通に戻す
+- カードの地の色の板で、見本の下に置くときは上の角を丸める。上にタブ（`AppearanceEditorTab`）と、タブの下の札（`AppearanceEditorEffects`）を並べ、その下に選んだタブの設定をスクロールで出す（`AppearanceEditorTray`）
+- タブの並びは「背景・ステッカー・飾り・カード・アイコン」。タブを足すときは、`AppearanceEditorTab` に case を足し、
+  タブごとの決まり（`scope`・`effects`・`notice(for:)`・`highlightedRegion`・`isInUse(settings:oshiID:)`）を書き、`AppearanceEditorTray` の `content(of:)` に中身を足す。
+  推しごとのタブの中身には、推しの帯で選んでいる推し（`editingOshiID`）を渡す
+  - 使っているタブ（背景が ON で写真がある・選んだ推しの画面にステッカーを置いている・飾りが ON・カードを推し色から変えた・アイコンをピンクから変えた）には右上に点を付け、読み上げの値は「使用中」
+  - 推しの帯の点（その推しだけの着せ替えがある）は、その推しの背景の写真か、その推しのステッカーの置き方（ホームか予定の詳細）があるとき（「すべて」は共通の写真か共通の置き方）
+  - とても大きな文字では、タブを記号だけにし、名前は読み上げと長押しの大きな表示で伝える
+- タブの下の札: 効く画面（ホーム・予定の詳細・シェア。アイコンはホーム画面）を記号と名前で並べ、効かない画面は薄くして打ち消し線を引く。右端に、推しごとのタブなら「ミナトの分」（「すべて」なら「共通の分」）、全員共通のタブなら「全員共通」。
+  幅に収まらなければ横に送る。読み上げは 1 つの要素（名前は「効く画面」、値は効く画面とどの推しの分か）。UI テストの口は `appearance.effects`
+  - 全員共通のタブで推しを選んでいるときは、タブの中身のいちばん上に「ミナトを選んでいても、飾りはすべての推しの画面に効きます」などを添える
+- 「背景」のタブ（`AppearanceBackgroundSettings`）: 背景の ON/OFF（「ON/OFF と暗幕・ぼかしは全員共通です」を添える）、推しの帯で選んでいる推しの写真の行、写真を選ぶ／変える・写真を外す、
+  暗幕の濃さ（薄い〜濃い）とぼかしの強さ（なし〜強い）のスライダー。写真を選び直したら背景を ON にする。背景が OFF のときもスライダーの値は見せ、押せなくする
+  - 写真の行は、写真の小さな見本（縦長。無ければ ＋）と名前（「ミナトの背景」・「共通の背景」。推しがいなければ「背景の写真」）。推しがいれば、「すべて」なら「共通の写真は、推しで絞り込んでいないホームと、写真を選んでいない推しの画面に敷きます」、
+    推しなら「この推しで絞り込んだホームと、この推しの予定の詳細・シェアのカードに敷きます。選んでいなければ、共通の写真を敷きます」を添える。読み上げは 1 つの要素で、値は「背景の写真あり」「背景の写真なし」（`appearance.backgroundPhoto`）
+  - 写真を選ぶ／変える・外すは、推しの帯で選んでいる推し（「すべて」なら共通）の写真に効く
+- 「ステッカー」のタブ（`StickerShelfTab`。`OshiCon/Screens/Sticker/`）: 推しの帯で選んだ推しの分の置いた枚数（「ホーム 4 / 10 · 予定の詳細 3 / 10」）と「置き方を変える」、
+  作ったステッカーの棚と「作る」。棚のステッカーを押すと、そのステッカーを足して置く画面を開く。長押しの「棚から削除」は確かめてから消す（置いたものも消える）。
+  置く画面・作る画面は着せ替えの画面（`AppearanceSettingsScreen`）が全画面で開く。効く画面はホームと予定の詳細で、シェアは効かない（札）。仕組みは `docs/sticker.md`
 - 「飾り」のタブ（`AppearanceDecorationSettings`）: 飾りの ON/OFF、形の選択、並べ方の切り替え、濃さ（薄い〜濃い）と量（少なめ〜埋め尽くす）のスライダー、飾りに出す推し。飾りが OFF のときも値は見せ、押せなくする
   - 形の選択（見出し「飾りの形」）: 5 つの形を横に並べる。どれも、飾りに出す推しのうち写真のある先頭の推しの写真をその形にした小さな絵（実際の飾りと同じ描き方）と名前で、写真のある推しがいなければ推し色の 1 色で描く。
     選んでいる形はアクセントの色の線と太字。大きな文字で並びきらなければ横に送る。読み上げは形の名前のボタンで、選んでいる形に「選択中」が付く（`appearance.decorationShape.<形の生の値>`）
@@ -271,7 +304,7 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 - 「カード」のタブ（`AppearanceCardSettings`）: 見た目の 3 つのボタン（小さな見本と名前。選んでいる見た目はアクセントの色の線と太字。大きな文字では縦に並べる）、
   透け具合のスライダー（透けない〜よく透ける）、「一覧のカードも透かす」のスイッチ、注記（「透かしても、文字の後ろは自動で濃くして読みやすさを保ちます」。推しの写真を選んでいるときは「推しの写真の無い予定は、推し色で出します」も）。
   見本は 1 位の推しのうち写真のある推し（いなければ 1 位の推し）の推し色と写真で描く
-  - このタブを開くと、カードの見た目が効くホームの見本にする（予定の詳細・シェアの見本を出していても）
+  - 予定の詳細・シェアの見本を出しているときは、見本の上に効かないことの案内と「ホームで見る」を出す（1.4.0 までは、このタブを開くとホームの見本に替えていた）
 - 「アイコン」のタブ（`AppearanceIconSettings`）: 推し色の 12 色のアイコンを 6 列の格子に並べ（一辺は 64pt まで）、押した色を選ぶ。選んでいる色はアクセントの輪で囲む。下に説明の文を添える。
   読み上げは色の名前（`OshiColor.label`）のボタンで、選んでいる色に「選択中」が付く
   - このタブを開いている間は、見本の舞台（ホーム・予定の詳細・シェア）の代わりに、アイコンの見本（`AppearanceIconPreview`）を同じ場所・同じ大きさに置く（タブを替えてもトレーの高さは変わらない）。
@@ -279,7 +312,7 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     大きさは舞台の大きさから決める（`AppIconPreviewMetrics`）。読み上げでは 1 つの要素（名前は「アイコンの見本」、値は色の名前）
   - アイコンの見本は、アセットカタログのアイコン（`.icon`）をアプリから画像として読めないので、同じ図柄を SwiftUI の図形で描く（`AppIconImage`。ハートは `heart.svg` と同じ形と大きさ）
   - 選んでいるタブは画面（`AppearanceSettingsScreen`）が持ち、トレーには `Binding` で渡す
-- どのタブも、いちばん下に Plus の案内を添える（Plus でない人には試着できること、Plus の人には効いていること）。「アイコン」のタブでは、ホーム画面のアイコンについての文にする。
+- どのタブも、いちばん下に Plus の案内を添える（Plus でない人には試着できることを枠で囲んで、Plus の人には効いていること）。「アイコン」のタブでは、ホーム画面のアイコンについての文にする。
   「カード」のタブでは、ホームのカードについての文にする
 - スライダー（暗幕・ぼかし・飾りの濃さ・量）は同じ部品（`AppearanceSlider`）。値は 5% ずつに丸め、百分率で出す。幅に収まれば 1 行（名前・スライダー・値）にして、トレーの行を低くする。
   収まらないとき（長い訳）は 2 行にして、両端の言葉をスライダーの左右に添える。アクセシビリティの大きな文字では、両端の言葉をスライダーの下に置く
@@ -325,10 +358,14 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 | 試着の規則（見本の種類・大きさ・中身（選んでいる推しでの絞り込み）・見本ごとの推し・読み上げの名前と値・長押しの間の見た目・調整画面で読む画素数・百分率の文字） | `OshiCon/Appearance/AppearancePreview.swift` |
 | 着せ替えの画面の並べ方（見本を上に置く・左に並べる）と、見本を見せる大きさ・シェアのカードをよける幅 | `OshiCon/Appearance/AppearancePreviewLayout.swift`（`AppearancePreviewLayout`） |
 | UI テストから描いているものを読む口 | `OshiCon/Appearance/AppearanceUITestMarker.swift` |
-| 着せ替えの画面（見本の舞台とトレーの並べ方・バーの Plus の案内・全画面の試着を開く） | `OshiCon/Screens/Appearance/AppearanceSettingsScreen.swift` |
+| 着せ替えの画面（推しの帯・見本の舞台とトレーの並べ方・見本を押したときに開くタブ・バーの Plus の案内・全画面の試着を開く） | `OshiCon/Screens/Appearance/AppearanceSettingsScreen.swift` |
+| 推しの帯 | `OshiCon/Screens/Appearance/AppearanceOshiBand.swift`（`AppearanceOshiBand`） |
+| タブごとの決まり（並び・推しごとか全員共通か・効く画面・効かない見本の案内・点線で囲む所・使っているか）と、見本の所（押した所・開くタブ）・推しの帯の点 | `OshiCon/Screens/Appearance/AppearanceEditorTab.swift`（`AppearanceEditorTab`・`AppearanceEditorScope`・`AppearanceEditorEffect`・`AppearanceUnsupportedNotice`・`AppearancePreviewRegion`・`AppearanceSettings.hasOwnAppearance(for:)`） |
+| タブの下の札と、全員共通のタブの注記 | `OshiCon/Screens/Appearance/AppearanceEditorEffects.swift`（`AppearanceEditorEffects`・`AppearanceSharedScopeNote`） |
 | 見本の舞台（見本を横に送る並び・見本の下の切り替えと「全画面」） | `OshiCon/Screens/Appearance/AppearancePreviewStage.swift`（`AppearancePreviewStage`・`AppearancePreviewCarousel`・`AppearancePreviewControls`）・`AppearancePreviewSwitcher.swift` |
+| 見本の上に重ねるもの（見本を押す面と読み上げ・点線と札・「試着中」の札・効かない見本の案内）と、見本の所の範囲を知らせる口 | `OshiCon/Screens/Appearance/AppearancePreviewOverlay.swift`（`AppearancePreviewOverlay`・`AppearancePreviewRegionKey`・`AppearanceTryOnTag`） |
 | 見本（ホーム・予定の詳細・シェアのカード）と、iPhone の縦の画面に縮める枠 | `OshiCon/Screens/Appearance/AppearanceHomePreview.swift`・`AppearanceDetailPreview.swift`・`AppearanceSharePreview.swift`・`AppearancePhoneFrame.swift` |
-| 設定のトレー（タブ）と、「背景」（共通と推しの枠を含む）「飾り」のタブの中身・スライダーの部品 | `OshiCon/Screens/Appearance/AppearanceEditorTray.swift`（`AppearanceEditorTab`・`AppearanceEditorTray`）・`AppearanceBackgroundSettings.swift`・`AppearanceDecorationSettings.swift`・`AppearanceSlider.swift` |
+| 設定のトレー（推しの帯（左右に並べるとき）・タブ・札・Plus の案内）と、「背景」「飾り」のタブの中身・スライダーの部品 | `OshiCon/Screens/Appearance/AppearanceEditorTray.swift`（`AppearanceEditorTray`）・`AppearanceBackgroundSettings.swift`・`AppearanceDecorationSettings.swift`・`AppearanceSlider.swift` |
 | 全画面の試着 | `OshiCon/Screens/Appearance/AppearanceTryOnScreen.swift` |
 | カードの見た目の設定（見た目・透け具合・一覧のカード）・推しの写真が無いときの戻し方・文字の読みやすさの規則（ガラスの黒・写真のグラデーション・一覧のカードの不透明度）・写真の敷き方 | `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardLook`・`AppearanceCardStyle`・`AppearanceCardContrast`・`AppearanceCardPhotoFraming`） |
 | ホームのカードの描き方（Environment `appearanceCardStyle`・`appearanceCardBackdrop`・地を敷いて地の範囲を測る・カードの後ろに地を描き直してぼかす・ガラスの塗り・先頭のカードの地・推しの写真・外の線だけの縁取り・透かした一覧のカードの地） | `OshiCon/Screens/Home/HomeCardAppearance.swift`（`AppearanceCardBackdrop`・`appearanceHomeBackground(rendering:oshis:photos:ignoresSafeArea:)`・`AppearanceCardBackdropView`・`appearanceGlassTint(color:transparency:)`・`FeaturedCardGround`・`AppearanceCardOshiPhoto`・`appearanceCardBorder(_:isSingleLine:)`・`TranslucentListGround`）。使う側は `HomeComponents.swift`（`FeaturedEventCard`・`HomeEventRow`）・`HomeScreen.swift`（`HomeSection`） |
@@ -361,7 +398,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   - `OshiPhotoDecorationSpriteTests`: 形ごとの画像の画素（丸・ハート・星の形の外が透明、缶バッジの推し色の輪とツヤ、チェキの白い枠と推し色のハート、影が下に落ちること）、影の余白と描く範囲、チェキの縦長、ハートと星が枠に収まること
   - `AppearancePreviewTests`: 試着は Plus によらず設定のとおり・実際の画面は Plus でなければ標準、長押しの間は着せ替える前（標準）、見本の種類（並び・切り替えの名前・読み上げの名前）、
     見本の中身と大きさ、予定の詳細とシェアのカードの見本に出す予定、読み上げの値（暗幕の濃さ・ぼかしの強さ・飾りの形・並べ方の名前と濃さ・量の百分率を含む。シェアのカードは背景の写真があるかだけ。全画面の試着の長押しの間は「着せ替える前」）
-  - `AppearancePreviewLayoutTests`: 縦向きの iPhone（SE〜Pro Max）は見本を上に大きく置いて（画面の高さの 45% 前後）トレーに 200pt を残すこと、大きな文字では見本を小さくしてトレーに半分より多く残すこと、
+  - `AppearanceEditorTabTests`: タブの並び、推しごとか全員共通か、効く画面と効かない見本の案内が食い違わないこと、点線で囲む所、押した所と開くタブ（カードはステッカーより手前）、
+    タブの点（背景は推しの写真が無ければ共通の写真、ステッカーは推しの置き方が無ければ共通の置き方で決める）、推しの帯の点（背景の写真とステッカーの置き方）
+  - `AppearancePreviewLayoutTests`: 縦向きの iPhone（SE〜Pro Max）は見本を上に大きく置いて（画面の高さの 45% 前後）トレーに 200pt を残すこと（推しの帯の高さを除いても）、大きな文字では見本を小さくしてトレーに半分より多く残すこと、
     iPad と横向きの iPhone は左右に並べて見本と切り替えの行を高さに、左の列を幅の 4 割に収めること、iPad の狭い分割は上に置くこと、シェアのカードの見本の大きさと、となりの見本をよける幅、測れていない大きさ
   - `AppearanceUITestMarkerTests`: UI テストに見せる値
   - `AppearanceOshiBackgroundTests`: 推しごとの背景の写真の読み書き（不正な項目を読まない・無くなったらキーを消す）、描き分けの規則（推しの写真・共通に戻る・どちらも無い・背景 OFF・Plus でない・置き場所の外を指すファイル名・板と覆い・シェアのカードの地・UI テストの口）、
@@ -383,24 +422,27 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   - `AppearanceUITests`
     - `-plusLocked`: 設定の「着せ替え」の行（`settings.appearance`）→ 「背景」のタブ（`appearance.tab.background`）で写真を選ぶ（`appearance.selectPhoto`。`-useTestPhoto` で生成した画像）→ 縦長の調整（`photoCrop.done`）→
       見本（`appearance.preview` の読み上げの値）に映る → 暗幕とぼかしのスライダー（`appearance.backgroundScrim`・`appearance.backgroundBlur`。背景が OFF なら押せない）・背景の ON/OFF（`appearance.backgroundToggle`）・
-      「飾り」のタブ（`appearance.tab.decoration`）の飾りの ON/OFF（`appearance.decorationToggle`）・写真を変える・外す（`appearance.removePhoto`）→ バーの「Plus で使う」から課金画面を開く（`appearance.openPaywall`）。ホームと詳細は標準のまま
+      「飾り」のタブ（`appearance.tab.decoration`）の飾りの ON/OFF（`appearance.decorationToggle`）・写真を変える・外す（`appearance.removePhoto`）→ バーの「Plus で使う」から課金画面を開く（`appearance.openPaywall`）。ホームと詳細は標準のまま。
+      見本の読み上げの値には「試着中」を添える
     - `-plusUnlocked`: 使えていることを示し（`appearance.plusActive`）、全画面の試着に「Plus で使う」を出さず、ホームと詳細に写真と飾りが効く。背景を OFF にすると飾りだけになる
     - `-plusUnlocked -seedSampleData`: 飾りが OFF のときはスライダーを押せない → 飾りを ON にして、濃さ・量のスライダー（`appearance.decorationOpacity`・`appearance.decorationAmount`）を右へ動かすと、動いた後の値が見本に映る（CI の Simulator ではちょうど端まで届かないことがあるので、端の値は求めず、狙った向きに動いたことと見本の値がスライダーの値と同じことを確かめる） →
       見本の推しの切り替え（`appearance.decorationOshi.<並びの番号>`。スイッチとして見える）で外せる → ホームに飾りが効く。
       スライダーと推しの切り替えを動かすときも、見本が画面の中にあって設定と重ならないことを確かめる
+    - `-plusUnlocked -seedSampleData`: 見本の先頭のカードを押すと「カード」のタブ、地を押すと「背景」のタブが開く。タブの下の札（`appearance.effects`）の値が、そのタブの効く画面とどの推しの分か
     - `-simulateAppStoreDistribution`: App Store 版でも「着せ替え」の行が出る
   - `AppearanceIconUITests`
     - `-plusLocked`: 「アイコン」のタブ（`appearance.tab.icon`）で、上の見本がアイコンの見本（`appearance.icon.preview`。値は色の名前）に替わる → 色（`appearance.icon.<OshiColor の生の値>`）を押すと見本に映るが、
-      ホーム画面のアイコンは `pink` のまま → ほかのタブに戻ると、ホーム・予定の詳細・シェアの見本に戻り、選んだ色は残る
+      ホーム画面のアイコンは `pink` のまま（札は「ホーム画面、全員共通」）→ ほかのタブに戻ると、ホーム・予定の詳細・シェアの見本に戻り、選んだ色は残る
     - `-plusUnlocked`: 色を選ぶとホーム画面のアイコンも替わり、ピンクで戻る
     - メモリ上のストアではシステムの API を呼ばない（`InMemoryAppIconSwitcher`）ので、ホーム画面に出ているアイコンの色は「アイコン」のタブに置く 1pt の口（`appearance.icon.homeScreen`。`OshiColor` の生の値）で確かめる
   - `AppearanceCardUITests`
-    - `-plusUnlocked -seedSampleData`: 予定の詳細の見本を出していても、「カード」のタブ（`appearance.tab.card`）を開くとホームの見本になる → 推し色のときは透け具合（`appearance.cardTransparency`）を押せない →
+    - `-plusUnlocked -seedSampleData`: 予定の詳細の見本で「カード」のタブ（`appearance.tab.card`）を開くと、見本の上に案内（`appearance.preview.notice`）が出て、「ホームで見る」（`appearance.preview.showHome`）でホームの見本になる → 推し色のときは透け具合（`appearance.cardTransparency`）を押せない →
       ガラス（`appearance.cardLook.glass`）にすると見本に映り、透け具合を動かせる → 「一覧のカードも透かす」（`appearance.cardListToggle`）→ ホームに効き（`home.appearance` が `cardGlass,listGlass`）、
       予定の詳細は `standard` のまま → 推しの写真（`appearance.cardLook.oshiPhoto`）にして一覧のカードを戻すと透け具合を押せなくなり、ホームは `cardPhoto`
     - `-plusLocked -seedSampleData`: 見た目を選ぶと見本に映るが、ホームは `standard` のまま
   - `AppearanceTryOnUITests`（`-plusLocked -seedSampleData`）
-    - 見本の切り替え: 下の切り替え（`appearance.previewKind.home`・`.eventDetail`・`.share`）と横のスワイプで見本が替わり（見本の読み上げの名前）、切り替えの選択も付いてくる。選んだ写真が、シェアのカードの見本にも予定の詳細の見本にも映る
+    - 見本の切り替え: 下の切り替え（`appearance.previewKind.home`・`.eventDetail`・`.share`）と見本の外側の横のスワイプ（`swipeOutsidePreview`。見本の左右の余白のまん中から）で見本が替わり（見本の読み上げの名前）、切り替えの選択も付いてくる。
+      見本の上の横のスワイプでは替わらず、着せ替えの画面から戻らない。選んだ写真が、シェアのカードの見本にも予定の詳細の見本にも映る
     - 全画面の試着: 「全画面」（`appearance.fullScreen`）で、映していた見本のまま全画面（`appearance.tryOn.preview`）を出す → 全画面でも切り替えられる
       （`appearance.tryOn.previewKind.*`。全画面の下に着せ替えの画面の要素が残るので、切り替えの identifier を分けている） → 長押しして離すと試着に戻る →
       閉じる（`appearance.tryOn.close`）と、全画面で替えた見本のまま戻る → 全画面の「Plus で使う」（`appearance.tryOn.openPaywall`）は、全画面を閉じてから課金画面を開く。
@@ -414,8 +456,10 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
     - `-plusLocked -seedSampleData`: 形と並べ方を選ぶと見本に映るが、ホームは `standard` のまま
   - スクリーンショット（PR・App Store）は、見本の着せ替え `-sampleAppearance` に `-sampleDecorationShape <形の生の値>`・`-sampleDecorationArrangement <並べ方の生の値>` を足すと、その形と並べ方で起動する
     （`LaunchOptions.sampleDecorationShape`・`sampleDecorationArrangement`。読み方は `SampleDataScreenshotTests`）
-  - `AppearanceOshiBackgroundUITests`（`-plusUnlocked -seedSampleData`）: 「背景」のタブの共通の枠（`appearance.backgroundTarget.common`）で写真を選ぶ → 推しの枠（`appearance.backgroundTarget.<並びの番号>`）を選ぶと見本が共通の写真のまま →
-    その推しの写真を選ぶと見本（ホーム・予定の詳細）が「推しの背景の写真あり」→ 共通の枠に戻すと共通の写真 → ホームで、すべては `photo`、その推しで絞り込むと `oshiPhoto`、ほかの推しは `photo` →
+  - `AppearanceOshiBackgroundUITests`（`-plusUnlocked -seedSampleData`）: 推しの帯の「すべて」（`appearance.oshi.common`）で共通の写真を選ぶと「すべて」に点が付く（値が「共通の着せ替えあり」）→
+    推し（`appearance.oshi.<並びの番号>`）を選ぶと見本が共通の写真のまま、写真の行（`appearance.backgroundPhoto`）がその推しの名前、札が「ミナトの分」→
+    その推しの写真を選ぶと見本（ホーム・予定の詳細）が「推しの背景の写真あり」、帯のその推しに点が付く →「飾り」のタブは札が「全員共通」で、推しを選んでいても全員に効くことの注記が出る →
+    「すべて」に戻すと共通の写真 → ホームで、すべては `photo`、その推しで絞り込むと `oshiPhoto`、ほかの推しは `photo` →
     その推しの予定の詳細は `oshiPhoto`、ほかの推しの予定の詳細は `photo`
   - ホームと詳細の地は読み上げから外しているので、メモリ上のストアのときだけ 1pt の透明な要素（`home.appearance`・`eventDetail.appearance`。`AppearanceUITestMarker`）を置き、
     そのラベル（`standard`・背景の写真（共通は `photo`、推しごとは `oshiPhoto`）・飾り（`decoration:<形>:<並べ方>`。例 `decoration:heart:scatter`）と、ホームだけはカードの見た目（`cardGlass`・`cardPhoto`）と `listGlass` を `,` でつないだもの）で描いているものを確かめる
@@ -437,7 +481,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
   ダークの外観で缶バッジの輪の色が替わるか。形の選択の絵が大きな文字で崩れないか
 - **着せ替えの画面の見本**: いちばん小さい iPhone（SE・17e）で、上の見本が大きすぎて設定のトレーが狭くないか、設定を操作しやすいか（大きな文字を含む）。
   iPad の Split View・Stage Manager で窓の大きさを変えたとき・回転したときに、並べ方が切り替わっても崩れず、映している見本がまん中に止まったままか
-- **見本を横に送る操作**: 横のスワイプで 1 枚ずつ送れるか。iOS 26 の「画面のどこからでも戻れるスワイプ」と紛れないか（いちばん左のホームの見本を右へ払うと、設定に戻る）
+- **見本を横に送る操作**: 見本の外側の横のスワイプで 1 枚ずつ送れるか（シェアのカードを映しているときは外側が狭い）。見本の上の横のスワイプで送らず、iOS 26 の「画面のどこからでも戻れるスワイプ」と紛れないか
+  （見本の外側でいちばん左のホームの見本を右へ払うと、設定に戻る）
+- **見本を押す操作**（1.5.0。#387）: 先頭のカード・地を押すと、そのタブが開くか。押したつもりが無いのに替わらないか（スクロールの途中など）。VoiceOver で見本の操作「背景を変える」「カードを変える」が使えるか
 - **全画面の試着**: 長押しで着せ替える前に替わり、指を離すと戻るか。VoiceOver で、見本の操作「着せ替える前と比べる」で切り替えられるか。横向き・iPad で崩れないか
 - 飾りの見え方（既定の濃さ 40%・量 25% が好みに合うか、埋め尽くしたときに推しの顔が分かるか、推しが 2 人のときに上下の行で同じ推しが並ぶのが気にならないか）
 - 幕を薄くしたので、明るい写真・暗い写真の上で、iOS 17・18 の透けたバー（ナビゲーションバーの ＋・いちばん下までスクロールしたときのタブバー）が読めるか。上の端のグラデーションが不自然でないか（iPad・横向きを含む）。見出しのリボンの札と案内の板が大きな文字で崩れないか

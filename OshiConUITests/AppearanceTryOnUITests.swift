@@ -5,10 +5,11 @@
 
 import XCTest
 
-/// 着せ替えの画面の見本の切り替え（ホーム・予定の詳細・シェア。下の切り替えと横のスワイプ）と、全画面の試着の導線。
+/// 着せ替えの画面の見本の切り替え（ホーム・予定の詳細・シェア。下の切り替えと、見本の外側の横のスワイプ）と、全画面の試着の導線。
 /// 起動と操作は `AppearanceUITestCase`。
 final class AppearanceTryOnUITests: AppearanceUITestCase {
-    /// 見本を、下の切り替えと横のスワイプで、ホーム・予定の詳細・シェアのカードに替えられる。選んだ写真は、どの見本にも映る。
+    /// 見本を、下の切り替えと見本の外側の横のスワイプで、ホーム・予定の詳細・シェアのカードに替えられる。見本の上の横のスワイプでは替えず、画面も戻らない。
+    /// 選んだ写真は、どの見本にも映る。Plus でない人には、見本の読み上げの値の先に「試着中」を添える。
     @MainActor
     func testPreviewSwitchesBetweenHomeDetailAndShare() throws {
         let app = launchSettings(arguments: ["-plusLocked", "-seedSampleData"])
@@ -27,23 +28,36 @@ final class AppearanceTryOnUITests: AppearanceUITestCase {
         XCTAssertTrue(detail.isSelected)
         share.tap()
         waitForPreviewLabel("シェアのカードの見本", in: app)
-        XCTAssertEqual(preview(in: app).value as? String, "背景の写真なし")
+        XCTAssertEqual(preview(in: app).value as? String, "試着中、背景の写真なし")
         XCTAssertTrue(share.isSelected)
 
-        // 横のスワイプで、となりの見本に替える（切り替えの選択も付いてくる）
+        // 見本の外側の横のスワイプで、となりの見本に替える（切り替えの選択も付いてくる）
+        home.tap()
+        waitForPreviewLabel("ホームの見本", in: app)
+        swipeOutsidePreview(toNext: true, in: app)
+        waitForPreviewLabel("予定の詳細の見本", in: app)
+        XCTAssertTrue(detail.isSelected)
+        swipeOutsidePreview(toNext: false, in: app)
+        waitForPreviewLabel("ホームの見本", in: app)
+        XCTAssertTrue(home.isSelected)
+
+        // 見本の上の横のスワイプでは替えず、着せ替えの画面から戻らない
+        detail.tap()
+        waitForPreviewLabel("予定の詳細の見本", in: app)
+        preview(in: app).swipeLeft()
         preview(in: app).swipeRight()
         waitForPreviewLabel("予定の詳細の見本", in: app)
         XCTAssertTrue(detail.isSelected)
-        preview(in: app).swipeLeft()
+        XCTAssertTrue(app.navigationBars["着せ替え"].exists)
+        share.tap()
         waitForPreviewLabel("シェアのカードの見本", in: app)
-        XCTAssertTrue(share.isSelected)
 
         // 写真を選ぶと、シェアのカードの見本にも、予定の詳細の見本にも映る
         pickAndCropPhoto(in: app)
         waitForPreviewLabel("シェアのカードの見本", in: app)
-        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "背景の写真あり"), object: preview(in: app))
+        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "試着中、背景の写真あり"), object: preview(in: app))
         _ = XCTWaiter().wait(for: [shown], timeout: 5)
-        XCTAssertEqual(preview(in: app).value as? String, "背景の写真あり")
+        XCTAssertEqual(preview(in: app).value as? String, "試着中、背景の写真あり")
         detail.tap()
         waitForPreviewLabel("予定の詳細の見本", in: app)
         waitForPreview(in: app, containing: ["背景の写真あり", "暗幕の濃さ 50%", "ぼかしの強さ 40%", "推しの写真の飾りなし"])

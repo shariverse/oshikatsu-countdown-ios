@@ -18,14 +18,11 @@ struct AppearancePhoneFrame<Content: View>: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.displayScale) private var displayScale
 
-    /// 見本の角の丸み（pt。縮める前の大きさで数える）。見本を小さく見せても、端末の角のような形を保つ。
-    private let canvasCornerRadius: CGFloat = 52
-
     var body: some View {
         let canvas = AppearancePreview.canvasSize
         let factor = AppearancePreview.displayScaleFactor(width: width)
         let size = CGSize(width: canvas.width * factor, height: canvas.height * factor)
-        let shape = RoundedRectangle(cornerRadius: canvasCornerRadius * factor)
+        let shape = RoundedRectangle(cornerRadius: AppearancePreview.canvasCornerRadius * factor)
         content()
             .frame(width: canvas.width, height: canvas.height, alignment: .top)
             .clipped()

@@ -94,6 +94,26 @@ struct AppearancePreviewLayoutTests {
         expectAspectRatio(layout)
     }
 
+    @Test("縦向きの iPhone で見本の上に推しの帯を置くと、その高さを除いて見本を小さくし、設定のトレーに 200pt を残す", arguments: portraitPhones)
+    func portraitPhoneReservesOshiBand(size: CGSize) {
+        let band: CGFloat = 52
+        let plain = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
+        let layout = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false, reservedTopHeight: band)
+        #expect(layout.arrangement == .pinnedTop)
+        #expect(layout.previewSize.height < plain.previewSize.height)
+        #expect(size.height - band - layout.stageHeight >= AppearancePreviewLayout.minimumTrayHeight - 0.0001)
+        #expect(layout.stageWidth == plain.stageWidth)
+        expectAspectRatio(layout)
+    }
+
+    @Test("見本を左に並べるときは、推しの帯を設定の列に置くので、空ける高さを使わない", arguments: wideScreens)
+    func sideBySideIgnoresReservedHeight(size: CGSize) {
+        let plain = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
+        let layout = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false, reservedTopHeight: 52)
+        #expect(layout == plain)
+        #expect(layout.arrangement == .sideBySide)
+    }
+
     @Test("iPad と横向きの iPhone では、見本を左、設定を右に並べ、見本と切り替えの行を高さに収める", arguments: wideScreens)
     func wideScreenPlacesPreviewBeside(size: CGSize) {
         let layout = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)

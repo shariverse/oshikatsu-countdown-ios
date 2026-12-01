@@ -10,16 +10,21 @@ import SwiftUI
 ///
 /// 見本（ホーム・予定の詳細・シェアのカード。`AppearancePreviewCarousel`）と、その下の切り替えと「全画面」の行（`AppearancePreviewControls`）を並べる。
 /// 選んだ写真と設定を、Plus によらずその場で見本に映す（試着）。設定を変えている間もスクロールで流れないよう、トレーには入れない。
+/// 見本を押すと、押した所を変えるタブを開く（`onSelectRegion`。`AppearancePreviewOverlay`）。置いたステッカーを押すと、置く画面も開く。
 struct AppearancePreviewStage: View {
     let layout: AppearancePreviewLayout
     /// 登録した推し（推しの並び）。見本の推しと飾りに使う。
     let oshis: [Oshi]
-    /// 「背景」で選んでいる推し（共通なら nil）。ホームの見本をその推しで絞り込み、予定の詳細とシェアのカードの見本にその推しの予定を出す。
-    var backgroundOshiID: Oshi.ID?
+    /// 推しの帯で選んでいる推し（「すべて」なら nil）。ホームの見本をその推しで絞り込み、予定の詳細とシェアのカードの見本にその推しの予定を出す。
+    var editingOshiID: Oshi.ID?
+    /// 選んでいるタブ。そのタブが変える所を見本の中で点線で囲み、映らない見本では案内を出す。
+    var tab: AppearanceEditorTab = .background
     /// 映している見本。
     @Binding var kind: AppearancePreview.Kind
     /// 「全画面」を押したとき。nil なら「全画面」を出さない。
     var onFullScreen: (() -> Void)?
+    /// 見本の所を押したとき。
+    var onSelectRegion: (AppearancePreviewRegion) -> Void = { _ in }
 
     @Environment(AppearanceStore.self) private var store
     @Query private var storedEvents: [StoredEvent]
@@ -36,7 +41,10 @@ struct AppearancePreviewStage: View {
                     content: content(now: context.date),
                     now: context.date,
                     decorationOshis: oshis,
-                    photos: store.photos
+                    photos: store.photos,
+                    tab: tab,
+                    editingOshiName: editingOshiID.flatMap { id in oshis.first { $0.id == id }?.name },
+                    onSelectRegion: onSelectRegion
                 )
             }
             AppearancePreviewControls(kind: $kind, onFullScreen: onFullScreen)
@@ -54,7 +62,7 @@ struct AppearancePreviewStage: View {
         AppearancePreview.content(
             events: storedEvents.compactMap(OshiConStore.event(from:)),
             oshis: oshis,
-            selectedOshiID: backgroundOshiID,
+            selectedOshiID: editingOshiID,
             // 端末のタイムゾーンを変えたときも、その日付で数える
             today: CalendarDay(now, calendar: .autoupdatingCurrent),
             now: now
@@ -62,10 +70,11 @@ struct AppearancePreviewStage: View {
     }
 }
 
-/// 見本を横に並べ、横のスワイプで送る。まん中の見本を大きく見せ、となりの見本は薄く小さくのぞかせる。
+/// 見本を横に並べ、見本の外側の横のスワイプで送る。まん中の見本を大きく見せ、となりの見本は薄く小さくのぞかせる。
 ///
-/// 見本は押せず（中の予定や絞り込みは反応しない）、読み上げでは 1 つの要素にする（名前は映している見本、値は映しているもの）。
-/// 見本を替えるのは、横のスワイプと、下の切り替え（`AppearancePreviewSwitcher`）。
+/// 見本の中の予定や絞り込みは反応しない。まん中の見本の上には押す面を重ね（`AppearancePreviewOverlay`）、押した所を変えるタブを開く。
+/// 読み上げでは、その面を 1 つの要素にする（名前は映している見本、値は映しているもの。見本の所を変える操作を足す）。
+/// 見本を替えるのは、見本の外側の横のスワイプと、下の切り替え（`AppearancePreviewSwitcher`）。
 /// どの背景の写真（共通・推しごと）を映すかは、見本ごとに実際の画面と同じ規則で決める（`AppearancePreview.rendering(settings:kind:content:)`）。
 struct AppearancePreviewCarousel: View {
     let layout: AppearancePreviewLayout
@@ -78,8 +87,16 @@ struct AppearancePreviewCarousel: View {
     let decorationOshis: [Oshi]
     /// 背景の写真の置き場所（`AppearanceStore.photos`）。
     let photos: OshiPhotoLibrary
+    /// 選んでいるタブ（見本の中で点線で囲む所と、映らない見本の案内）。
+    var tab: AppearanceEditorTab = .background
+    /// 推しの帯で選んでいる推しの名前（「すべて」なら nil）。
+    var editingOshiName: String?
+    /// 見本の所を押したとき。
+    var onSelectRegion: (AppearancePreviewRegion) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isPlusUnlocked) private var isPlusUnlocked
+    @Environment(\.appTheme) private var theme
 
     /// となりの見本との間（pt）。
     private static let spacing: CGFloat = 28
@@ -95,6 +112,8 @@ struct AppearancePreviewCarousel: View {
                 LazyHStack(spacing: Self.spacing) {
                     ForEach(AppearancePreview.Kind.allCases) { pageKind in
                         page(pageKind, item: item)
+                            // 置いたステッカーの範囲は、まん中の見本の分だけを知らせる（となりの見本の分と混ざらないように）
+                            .environment(\.reportsStickerRegion, pageKind == kind)
                             .frame(width: pageWidth, height: layout.previewSize.height)
                             // 幅の広いシェアのカードが、となりの見本に重ならないようよける
                             .offset(x: layout.carouselOffset(of: pageKind, selected: kind))
@@ -130,18 +149,58 @@ struct AppearancePreviewCarousel: View {
             }
         }
         .frame(height: layout.previewSize.height)
-        // 読み上げと UI テストには、見本の並びではなく、見えている範囲に重ねた 1 つの要素を見せる
+        // 読み上げと UI テストには、見本の並びではなく、まん中の見本に重ねた押す面を 1 つの要素として見せる
         // （並びそのものを 1 つの要素にすると、画面の外まで続く並びの幅が要素の大きさになる）
         .accessibilityHidden(true)
-        .overlay {
-            Color.clear
-                .allowsHitTesting(false)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: kind.accessibilityLabel()))
-                .accessibilityValue(Text(verbatim: AppearancePreview.accessibilityValue(of: rendering(of: kind), kind: kind)))
-                .accessibilityHint(Text("選んだ写真と設定を、その場で見本に映します"))
-                .accessibilityIdentifier("appearance.preview")
+        .overlayPreferenceValue(AppearancePreviewRegionKey.self) { regions in
+            let factor = AppearancePreview.displayScaleFactor(width: layout.previewSize.width)
+            AppearancePreviewOverlay(
+                kind: kind,
+                tab: tab,
+                pageSize: pageSize(of: kind),
+                pageCornerRadius: kind == .share
+                    ? theme.shape.section * layout.shareCardSide / ShareCardSize.points
+                    : AppearancePreview.canvasCornerRadius * factor,
+                regions: regions,
+                featuredCardCornerRadius: theme.shape.heroCard * factor,
+                editingOshiName: editingOshiName,
+                stickerOwnerName: stickerOwnerName(of: kind),
+                isTryingOn: !isPlusUnlocked,
+                accessibilityValue: accessibilityValue,
+                onSelect: onSelectRegion
+            ) {
+                withAnimation(reduceMotion ? nil : .snappy) {
+                    kind = .home
+                }
+            }
         }
+    }
+
+    /// 見本 `pageKind` に映しているステッカーが、推しの置き方ならその推しの名前。共通の置き方（推しの置き方が無くて共通に戻ったときも）なら nil。
+    /// 点線の札（「ミナトのステッカー」「共通のステッカー」）に使う。
+    private func stickerOwnerName(of pageKind: AppearancePreview.Kind) -> String? {
+        guard let screen = pageKind.stickerScreen,
+              let oshiID = AppearancePreview.backgroundOshiID(of: pageKind, content: content),
+              !settings.stickerPlacements(for: StickerPlacementTarget(screen: screen, scope: .oshi(oshiID))).isEmpty else {
+            return nil
+        }
+        return decorationOshis.first { $0.id == oshiID }?.name
+    }
+
+    /// まん中に映している見本の大きさ（pt）。シェアのカードは正方形。
+    private func pageSize(of pageKind: AppearancePreview.Kind) -> CGSize {
+        pageKind == .share
+            ? CGSize(width: layout.shareCardSide, height: layout.shareCardSide)
+            : layout.previewSize
+    }
+
+    /// 見本の読み上げの値。Plus でない人には、試着中であることを先に伝える。
+    private var accessibilityValue: String {
+        let value = AppearancePreview.accessibilityValue(of: rendering(of: kind), kind: kind)
+        guard !isPlusUnlocked else {
+            return value
+        }
+        return EventText.joinedForSpeech([String(localized: "試着中"), value])
     }
 
     /// スクロールの位置。スワイプで送ったら映している見本を替え、切り替えで見本を替えたらその見本まで送る。

@@ -41,6 +41,9 @@ final class AppearanceIconUITests: AppearanceUITestCase {
         selectEditorTab("icon", in: app)
         waitForPreviewLabel("アイコンの見本", of: "appearance.icon.preview", in: app)
         XCTAssertEqual(iconPreview(in: app).value as? String, "ピンク")
+        // アイコンはホーム画面に効き、全員共通
+        let effects = app.descendants(matching: .any)["appearance.effects"].firstMatch
+        XCTAssertEqual(effects.value as? String, "ホーム画面、全員共通")
         XCTAssertFalse(preview(in: app).exists, "アイコンのタブでは、ホーム・予定の詳細・シェアの見本を出さない")
         XCTAssertTrue(app.buttons["appearance.icon.pink"].isSelected)
         XCTAssertTrue(app.buttons["appearance.openPaywall"].exists)

@@ -58,6 +58,12 @@ struct OshiCon: App {
         if let transparency = LaunchOptions.sampleCardTransparency {
             appearance.cardTransparency = transparency
         }
+        if let places = LaunchOptions.sampleStickersPlaced {
+            let appearance = appearance
+            Task {
+                await StickerSamples.add(to: appearance, places: places)
+            }
+        }
     }
 
     /// 見本の推しと予定を入れる（メモリ上のストアのときだけ呼ぶ）。名前と予定名は画面の言語（`-AppleLanguages` で変えられる）で選ぶ。

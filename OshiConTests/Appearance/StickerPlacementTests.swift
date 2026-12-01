@@ -101,6 +101,21 @@ struct StickerPlacementTests {
         #expect(sticker.side(in: frame) == 200)
     }
 
+    @Test("傾けたステッカーを囲む範囲は、長い辺の正方形を回した範囲。すべてを囲む範囲は、それぞれの範囲を合わせたもの")
+    func boundsInFrame() throws {
+        let frame = CGRect(x: 0, y: 0, width: 400, height: 866)
+        let straight = PlacedSticker(fileName: StickerPlacementFixtures.bear, centerX: 0.5, centerY: 0.5, size: 0.5)
+        #expect(straight.bounds(in: frame) == CGRect(x: 100, y: 333, width: 200, height: 200))
+        let tilted = PlacedSticker(fileName: StickerPlacementFixtures.bear, centerX: 0.25, centerY: 0.1, size: 0.25, rotation: 45)
+        let rect = tilted.bounds(in: frame)
+        // 一辺 100pt の正方形を 45 度回すと、囲む範囲の一辺は 100√2
+        #expect(abs(rect.width - 100 * 2.0.squareRoot()) < 1e-6)
+        #expect(abs(rect.midX - 100) < 1e-6 && abs(rect.midY - 86.6) < 1e-6)
+        let union = try #require(PlacedSticker.bounds(of: [straight, tilted], in: frame))
+        #expect(union == straight.bounds(in: frame).union(rect))
+        #expect(PlacedSticker.bounds(of: [], in: frame) == nil)
+    }
+
     @Test("書いた置き方は読み直しても同じ。読めない項目は飛ばし、範囲の外の値は収め、書いていない値は既定にする")
     func codingIsLossy() throws {
         let homeCommon = StickerPlacementTarget(screen: .home, scope: .common)

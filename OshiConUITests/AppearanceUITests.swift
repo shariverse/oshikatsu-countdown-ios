@@ -51,7 +51,8 @@ final class AppearanceUITests: AppearanceUITestCase {
         XCTAssertTrue(app.buttons["appearance.openPaywall"].waitForExistence(timeout: 2))
         XCTAssertFalse(app.descendants(matching: .any)["appearance.plusActive"].exists)
         waitForPreviewLabel("ホームの見本", in: app)
-        waitForPreview(in: app, containing: ["背景の写真なし", "推しの写真の飾りなし"])
+        // Plus でない人の見本には「試着中」を添える
+        waitForPreview(in: app, containing: ["試着中", "背景の写真なし", "推しの写真の飾りなし"])
 
         // 写真を選んで縦長の枠で調整すると、Plus でなくても見本に映る（背景は ON、暗幕とぼかしは既定）
         pickAndCropPhoto(in: app)
@@ -175,6 +176,31 @@ final class AppearanceUITests: AppearanceUITestCase {
         // ホームにも飾りが効く
         leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", in: app, equalTo: "decoration:circle:grid")
+    }
+
+    /// 見本を押すと、押した所を変えるタブを開く（先頭のカード → カード、地 → 背景）。タブの下の札は、そのタブの効く画面を示す。
+    @MainActor
+    func testTappingPreviewOpensTabForTappedPart() throws {
+        let app = launchSettings(arguments: ["-plusUnlocked", "-seedSampleData"])
+        openAppearance(in: app)
+        waitForPreviewLabel("ホームの見本", in: app)
+        let background = app.buttons["appearance.tab.background"]
+        let card = app.buttons["appearance.tab.card"]
+        XCTAssertTrue(background.waitForExistence(timeout: 5))
+        XCTAssertTrue(background.isSelected)
+        let effects = app.descendants(matching: .any)["appearance.effects"].firstMatch
+        XCTAssertEqual(effects.value as? String, "ホーム、予定の詳細、シェア、共通の分")
+        // 先頭のカード（見本の上のほう）を押すと「カード」のタブ
+        tapPreview(at: CGVector(dx: 0.5, dy: 0.26), in: app)
+        _ = card.wait(for: \.isSelected, toEqual: true, timeout: 5)
+        XCTAssertTrue(card.isSelected)
+        XCTAssertEqual(effects.value as? String, "ホーム、全員共通")
+        // 地（見本の下の端）を押すと「背景」のタブ
+        tapPreview(at: CGVector(dx: 0.5, dy: 0.95), in: app)
+        _ = background.wait(for: \.isSelected, toEqual: true, timeout: 5)
+        XCTAssertTrue(background.isSelected)
+        // Plus の人の見本には「試着中」を添えない
+        XCTAssertFalse((preview(in: app).value as? String ?? "").contains("試着中"))
     }
 
     /// App Store 版でも、設定に「着せ替え」の行を出す。

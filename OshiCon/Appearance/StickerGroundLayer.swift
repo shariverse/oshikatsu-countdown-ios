@@ -8,6 +8,9 @@ import SwiftUI
 extension EnvironmentValues {
     /// ステッカーの画像の置き場所（`AppearanceStore.stickers`）。アプリの入口が入れる。メモリ上のストアでは一時ディレクトリ。
     @Entry var stickerLibrary = StickerLibrary.shared
+    /// 置いたステッカーを囲む範囲を、着せ替えの画面の見本の所（`AppearancePreviewRegionKey` の `.stickers`）として知らせるか。
+    /// 着せ替えの画面の見本の並び（`AppearancePreviewStage`）が、まん中の見本にだけ入れる。
+    @Entry var reportsStickerRegion = false
 }
 
 /// 置いたステッカーの、白いふちと影の決まり。
@@ -95,10 +98,19 @@ struct StickerImageView: View {
 struct StickerGroundLayer: View {
     let stickers: [PlacedSticker]
 
+    @Environment(\.reportsStickerRegion) private var reportsRegion
+
     var body: some View {
         GeometryReader { proxy in
             let frame = AppearanceBackgroundLayout(containerSize: proxy.size).photoFrame
             ZStack(alignment: .topLeading) {
+                // 着せ替えの画面の見本では、置いたステッカーを囲む範囲を知らせる（押すと置く画面を開き、ステッカーのタブでは点線で囲む）
+                if reportsRegion, let region = PlacedSticker.bounds(of: stickers, in: frame) {
+                    Color.clear
+                        .frame(width: region.width, height: region.height)
+                        .anchorPreference(key: AppearancePreviewRegionKey.self, value: .bounds) { [.stickers: $0] }
+                        .position(x: region.midX, y: region.midY)
+                }
                 ForEach(stickers) { sticker in
                     StickerImageView(
                         fileName: sticker.fileName,

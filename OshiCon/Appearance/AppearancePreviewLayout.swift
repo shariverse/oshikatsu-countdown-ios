@@ -14,6 +14,7 @@ import CoreGraphics
 /// - 幅の広い画面（iPad・横向きの iPhone）: 見本を左、設定を右に並べる（`.sideBySide`）。見本は列の高さに収め、幅は 280pt・画面の幅の 40% まで
 ///
 /// 画面の大きさは、ナビゲーションバーを除いた中身の大きさ（`GeometryReader` の大きさ）。着せ替えの画面ではタブバーを隠す。
+/// 上に置くときは、見本の上に推しの帯を置くので、その高さ（`reservedTopHeight`）を除いた高さで見本の大きさを決める。
 nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
     nonisolated enum Arrangement: Equatable, Sendable {
         /// 見本を上に置き、その下に設定のトレーを置く。
@@ -66,13 +67,16 @@ nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
     let controlsHeight: CGFloat
 
     /// 中身の大きさ `containerSize` と、アクセシビリティの大きな文字か `isAccessibilitySize` から決める。
-    init(containerSize: CGSize, isAccessibilitySize: Bool) {
+    /// `reservedTopHeight` は、上に置くとき見本の上に空ける高さ（推しの帯。pt）。並べ方は `containerSize` で決め、左右に並べるときは使わない。
+    init(containerSize: CGSize, isAccessibilitySize: Bool, reservedTopHeight: CGFloat = 0) {
         let width = Self.sanitized(containerSize.width)
-        let height = Self.sanitized(containerSize.height)
+        let fullHeight = Self.sanitized(containerSize.height)
         let aspectRatio = AppearancePreview.canvasSize.width / AppearancePreview.canvasSize.height
         let controls = isAccessibilitySize ? Self.accessibilityControlsHeight : Self.controlsHeight
         let chrome = Self.verticalPadding * 2 + Self.controlsSpacing + controls
-        let isWide = width >= Self.sideBySideMinimumWidth || (width > height && width >= Self.landscapeMinimumWidth)
+        let isWide = width >= Self.sideBySideMinimumWidth || (width > fullHeight && width >= Self.landscapeMinimumWidth)
+        // 上に置くときは、推しの帯の高さを除いた高さに見本と設定のトレーを収める
+        let height = isWide ? fullHeight : max(fullHeight - Self.sanitized(reservedTopHeight), 0)
         if isWide {
             arrangement = .sideBySide
             let maxWidth = min(Self.maximumSidePreviewWidth, width * Self.maximumSideColumnFraction - Self.horizontalPadding * 2)
