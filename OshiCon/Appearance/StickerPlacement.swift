@@ -150,6 +150,21 @@ nonisolated struct PlacedSticker: Codable, Equatable, Identifiable, Sendable {
     func side(in frame: CGRect) -> CGFloat {
         frame.width * size
     }
+
+    /// 枠 `frame` の中で、傾けたステッカー（長い辺の正方形）を囲む範囲（pt）。
+    func bounds(in frame: CGRect) -> CGRect {
+        let radians = rotation * .pi / 180
+        let extent = side(in: frame) / 2 * CGFloat(abs(cos(radians)) + abs(sin(radians)))
+        let center = center(in: frame)
+        return CGRect(x: center.x - extent, y: center.y - extent, width: extent * 2, height: extent * 2)
+    }
+
+    /// 枠 `frame` の中で、ステッカー `stickers` をすべて囲む範囲（pt）。置いていなければ nil。
+    static func bounds(of stickers: [Self], in frame: CGRect) -> CGRect? {
+        stickers.map { $0.bounds(in: frame) }.reduce(nil) { union, rect in
+            union.map { $0.union(rect) } ?? rect
+        }
+    }
 }
 
 /// ステッカーの棚と置き方の決まり。画面から切り離してテストする。
