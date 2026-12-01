@@ -6,23 +6,24 @@
 import Observation
 import SwiftUI
 
-/// 予定の詳細の上の写真の下端（地の座標。上から何 pt か）。スクロールで上の写真が動いたら、詳細の画面が書き換える。
+/// 予定の詳細で、着せ替えの地を敷き始める所（地の座標。上から何 pt か）。上の写真が地へ溶け始める所（`EventDetailHeaderLayout.fadeStart`）で、
+/// 中身のカードの外（iPad・横向きの左右）では、そこから下の写真が透けていき、下に敷いた着せ替えの地へつながる。スクロールで上の写真が動いたら、詳細の画面が書き換える。
 ///
 /// 詳細の画面の本体はこの値を読まないので、スクロールで描き直すのは地（`AppearanceDetailBackground`）だけ。
 @Observable
 final class AppearanceDetailHeaderPosition {
-    /// 上の写真の下端。上の写真が画面の上に隠れたら 0。
-    private(set) var bottom: CGFloat
+    /// 着せ替えの地を敷き始める所。上の写真のその所が画面の上に隠れたら 0。
+    private(set) var groundTop: CGFloat
 
-    init(bottom: CGFloat = 0) {
-        self.bottom = bottom
+    init(groundTop: CGFloat = 0) {
+        self.groundTop = groundTop
     }
 
-    /// 上の写真の下端 `maxY`（地の座標）を受け取る。上に隠れた分は 0 にし、変わったときだけ書く（同じ値で地を描き直さない）。
-    func update(headerMaxY maxY: CGFloat) {
-        let clamped = max(maxY, 0)
-        if clamped != bottom {
-            bottom = clamped
+    /// 上の写真が溶け始める所 `groundTop`（地の座標）を受け取る。上に隠れた分は 0 にし、変わったときだけ書く（同じ値で地を描き直さない）。
+    func update(groundTop newValue: CGFloat) {
+        let clamped = max(newValue, 0)
+        if clamped != groundTop {
+            groundTop = clamped
         }
     }
 }
@@ -30,8 +31,11 @@ final class AppearanceDetailHeaderPosition {
 /// 着せ替えで描くもの（`AppearanceRendering`）に合わせた予定の詳細の地。
 ///
 /// - 標準: 今までどおりカードの地の色（`palette.surface`）だけ
-/// - 背景の写真: 暗幕とぼかしを掛けた写真（`AppearanceBackgroundPhotoView`）を、上の写真の下端（`header`）より下にだけ敷く
-/// - 飾り: 推しの丸い写真の飾り（`OshiPhotoDecorationLayer`）を、上の写真の下端より下にだけ重ねる（背景の写真があればその上）
+/// - 背景の写真: 暗幕とぼかしを掛けた写真（`AppearanceBackgroundPhotoView`）を、上の写真が溶け始める所（`header`）より下にだけ敷く
+/// - 飾り: 推しの丸い写真の飾り（`OshiPhotoDecorationLayer`）を、上の写真が溶け始める所より下にだけ重ねる（背景の写真があればその上）
+///
+/// 上の写真の下のほうは透けていくので、中身のカードの外では、写真は溶ける所でこの地（標準ではカードの地の色、着せ替えでは背景の写真と飾り）へつながる。
+/// カードの幅の中は、写真の下にカードの地の色の板（`EventDetailFadeBacking`）があるので、写真はカードの地の色へ溶ける。
 ///
 /// 読み上げ・押せる範囲を変えない。
 struct AppearanceDetailBackground: View {
@@ -47,9 +51,9 @@ struct AppearanceDetailBackground: View {
     var body: some View {
         ZStack {
             theme.palette.surface.color
-            // 標準のときは上の写真の下端を読まない（スクロールで描き直さない）
+            // 標準のときは上の写真の位置を読まない（スクロールで描き直さない）
             if !rendering.isStandard {
-                dressed(excludedTopHeight: header.bottom)
+                dressed(excludedTopHeight: header.groundTop)
             }
         }
         .accessibilityHidden(true)
@@ -82,7 +86,7 @@ struct AppearanceDetailBackground: View {
     }
 }
 
-#Preview("背景の写真と飾り（上の 300pt を空ける）") {
+#Preview("背景の写真と飾り（上の写真が溶け始める所まで空ける）") {
     AppearanceDetailBackground(
         rendering: AppearanceRendering(
             backgroundPhoto: .init(fileName: "00000000-0000-0000-0000-000000000001.jpg", style: .default),
@@ -90,7 +94,7 @@ struct AppearanceDetailBackground: View {
         ),
         oshis: [Oshi(name: "ミナト", color: .navy)],
         photos: OshiPhotoLibrary(directory: FileManager.default.temporaryDirectory),
-        header: AppearanceDetailHeaderPosition(bottom: 300)
+        header: AppearanceDetailHeaderPosition(groundTop: EventDetailHeaderLayout.regular.fadeStart)
     )
     .ignoresSafeArea()
 }
@@ -100,7 +104,7 @@ struct AppearanceDetailBackground: View {
         rendering: AppearanceRendering(backgroundPhoto: nil, decoration: .default),
         oshis: [Oshi(name: "ミナト", color: .navy)],
         photos: .shared,
-        header: AppearanceDetailHeaderPosition(bottom: 300)
+        header: AppearanceDetailHeaderPosition(groundTop: EventDetailHeaderLayout.regular.fadeStart)
     )
     .ignoresSafeArea()
     .preferredColorScheme(.dark)

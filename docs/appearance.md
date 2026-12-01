@@ -19,7 +19,9 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 ### 敷く画面
 
 - 背景の写真と飾りを効かせるのは**ホームと予定の詳細だけ**。課金画面・シェアのカード・テーマの見本・ウィジェット・ライブアクティビティの地は今のまま（`ThemeScreenBackground` は変えていない）
-- 予定の詳細では、上の横長の写真の部分には敷かず、その下の地にだけ敷く。上の写真はスクロールで動くので、その下端を測って追う
+- 予定の詳細では、上の横長の写真の部分には敷かず、写真が地へ溶け始める所（見えている写真の半ば。`EventDetailHeaderLayout.fadeStart`）から下の地にだけ敷く。
+  写真の下のほうは透けていく。中身のカードの幅の中は、写真の下にカードの地の色の板（`EventDetailFadeBacking`）を敷くので、写真はカードの地の色へ溶ける（着せ替えの地は写真とカードのあいだに透けない）。
+  カードの外（iPad・横向きの左右）では、写真は溶ける所で着せ替えの地（背景の写真・飾り）へつながる。上の写真はスクロールで動くので、その溶け始める所を測って追う（`AppearanceDetailHeaderPosition`）
 - カード・推し色の役割・書体・テーマ（`AppTheme.jiraiGothic`）は変えない。ただし、ホームのカードの見た目は「カード」のタブで選んだときだけ変わる（「カードの見た目」の節）
 - 背景と飾りの両方を ON にしたときは、暗幕とぼかしを掛けた写真の上に飾りを重ねる
 - 背景と飾りは `accessibilityHidden(true)`・`allowsHitTesting(false)` で、読み上げ・押せる範囲・並びを変えず、文字の上に重ねない
@@ -215,8 +217,8 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 
 - 見本は 3 つ（`AppearancePreview.Kind`）。**ホーム**・**予定の詳細**・**シェア**（シェアのカード）。どれも実際の部品で組み、選んだ写真・ON/OFF・暗幕とぼかし・飾りを、Plus によらずその場で映す（試着）
   - ホーム: ホームの部品（絞り込み・先頭のカード・予定の行）と、ホームの地（`AppearanceScreenBackground`）
-  - 予定の詳細: 中身のカード（`EventDetailCard`）と、予定の詳細の地（`AppearanceDetailBackground`。上の写真より下にだけ敷く）。
-    上の写真の高さとカードの重なりは `EventDetailScreen` の値に合わせている。残りの時・分・秒は 1 秒ごとに数える
+  - 予定の詳細: 中身のカード（`EventDetailCard`）と、予定の詳細の地（`AppearanceDetailBackground`。上の写真が溶け始める所より下にだけ敷く）。
+    上の写真の高さ・カードの重なり・写真の溶かし方は、`EventDetailScreen` と同じ `EventDetailHeaderLayout` から引く。残りの時・分・秒は 1 秒ごとに数える
   - シェア: シェアのカード（`ShareCardView`）。背景の写真だけを地に使う（`ShareCardStyle.appearance(_:)`）。暗幕とぼかし・飾りは関わらない
   - ホームと予定の詳細は 390 × 845pt で組み、画面の大きさに合わせて縮める（`AppearancePhoneFrame`）。中の文字は標準の大きさのまま。シェアのカードは 360pt 四方を、収まる大きさに縮める
   - 予定があれば先頭の予定を、無ければ見本の推しと予定を出す。予定の詳細とシェアのカードの見本も、ホームの見本の先頭のカードと同じ予定を出す（`AppearancePreview.featuredItem(of:)`）
@@ -319,7 +321,7 @@ AskHub の epic（01M816HSS5D0CG3HJHHEF4XTB3）で作った。
 | 飾りの View（形の画像の読み込みと、並べ方のとおりに置く） | `OshiCon/Appearance/OshiPhotoDecorationView.swift`（`OshiPhotoDecorationLayer`・`OshiPhotoDecorationSprites`・`OshiPhotoDecorationMarks`） |
 | 十字とハートの並び（写真のある推しがいないときの飾り） | `Shared/Design/ThemeOrnaments+Gothic.swift`（`CrossesAndHeartsPattern`） |
 | ホームの地 | `OshiCon/Appearance/AppearanceScreenBackground.swift`（`HomeScreen` と見本で使う） |
-| 予定の詳細の地と、上の写真の下端 | `OshiCon/Appearance/AppearanceDetailBackground.swift`（`AppearanceDetailBackground`・`AppearanceDetailHeaderPosition`） |
+| 予定の詳細の地と、上の写真が溶け始める所 | `OshiCon/Appearance/AppearanceDetailBackground.swift`（`AppearanceDetailBackground`・`AppearanceDetailHeaderPosition`） |
 | 試着の規則（見本の種類・大きさ・中身（選んでいる推しでの絞り込み）・見本ごとの推し・読み上げの名前と値・長押しの間の見た目・調整画面で読む画素数・百分率の文字） | `OshiCon/Appearance/AppearancePreview.swift` |
 | 着せ替えの画面の並べ方（見本を上に置く・左に並べる）と、見本を見せる大きさ・シェアのカードをよける幅 | `OshiCon/Appearance/AppearancePreviewLayout.swift`（`AppearancePreviewLayout`） |
 | UI テストから描いているものを読む口 | `OshiCon/Appearance/AppearanceUITestMarker.swift` |

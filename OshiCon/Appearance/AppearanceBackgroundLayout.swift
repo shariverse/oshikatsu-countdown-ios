@@ -47,7 +47,7 @@ nonisolated struct AppearanceBackgroundLayout: Equatable, Sendable {
         return Int(min(max(needed, 1), CGFloat(PhotoResizer.maxBackgroundPixelLength)))
     }
 
-    /// 大きさ `containerSize` の地のうち、上の `excludedTopHeight`（予定の詳細の上の写真の部分）を除いて写真を見せる範囲。
+    /// 大きさ `containerSize` の地のうち、上の `excludedTopHeight`（予定の詳細の上の写真が溶け始める所まで）を除いて写真を見せる範囲。
     static func visibleRect(containerSize: CGSize, excludedTopHeight: CGFloat) -> CGRect {
         let width = max(containerSize.width, 0)
         let height = max(containerSize.height, 0)

@@ -22,7 +22,7 @@ struct EventDetailScreen: View {
     /// 着せ替えの飾りに使う推し（ホームと同じ並び）。
     @Query(sort: OshiConStore.oshiOrder)
     private var storedOshis: [StoredOshi]
-    /// 上の写真の下端。着せ替えの地を、上の写真より下にだけ敷くのに使う。
+    /// 上の写真が地へ溶け始める所。着せ替えの地を、そこから下にだけ敷くのに使う。
     @State private var headerPosition = AppearanceDetailHeaderPosition()
     @State private var isEditing = false
     @State private var isSharing = false
@@ -31,11 +31,9 @@ struct EventDetailScreen: View {
     /// ピン留めを切り替えたときの触覚。
     @Environment(\.haptic) private var haptic
 
-    private static let photoHeight: CGFloat = 300
-    /// 横向きの iPhone（縦が狭い）では、写真で画面が埋まらないよう低くする。
-    private static let compactPhotoHeight: CGFloat = 140
-    private static let cardOverlap: CGFloat = 28
-    /// 上の写真の下端を測る座標（スクロールの枠。地と同じく画面の上端から）。
+    /// 中身のカード（と、その地を上へのばす板）の幅の上限。
+    private static let contentMaxWidth: CGFloat = 720
+    /// 上の写真の位置を測る座標（スクロールの枠。地と同じく画面の上端から）。
     nonisolated private static let scrollSpace = "eventDetail.scroll"
 
     init(eventID: OshiEvent.ID) {
@@ -81,29 +79,22 @@ struct EventDetailScreen: View {
     private func content(event: OshiEvent, oshi: Oshi?, rendering: AppearanceRendering) -> some View {
         ScrollView {
             ZStack(alignment: .top) {
+                // カードの幅の中では、写真がカードの地の色へ溶けるよう、写真の下にカードの地をのばしておく
+                EventDetailFadeBacking(layout: headerLayout)
+                    .frame(maxWidth: Self.contentMaxWidth)
                 // 写真は画面の幅いっぱいに敷き、カードだけ読みやすい幅に収める
-                EventDetailHeader(oshi: oshi, color: oshi?.color ?? .black)
-                    .frame(height: photoHeight)
-                    .clipped()
-                    // 横向きでは左右の安全領域の外まで敷く
-                    .ignoresSafeArea(edges: .horizontal)
-                    // スクロールで動いた上の写真の下端を、着せ替えの地に伝える（この画面の本体は描き直さない）
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.frame(in: .named(Self.scrollSpace)).maxY
-                    } action: { maxY in
-                        headerPosition.update(headerMaxY: maxY)
-                    }
+                photoHeader(oshi: oshi)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     EventDetailCard(detail: EventDetailContent(event: event, oshi: oshi, now: context.date, calendar: zonedCalendar))
                 }
-                .frame(maxWidth: 720)
-                .padding(.top, photoHeight - Self.cardOverlap)
+                .frame(maxWidth: Self.contentMaxWidth)
+                .padding(.top, headerLayout.contentTop)
             }
         }
         .ignoresSafeArea(edges: .top)
         .coordinateSpace(.named(Self.scrollSpace))
         .appearanceUITestMarker(AppearanceUITestMarker.eventDetailIdentifier, rendering: rendering)
-        // Plus の着せ替え（上の写真より下の地だけ）。Plus でなければカードの地の色のまま。購入・解約・期限切れでその場で切り替わる
+        // Plus の着せ替え（上の写真が溶け始める所より下の地だけ）。Plus でなければカードの地の色のまま。購入・解約・期限切れでその場で切り替わる
         .background(
             AppearanceDetailBackground(
                 rendering: rendering,
@@ -138,13 +129,31 @@ struct EventDetailScreen: View {
         }
     }
 
+    /// 上の推しの写真。下のほうは、中身のカードの上端までに下の地（着せ替えでは背景の写真と飾り）へ溶かす。
+    private func photoHeader(oshi: Oshi?) -> some View {
+        EventDetailHeader(oshi: oshi, color: oshi?.color ?? .black)
+            .frame(height: headerLayout.photoHeight)
+            .eventDetailPhotoFade(headerLayout)
+            .clipped()
+            // 横向きでは左右の安全領域の外まで敷く
+            .ignoresSafeArea(edges: .horizontal)
+            // スクロールで動いた上の写真が溶け始める所を、着せ替えの地に伝える（この画面の本体は描き直さない）
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                let frame = proxy.frame(in: .named(Self.scrollSpace))
+                return frame.minY + EventDetailHeaderLayout(photoHeight: frame.height).fadeStart
+            } action: { groundTop in
+                headerPosition.update(groundTop: groundTop)
+            }
+    }
+
     /// Plus が使えるかと着せ替えの設定から、実際に描くもの。予定の推し `oshi` の背景の写真があればそれを、無ければ共通の写真を敷く。
     private func appearanceRendering(for oshi: Oshi?) -> AppearanceRendering {
         appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: oshi?.id)
     }
 
-    private var photoHeight: CGFloat {
-        verticalSizeClass == .compact ? Self.compactPhotoHeight : Self.photoHeight
+    /// 上の写真の高さと、中身のカードの重ね方。
+    private var headerLayout: EventDetailHeaderLayout {
+        .layout(isVerticallyCompact: verticalSizeClass == .compact)
     }
 
     /// 端末のタイムゾーンを変えたときも、次の秒からその日付で数える。
@@ -220,6 +229,7 @@ private struct DetailNavigationBarBackground: ViewModifier {
 }
 
 /// 詳細の上に敷く推しの写真。写真が無い・読めないときはテーマの模様（出荷するテーマは推し色を黒に寄せた地に十字とハート）。
+/// 下のほうを地へ溶かすのは置く側（`eventDetailPhotoFade(_:)`）。
 private struct EventDetailHeader: View {
     let oshi: Oshi?
     let color: OshiColor

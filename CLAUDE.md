@@ -85,7 +85,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   着せ替えの画面は、見本の舞台（横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、設定のトレー（タブ「背景」「飾り」）に分ける（#323）。
   見本はスクロールする設定の外に置き、縦向きの iPhone では上に大きく、iPad・横向きでは左に並べる（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
   タブを足すときは `AppearanceEditorTab` に case を足し、`AppearanceEditorTray` に中身を足す。選んでいるタブは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。
-  効かせるのはホームと予定の詳細の地だけ（詳細は上の写真より下）で、`ThemeScreenBackground`（課金画面・シェアのカード・テーマの見本）は変えない。
+  効かせるのはホームと予定の詳細の地だけ（詳細は上の写真が地へ溶け始める所より下。写真の高さと溶かし方は `EventDetailHeaderLayout`）で、`ThemeScreenBackground`（課金画面・シェアのカード・テーマの見本）は変えない。
   設定（背景・飾りの ON/OFF、暗幕の濃さとぼかしの強さ、背景の写真のファイル名（共通と推しごと）、飾りの形・並べ方・濃さ・量・出さない推し）はアプリだけの UserDefaults（`AppStorageKey.appearance*`）に `AppearanceSettings` で、背景の写真は推しの写真と同じ置き場所（App Group）に置く（スキーマは変えない）。
   背景の写真は共通の 1 枚と推しごとの写真を持ち（#335）、画面の推し（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）の写真があればそれ、無ければ共通の写真を敷く（`AppearanceRendering.init(settings:isPlusUnlocked:oshiID:)`）。
   「背景」のタブの「共通」と推しの枠で選び、推しを削除したらその推しの写真も消す（`OshiEditing.delete(oshiID:)`）。
