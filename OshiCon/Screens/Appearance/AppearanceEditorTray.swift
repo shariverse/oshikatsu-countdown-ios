@@ -25,6 +25,10 @@ struct AppearanceEditorTray: View {
     @Binding var tab: AppearanceEditorTab
     /// 背景の写真を読んでいる・取り込んでいる間は true（推しの帯を替えさせない）。
     @Binding var isImportingPhoto: Bool
+    /// 「ステッカー」のタブで、置く画面を開く（棚のステッカーを押したときはそのステッカー、「置き方を変える」は nil）。
+    var onPlaceSticker: (ShelfSticker?) -> Void = { _ in }
+    /// 「ステッカー」のタブの「作る」を押したとき。
+    var onMakeSticker: () -> Void = {}
 
     @Environment(AppearanceStore.self) private var store
     @Environment(\.appTheme) private var theme
@@ -84,6 +88,8 @@ struct AppearanceEditorTray: View {
         switch tab {
         case .background:
             AppearanceBackgroundSettings(oshis: oshis, oshiID: editingOshiID, isImporting: $isImportingPhoto)
+        case .sticker:
+            StickerShelfTab(oshiID: editingOshiID, onPlace: onPlaceSticker, onMake: onMakeSticker)
         case .decoration:
             AppearanceDecorationSettings(oshis: oshis)
         case .card:

@@ -11,7 +11,7 @@ import SwiftUI
 /// - 作ったステッカーの棚。押すと、そのステッカーを足して置く画面を開く。長押しのメニューで棚から削除する（置いたものも消える）
 /// - 「作る」（`onMake` を渡したときだけ）
 ///
-/// 着せ替えの画面のタブにつなぐのは、着せ替えの画面の作り直しが develop に入った後。それまでは `StickerStudioScreen`（UI テストの口）から開く。
+/// 着せ替えの画面の設定のトレー（`AppearanceEditorTray`）が、推しの帯で選んでいる推しを渡して置く。置く画面と作る画面は着せ替えの画面（`AppearanceSettingsScreen`）が開く。
 struct StickerShelfTab: View {
     /// 推しの帯で選んでいる推し（共通なら nil）。
     let oshiID: Oshi.ID?
