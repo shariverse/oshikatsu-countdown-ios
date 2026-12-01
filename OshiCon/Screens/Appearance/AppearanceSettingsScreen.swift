@@ -9,9 +9,10 @@ import SwiftUI
 /// 着せ替え（Plus）の画面。設定画面の「着せ替え」の行から開く。
 ///
 /// - 見本の舞台（`AppearancePreviewStage`）: ホーム・予定の詳細・シェアのカードの見本を大きく置き、選んだ写真・ON/OFF・暗幕とぼかし・飾りをその場で映す
-///   （Plus でなくても試着できる）。見本の下の切り替えと横のスワイプで見本を替え、「全画面」で全画面の試着（`AppearanceTryOnScreen`）を開く
+///   （Plus でなくても試着できる）。見本の下の切り替えと見本の外側の横のスワイプで見本を替え、「全画面」で全画面の試着（`AppearanceTryOnScreen`）を開く。
+///   見本を押すと、押した所（地・先頭のカード）を変えるタブを開く（`open(_:)`）
 /// - 設定のトレー（`AppearanceEditorTray`）: 「背景」「飾り」「カード」「アイコン」のタブに分けた設定。「アイコン」のタブの間は、
-///   見本の舞台の代わりにアプリアイコンの見本（`AppearanceIconPreview`）を置く。「カード」のタブを開くと、カードの見た目が効くホームの見本にする
+///   見本の舞台の代わりにアプリアイコンの見本（`AppearanceIconPreview`）を置く
 /// - 見本はスクロールする設定の外に置き、どの設定を変えているときも見えるようにする。幅の狭い画面では見本を上、トレーを下に置き、
 ///   幅の広い画面では見本を左、トレーを右に並べる（`AppearancePreviewLayout`）
 /// - Plus でない人も写真と設定を保存でき（`AppearanceStore`）、バーの「Plus で使う」から課金画面（`\.openPlusPaywall`）を開ける。Plus の人には使えていることを示す
@@ -22,6 +23,7 @@ struct AppearanceSettingsScreen: View {
     @Environment(\.openPlusPaywall) private var openPlusPaywall
     @Environment(\.appTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: OshiConStore.oshiOrder)
     private var storedOshis: [StoredOshi]
 
@@ -50,10 +52,24 @@ struct AppearanceSettingsScreen: View {
                 if editorTab == .icon {
                     // アプリアイコンはホーム・予定の詳細・シェアの見本に映らないので、アイコンの見本にする
                     AppearanceIconPreview(layout: layout)
+                        .overlay(alignment: .top) {
+                            if !isPlusUnlocked {
+                                AppearanceTryOnTag()
+                                    .padding(.top, AppearancePreviewLayout.verticalPadding)
+                            }
+                        }
                 } else {
-                    AppearancePreviewStage(layout: layout, oshis: oshis, backgroundOshiID: backgroundOshiID, kind: $previewKind) {
-                        isTryingOn = true
-                    }
+                    AppearancePreviewStage(
+                        layout: layout,
+                        oshis: oshis,
+                        editingOshiID: backgroundOshiID,
+                        tab: editorTab,
+                        kind: $previewKind,
+                        onFullScreen: {
+                            isTryingOn = true
+                        },
+                        onSelectRegion: open
+                    )
                 }
                 AppearanceEditorTray(oshis: oshis, arrangement: layout.arrangement, backgroundOshiID: $backgroundOshiID, tab: $editorTab)
             }
@@ -77,19 +93,23 @@ struct AppearanceSettingsScreen: View {
                 openPlusPaywall()
             }
         } content: {
-            AppearanceTryOnScreen(oshis: oshis, backgroundOshiID: backgroundOshiID, kind: $previewKind) {
+            AppearanceTryOnScreen(oshis: oshis, editingOshiID: backgroundOshiID, kind: $previewKind) {
                 opensPaywallAfterTryOn = true
                 isTryingOn = false
             }
         }
-        // カードの見た目はホームだけに効くので、「カード」のタブを開いたらホームの見本にする
-        .onChange(of: editorTab) { _, tab in
-            if tab == .card {
-                previewKind = .home
-            }
-        }
         // 見本とトレーに場所を空けるため、開いている間はタブバーを隠す
         .hidesTabBar()
+    }
+
+    // MARK: - 見本を押したとき
+
+    /// 見本の所を押したとき、その所を変えるタブを開く（地 → 背景、先頭のカード → カード）。
+    /// ステッカーを足すときは、ステッカーを押したら置く画面を開く。
+    private func open(_ region: AppearancePreviewRegion) {
+        withAnimation(reduceMotion ? nil : .snappy) {
+            editorTab = region.editorTab
+        }
     }
 
     // MARK: - Plus の案内

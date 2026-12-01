@@ -16,8 +16,8 @@ import SwiftUI
 struct AppearanceTryOnScreen: View {
     /// 登録した推し（推しの並び）。見本の推しと飾りに使う。
     let oshis: [Oshi]
-    /// 着せ替えの画面の「背景」で選んでいる推し（共通なら nil）。着せ替えの画面の見本と同じく、ホームの見本をその推しで絞り込む。
-    var backgroundOshiID: Oshi.ID?
+    /// 着せ替えの画面の推しの帯で選んでいる推し（「すべて」なら nil）。着せ替えの画面の見本と同じく、ホームの見本をその推しで絞り込む。
+    var editingOshiID: Oshi.ID?
     /// 映している見本。着せ替えの画面と同じものを切り替える。
     @Binding var kind: AppearancePreview.Kind
     /// 「Plus で使う」を押したとき。全画面を閉じてから課金画面を開くのは、開く側が受け持つ。
@@ -80,7 +80,7 @@ struct AppearanceTryOnScreen: View {
         let content = AppearancePreview.content(
             events: storedEvents.compactMap(OshiConStore.event(from:)),
             oshis: oshis,
-            selectedOshiID: backgroundOshiID,
+            selectedOshiID: editingOshiID,
             // 端末のタイムゾーンを変えたときも、その日付で数える
             today: CalendarDay(now, calendar: .autoupdatingCurrent),
             now: now
