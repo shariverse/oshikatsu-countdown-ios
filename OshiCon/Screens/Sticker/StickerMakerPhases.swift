@@ -5,15 +5,18 @@
 
 import SwiftUI
 
-/// 作る画面の写真の枠（角の丸い枠に、写真を縦横比のまま収める）。
+/// 作る画面の写真の枠（角の丸い枠）。中身の大きさで枠を広げない（写真を `scaledToFill` で敷いても、枠は残りの場所に収める）。
 private struct StickerPhotoFrame<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     @Environment(\.appTheme) private var theme
 
     var body: some View {
-        content()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Color.clear
+            .overlay {
+                content()
+            }
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             .background(theme.palette.surfaceContainer.color)
             .clipShape(RoundedRectangle(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(theme.palette.outlineVariant.color, lineWidth: 0.5))
