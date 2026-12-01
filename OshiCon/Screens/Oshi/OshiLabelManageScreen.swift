@@ -219,6 +219,11 @@ struct OshiLabelManageScreen: View {
 
     /// 名前を保存する。作るときに同じ名前のラベルがあれば、作らない（そのラベルが残る）。名前を変えるときにほかのラベルと同じ名前なら知らせる。
     private func commit(_ editor: NameEditor) {
+        // 確認のボタンは押せなくしてあるが、押せる状態が追いつかないときのために、上限を超えた名前は知らせて保存しない
+        if InputField.oshiLabelName.exceedsLimit(draftName) {
+            failureMessage = String(localized: "\(InputField.oshiLabelName.maxLength) 文字までです")
+            return
+        }
         guard canCommit else {
             return
         }
