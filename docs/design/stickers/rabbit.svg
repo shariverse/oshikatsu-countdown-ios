@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+<defs>
+<radialGradient id="fur" cx="42%" cy="34%" r="72%">
+<stop offset="0" stop-color="#F6F0FF"></stop>
+<stop offset="0.5" stop-color="#D9C9F7"></stop>
+<stop offset="1" stop-color="#A68BD8"></stop>
+</radialGradient>
+<radialGradient id="inner" cx="45%" cy="40%" r="70%">
+<stop offset="0" stop-color="#FFD9E6"></stop>
+<stop offset="1" stop-color="#F29BBB"></stop>
+</radialGradient>
+<radialGradient id="muzzle" cx="45%" cy="35%" r="70%">
+<stop offset="0" stop-color="#FFFFFF"></stop>
+<stop offset="1" stop-color="#E8DDF8"></stop>
+</radialGradient>
+<filter id="fuzz" x="-5%" y="-5%" width="110%" height="110%">
+<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="9" result="n"></feTurbulence>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.10 0" result="w"></feColorMatrix>
+<feComposite in="w" in2="SourceGraphic" operator="in" result="t"></feComposite>
+<feMerge><feMergeNode in="SourceGraphic"></feMergeNode><feMergeNode in="t"></feMergeNode></feMerge>
+</filter>
+</defs>
+<g filter="url(#fuzz)">
+<ellipse cx="148" cy="96" rx="40" ry="96" transform="rotate(-12 148 96)" fill="url(#fur)"></ellipse>
+<ellipse cx="262" cy="104" rx="40" ry="96" transform="rotate(16 262 104)" fill="url(#fur)"></ellipse>
+<ellipse cx="150" cy="104" rx="20" ry="70" transform="rotate(-12 150 104)" fill="url(#inner)"></ellipse>
+<ellipse cx="260" cy="110" rx="20" ry="70" transform="rotate(16 260 110)" fill="url(#inner)"></ellipse>
+<ellipse cx="146" cy="482" rx="50" ry="32" fill="url(#fur)"></ellipse>
+<ellipse cx="254" cy="482" rx="50" ry="32" fill="url(#fur)"></ellipse>
+<ellipse cx="200" cy="396" rx="108" ry="102" fill="url(#fur)"></ellipse>
+<ellipse cx="104" cy="380" rx="34" ry="56" transform="rotate(26 104 380)" fill="url(#fur)"></ellipse>
+<ellipse cx="296" cy="380" rx="34" ry="56" transform="rotate(-26 296 380)" fill="url(#fur)"></ellipse>
+<path d="M200 430c-17-11-27-21-27-31a13 13 0 0 1 27-5 13 13 0 0 1 27 5c0 10-10 20-27 31z" fill="#FF7EB3"></path>
+<path d="M200 430c-17-11-27-21-27-31a13 13 0 0 1 27-5 13 13 0 0 1 27 5c0 10-10 20-27 31z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="5 5"></path>
+<ellipse cx="200" cy="248" rx="132" ry="112" fill="url(#fur)"></ellipse>
+<ellipse cx="200" cy="284" rx="50" ry="34" fill="url(#muzzle)"></ellipse>
+<path d="M190 268h20l-10 10z" fill="#E86A94"></path>
+<path d="M200 278v8M200 286c-5 6-12 6-15 1M200 286c5 6 12 6 15 1" stroke="#5A3A4C" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+<path d="M140 242q12-12 24 0" stroke="#1A0F16" stroke-width="7" fill="none" stroke-linecap="round"></path>
+<path d="M236 242q12-12 24 0" stroke="#1A0F16" stroke-width="7" fill="none" stroke-linecap="round"></path>
+<ellipse cx="128" cy="280" rx="20" ry="11" fill="#F0809F" opacity="0.5"></ellipse>
+<ellipse cx="272" cy="280" rx="20" ry="11" fill="#F0809F" opacity="0.5"></ellipse>
+<path d="M232 150l-30-18q-8 18 0 36z" fill="#1A0F16"></path>
+<path d="M232 150l30-18q8 18 0 36z" fill="#1A0F16"></path>
+<circle cx="232" cy="150" r="9" fill="#2A1520"></circle>
+<path d="M210 140q10 6 18 6M254 140q-10 6-18 6" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3" fill="none"></path>
+</g>
+</svg>
