@@ -112,6 +112,8 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
     置き方はホームと予定の詳細で別々、推しの画面では「その推しの分があればそれだけ、無ければ共通」。位置は背景の写真と同じ縦長の枠に対する割合。
     地に描くのは `StickerGroundLayer`（飾りの上・ホームの上の端の覆いの下。予定の詳細は上の写真が溶け始める所より下）。白いふちは保存せず描くときに付ける（`StickerImageCache`・`StickerRenderer.outlined(_:)`）。
     棚から消したら置いたものも、推しを削除したらその推しの置き方も消す。シェアのカードには載せない
+  - 置く画面（#386）と着せ替えの画面の「ステッカー」のタブの中身（`StickerShelfTab`）は `OshiCon/Screens/Sticker/`。編集中の置き方は `StickerPlacementDraft`（`OshiCon/Appearance/`）。
+    タブにつなぐまでは、UI テストの口 `-openStickerStudio`（棚の画面）と `-sampleStickers`（見本のステッカー。`placed` で置き方にも置く）から開く
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、
   Widget Extension が UserDefaults の `1C8F.1` だけを申告している（`PrivacyManifestTests` で確かめる）。App Group の UserDefaults に置くのは Plus が使えるかの判定の結果と期限だけ（`PlusStatusStorage`）。
