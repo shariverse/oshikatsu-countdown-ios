@@ -88,13 +88,14 @@ final class OshiEditing {
         return oshi
     }
 
-    /// 推しを削除する。結び付いた予定と写真も消す。着せ替えのその推しの背景の写真と設定も消す（共通の背景の写真とほかの推しの分は残す）。
-    /// 削除に失敗したときは何も消さない。
+    /// 推しを削除する。結び付いた予定と写真も消す。着せ替えのその推しの背景の写真と設定、ステッカーの置き方も消す
+    /// （共通の背景の写真と置き方、ほかの推しの分、棚のステッカーは残す）。削除に失敗したときは何も消さない。
     func delete(oshiID: Oshi.ID) throws {
         let deleted = try store.deleteOshi(id: oshiID)
         if let photoFileName = deleted?.photoFileName {
             photos.delete(fileName: photoFileName)
         }
         appearance?.removeBackgroundPhoto(for: oshiID)
+        appearance?.removeStickerPlacements(for: oshiID)
     }
 }

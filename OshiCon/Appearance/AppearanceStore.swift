@@ -13,7 +13,8 @@ import Observation
 /// - 推しを削除したら、その推しの背景の写真も外して消す（`OshiEditing.delete(oshiID:)` が呼ぶ）
 /// - Plus が使えるかにかかわらず保存する（Plus でない人も試着で選んだ写真を残し、買ったらそのまま使う）。描くものは `rendering(isPlusUnlocked:)`
 ///
-/// - 書き出したステッカーは `stickers`（App Group のコンテナの Stickers）に置く
+/// - 書き出したステッカーは `stickers`（App Group のコンテナの Stickers）に置き、棚と置き方を設定に持つ。棚から消したら置いたものも外し、
+///   推しを削除したら、その推しの置き方も外す（`OshiEditing.delete(oshiID:)` が呼ぶ）。Plus でなくても作って置いて残せる
 ///
 /// UI テスト・スクリーンショット（メモリ上のストア）では端末の設定を書き換えないよう、別の UserDefaults と一時ディレクトリを使い、
 /// 起動するたびに空にする（`forLaunch()`。ステッカーは背景の写真の一時ディレクトリの中の Stickers）。
@@ -177,6 +178,55 @@ final class AppearanceStore {
         }
         update { $0.setBackgroundPhotoFileName(nil, for: oshiID) }
         photos.delete(fileName: previous)
+    }
+
+    // MARK: - ステッカー
+
+    /// 作ったステッカーの棚（新しいものが先）。
+    var stickerShelf: [ShelfSticker] {
+        settings.stickerShelf
+    }
+
+    /// 書き出したステッカーの PNG `pngData` を保存し、棚の先頭に足す。`hasOutline`・`hasShadow` は置くときの既定。
+    /// 棚がいっぱい（`StickerPlacementRules.maxShelfCount` 枚）なら保存せずに nil。保存に失敗したら投げる。
+    func addSticker(pngData: Data, hasOutline: Bool, hasShadow: Bool) async throws -> ShelfSticker? {
+        guard !settings.isStickerShelfFull else {
+            return nil
+        }
+        let fileName = try await stickers.save(pngData: pngData)
+        let sticker = ShelfSticker(fileName: fileName, hasOutline: hasOutline, hasShadow: hasShadow)
+        var isAdded = false
+        update { isAdded = $0.addShelfSticker(sticker) }
+        // 保存している間に棚がいっぱいになっていたら、使わないファイルを残さない
+        guard isAdded else {
+            stickers.delete(fileName: fileName)
+            return nil
+        }
+        return sticker
+    }
+
+    /// 棚からステッカーを消す。置いたものもすべての画面から外し、ファイルを消す。棚に無ければ何もしない。
+    func deleteSticker(fileName: String) {
+        guard settings.shelfSticker(fileName: fileName) != nil else {
+            return
+        }
+        update { $0.removeShelfSticker(fileName: fileName) }
+        stickers.delete(fileName: fileName)
+    }
+
+    /// 行き先 `target` に置いたステッカー（推しの行き先でも共通の置き方には戻らない）。
+    func stickerPlacements(for target: StickerPlacementTarget) -> [PlacedSticker] {
+        settings.stickerPlacements(for: target)
+    }
+
+    /// 行き先 `target` の置き方を書き換える。棚に無いステッカーは外し、上限の枚数までにする（`AppearanceSettings.setStickerPlacements(_:for:)`）。
+    func setStickerPlacements(_ placements: [PlacedSticker], for target: StickerPlacementTarget) {
+        update { $0.setStickerPlacements(placements, for: target) }
+    }
+
+    /// 推し `oshiID` のステッカーの置き方を、すべての画面から外す（推しを削除したとき）。棚のステッカーは残す。
+    func removeStickerPlacements(for oshiID: Oshi.ID) {
+        update { $0.removeStickerPlacements(for: oshiID) }
     }
 
     private func update(_ change: (inout AppearanceSettings) -> Void) {
