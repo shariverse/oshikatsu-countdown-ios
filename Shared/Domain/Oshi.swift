@@ -12,12 +12,21 @@ nonisolated struct Oshi: Identifiable, Hashable, Sendable {
     var color: OshiColor
     /// App Group のコンテナに取り込んだ写真のファイル名。写真が無ければ nil。
     var photoFileName: String?
+    /// 付けたラベル（`OshiLabel.id`）。順は持たない（並べるときはラベルの並びで並べる）。
+    var labelIDs: Set<OshiLabel.ID>
 
-    init(id: UUID = UUID(), name: String, color: OshiColor = .defaultColor, photoFileName: String? = nil) {
+    init(
+        id: UUID = UUID(),
+        name: String,
+        color: OshiColor = .defaultColor,
+        photoFileName: String? = nil,
+        labelIDs: Set<OshiLabel.ID> = []
+    ) {
         self.id = id
         self.name = name
         self.color = color
         self.photoFileName = photoFileName
+        self.labelIDs = labelIDs
     }
 }
 

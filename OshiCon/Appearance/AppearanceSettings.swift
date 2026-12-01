@@ -11,6 +11,7 @@ import Foundation
 /// アプリだけの UserDefaults（`AppStorageKey`。`PrivacyInfo.xcprivacy` の CA92.1）に置き、SwiftData のスキーマは変えない。
 /// 背景の写真のファイルは推しの写真と同じ置き場所（`OshiPhotoLibrary`。App Group のコンテナ）に置く。
 /// 背景の写真は、共通の 1 枚（`backgroundPhotoFileName`）と推しごとの写真（`oshiBackgroundPhotoFileNames`）を持つ。どれを敷くかは `AppearanceRendering`。
+/// ステッカーは、作ったものの棚（`stickerShelf`）と、画面 × 共通・推しごとの置き方（`stickerPlacements`）を持つ。画像は `StickerLibrary`（App Group のコンテナ）。
 /// Plus が使えなくなっても設定とファイルは残す（描くものは `AppearanceRendering` が決める）。
 nonisolated struct AppearanceSettings: Equatable, Sendable {
     /// 背景の写真をホームと予定の詳細の地に敷く（写真を選んだときだけ効く）。既定は ON。
@@ -31,6 +32,11 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     var appIconColor: OshiColor
     /// ホームの先頭の予定のカードの見た目・透け具合・一覧のカードを透かすか。既定は推し色（今の見た目）。Plus でなくても残す。
     var cardStyle: AppearanceCardStyle
+    /// 作ったステッカーの棚（新しいものが先。`StickerPlacementRules.maxShelfCount` 枚まで）。Plus でなくても作って残せる。
+    private(set) var stickerShelf: [ShelfSticker]
+    /// ステッカーの置き方（行き先 → 置いたステッカー。並びが重なり順）。置いていない行き先は入れない。
+    /// 棚に無いステッカーは置かない。推しを削除したら、その推しの分を外す（`AppearanceStore.removeStickerPlacements(for:)`）。
+    private(set) var stickerPlacements: [StickerPlacementTarget: [PlacedSticker]]
 
     init(
         isBackgroundEnabled: Bool = true,
@@ -40,7 +46,9 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         decorationStyle: OshiPhotoDecorationStyle = .default,
         oshiBackgroundPhotoFileNames: [Oshi.ID: String] = [:],
         appIconColor: OshiColor = .defaultColor,
-        cardStyle: AppearanceCardStyle = .default
+        cardStyle: AppearanceCardStyle = .default,
+        stickerShelf: [ShelfSticker] = [],
+        stickerPlacements: [StickerPlacementTarget: [PlacedSticker]] = [:]
     ) {
         self.isBackgroundEnabled = isBackgroundEnabled
         self.isDecorationEnabled = isDecorationEnabled
@@ -50,6 +58,11 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         self.oshiBackgroundPhotoFileNames = oshiBackgroundPhotoFileNames
         self.appIconColor = appIconColor
         self.cardStyle = cardStyle
+        self.stickerShelf = Self.normalizedShelf(stickerShelf)
+        self.stickerPlacements = [:]
+        for (target, stickers) in stickerPlacements {
+            setStickerPlacements(stickers, for: target)
+        }
     }
 
     /// UserDefaults から読む。書いていない項目は既定の値。写真の置き場所の外を指すファイル名は無いものとする。
@@ -57,6 +70,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     /// 暗幕とぼかしを書いていなければ、前の版の強さ（弱・中・強。`AppStorageKey.appearanceIntensity`）から読み替える。
     /// 推しごとの背景の写真は、推しの id が UUID として読め、ファイル名が写真の置き場所の中を指すものだけを使う。
     /// アプリアイコンの色は、知らない値ならピンク。カードの見た目は、知らない値なら推し色、透け具合は範囲に収める。
+    /// ステッカーは読めるものだけを使う（`StickerSettingsCoding`）。
     init(defaults: UserDefaults) {
         let fileName = defaults.string(forKey: AppStorageKey.appearanceBackgroundPhoto)
         let legacyStyle = defaults.string(forKey: AppStorageKey.appearanceIntensity)
@@ -89,7 +103,9 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
                 look: defaults.string(forKey: AppStorageKey.appearanceCardLook).flatMap(AppearanceCardLook.init(rawValue:)) ?? .oshiColor,
                 transparency: cardTransparency ?? AppearanceCardStyle.defaultTransparency,
                 isListTranslucent: defaults.object(forKey: AppStorageKey.appearanceCardListTranslucent) as? Bool ?? false
-            )
+            ),
+            stickerShelf: StickerSettingsCoding.shelf(from: defaults.data(forKey: AppStorageKey.appearanceStickerShelf)),
+            stickerPlacements: StickerSettingsCoding.placements(from: defaults.data(forKey: AppStorageKey.appearanceStickerPlacements))
         )
     }
 
@@ -151,6 +167,93 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
             let stored = Dictionary(uniqueKeysWithValues: oshiBackgroundPhotoFileNames.map { ($0.key.uuidString, $0.value) })
             defaults.set(stored, forKey: AppStorageKey.appearanceOshiBackgroundPhotos)
         }
+        writeStickers(to: defaults)
+    }
+
+    /// ステッカーの棚と置き方を書く。どちらも空ならキーを消す。
+    private func writeStickers(to defaults: UserDefaults) {
+        if let shelf = StickerSettingsCoding.data(shelf: stickerShelf) {
+            defaults.set(shelf, forKey: AppStorageKey.appearanceStickerShelf)
+        } else {
+            defaults.removeObject(forKey: AppStorageKey.appearanceStickerShelf)
+        }
+        if let placements = StickerSettingsCoding.data(placements: stickerPlacements) {
+            defaults.set(placements, forKey: AppStorageKey.appearanceStickerPlacements)
+        } else {
+            defaults.removeObject(forKey: AppStorageKey.appearanceStickerPlacements)
+        }
+    }
+}
+
+// MARK: - ステッカー
+
+nonisolated extension AppearanceSettings {
+    /// 棚にもう足せないか（`StickerPlacementRules.maxShelfCount` 枚）。
+    var isStickerShelfFull: Bool {
+        stickerShelf.count >= StickerPlacementRules.maxShelfCount
+    }
+
+    /// 画面 `screen` の推し `oshiID` の画面に描くステッカー。その推しの置き方があればそれだけ、無ければ（`oshiID` が nil のときも）共通の置き方。
+    func stickers(on screen: StickerScreen, oshiID: Oshi.ID?) -> [PlacedSticker] {
+        if let oshiID, let own = stickerPlacements[StickerPlacementTarget(screen: screen, scope: .oshi(oshiID))], !own.isEmpty {
+            return own
+        }
+        return stickerPlacements[StickerPlacementTarget(screen: screen, scope: .common)] ?? []
+    }
+
+    /// 行き先 `target` に置いたステッカー（共通の置き方には戻らない）。置いていなければ空。
+    func stickerPlacements(for target: StickerPlacementTarget) -> [PlacedSticker] {
+        stickerPlacements[target] ?? []
+    }
+
+    /// 棚のステッカー `fileName`。棚に無ければ nil。
+    func shelfSticker(fileName: String) -> ShelfSticker? {
+        stickerShelf.first { $0.fileName == fileName }
+    }
+
+    /// 棚の先頭にステッカーを足す。棚がいっぱい・同じファイルがある・ファイル名が置き場所の外を指すなら足さずに false。
+    @discardableResult
+    mutating func addShelfSticker(_ sticker: ShelfSticker) -> Bool {
+        guard !isStickerShelfFull,
+              StickerLibrary.isValidFileName(sticker.fileName),
+              shelfSticker(fileName: sticker.fileName) == nil else {
+            return false
+        }
+        stickerShelf.insert(sticker, at: 0)
+        return true
+    }
+
+    /// 棚からステッカーを外し、置いたものもすべての行き先から外す。
+    mutating func removeShelfSticker(fileName: String) {
+        stickerShelf.removeAll { $0.fileName == fileName }
+        for target in stickerPlacements.keys {
+            setStickerPlacements(stickerPlacements(for: target).filter { $0.fileName != fileName }, for: target)
+        }
+    }
+
+    /// 行き先 `target` の置き方を書き換える。棚に無いステッカーと同じ id の 2 枚目は外し、
+    /// `StickerPlacementRules.maxStickersPerTarget` 枚までにする。空なら行き先ごと外す（推しの画面では共通の置き方に戻る）。
+    mutating func setStickerPlacements(_ stickers: [PlacedSticker], for target: StickerPlacementTarget) {
+        let shelfFileNames = Set(stickerShelf.map(\.fileName))
+        var seen = Set<UUID>()
+        let kept = stickers
+            .filter { shelfFileNames.contains($0.fileName) && seen.insert($0.id).inserted }
+            .prefix(StickerPlacementRules.maxStickersPerTarget)
+        stickerPlacements[target] = kept.isEmpty ? nil : Array(kept)
+    }
+
+    /// 推し `oshiID` の置き方を、すべての画面から外す（推しを削除したとき）。
+    mutating func removeStickerPlacements(for oshiID: Oshi.ID) {
+        for screen in StickerScreen.allCases {
+            stickerPlacements[StickerPlacementTarget(screen: screen, scope: .oshi(oshiID))] = nil
+        }
+    }
+
+    /// 棚を、置き場所の中を指すファイル名の、重ならないものだけ、上限の枚数までにする。
+    private static func normalizedShelf(_ shelf: [ShelfSticker]) -> [ShelfSticker] {
+        var seen = Set<String>()
+        let kept = shelf.filter { StickerLibrary.isValidFileName($0.fileName) && seen.insert($0.fileName).inserted }
+        return Array(kept.prefix(StickerPlacementRules.maxShelfCount))
     }
 }
 
@@ -256,10 +359,11 @@ nonisolated struct AppearanceBackgroundStyle: Equatable, Sendable {
     }
 }
 
-/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）と、どの推しの画面か（`oshiID`）から決める。
+/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）と、どの推しの画面か（`oshiID`）・どの画面か（`screen`）から決める。
 ///
-/// Plus が使えないときは標準（背景の写真も推しの写真の飾りも無し、カードは推し色）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
+/// Plus が使えないときは標準（背景の写真も推しの写真の飾りもステッカーも無し、カードは推し色）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
 /// 背景の写真は、その推しの写真があればそれ、無ければ（推しを決めていない画面も）共通の写真。どちらも無ければ敷かない。
+/// ステッカーも同じく、その画面のその推しの置き方があればそれだけ、無ければ共通の置き方（`AppearanceSettings.stickers(on:oshiID:)`）。
 /// 推しは、ホームでは絞り込んでいる推し（すべてのときは nil）、予定の詳細とシェアのカードではその予定の推し（推しなしの予定は nil）。
 nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// 地に敷く背景の写真。
@@ -288,14 +392,22 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// ホームのカードの見た目（先頭の予定のカード・一覧のカード）。ホーム（と見本・全画面の試着のホーム）だけが使う。
     /// 透かすものが無ければ透け具合は既定にそろえる（`AppearanceCardStyle.rendered`）。
     let card: AppearanceCardStyle
+    /// 地に置くステッカー（並びが重なり順）。置かないときは空。シェアのカードには載せない。
+    let stickers: [PlacedSticker]
 
     /// 標準の見た目（着せ替えなし）。
     static let standard = Self(backgroundPhoto: nil, decoration: nil)
 
-    init(backgroundPhoto: BackgroundPhoto?, decoration: OshiPhotoDecorationStyle?, card: AppearanceCardStyle = .default) {
+    init(
+        backgroundPhoto: BackgroundPhoto?,
+        decoration: OshiPhotoDecorationStyle?,
+        card: AppearanceCardStyle = .default,
+        stickers: [PlacedSticker] = []
+    ) {
         self.backgroundPhoto = backgroundPhoto
         self.decoration = decoration
         self.card = card.rendered
+        self.stickers = stickers
     }
 
     /// 地のハートと十字の代わりに、推しの丸い写真の飾りを描くか。
@@ -306,7 +418,8 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// Plus が使えるかと設定から決める。背景の写真は、Plus が使え、背景を ON にしていて、写真を選んでいるときだけ敷く。
     /// `oshiID` はどの推しの画面か（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）。
     /// その推しの写真があればそれを、無ければ（`oshiID` が nil のときも）共通の写真を敷く。
-    init(settings: AppearanceSettings, isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil) {
+    /// `screen` はステッカーを置く画面（ホーム・予定の詳細）。nil（シェアのカードなど）ならステッカーを置かない。
+    init(settings: AppearanceSettings, isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil, screen: StickerScreen? = nil) {
         guard isPlusUnlocked else {
             self = .standard
             return
@@ -315,6 +428,7 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
         // 飾りが OFF のときは形・並べ方・濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
         decoration = settings.isDecorationEnabled ? settings.decorationStyle : nil
         card = settings.cardStyle.rendered
+        stickers = screen.map { settings.stickers(on: $0, oshiID: oshiID) } ?? []
     }
 
     /// 推し `oshiID` の画面に敷く背景の写真。その推しの写真があればそれ、無ければ共通の写真。どちらも無ければ nil。
@@ -336,13 +450,13 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
         self == .standard
     }
 
-    /// 地に写真（背景の写真か、推しの丸い写真の飾り）を描くか。
+    /// 地に写真（背景の写真か、推しの丸い写真の飾りか、ステッカー）を描くか。
     ///
     /// 描くときは、写真の色や濃さによらず読めるよう、ホームの地の上に直接描く文字の後ろに板を敷き（`AppearanceTextPlate`）、
     /// ホームの上の端をステータスバーのために幕の色で覆う（`AppearanceStatusBarFade`）。
     /// 飾りだけで写真のある推しがいない（テーマの模様のまま）ときも、同じにする（出す推しが変わるたびに見出しが変わらないように）。
     /// カードの見た目は地に描かないので数えない。
     var drawsPhotosOnGround: Bool {
-        backgroundPhoto != nil || decoration != nil
+        backgroundPhoto != nil || decoration != nil || !stickers.isEmpty
     }
 }

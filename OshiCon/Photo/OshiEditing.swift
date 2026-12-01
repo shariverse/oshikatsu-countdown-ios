@@ -41,6 +41,7 @@ final class OshiEditing {
     ///
     /// - Parameters:
     ///   - current: 編集中の推し。新しく登録するときは nil。
+    ///   - labelIDs: 付けるラベル。推しと一緒に保存する（見つからないラベルは付けない）。nil なら今のまま（新しく登録するときは付けない）。
     ///   - newOshiID: 新しく登録するときの id。画面で一度だけ作って渡す（保存に失敗してやり直したときに、
     ///     別の推しとして重ねて登録しないため）。
     /// - Returns: 保存した推し。名前が空のときは保存せず nil。
@@ -49,6 +50,7 @@ final class OshiEditing {
         name: String,
         color: OshiColor,
         photoChange: PhotoChange,
+        labelIDs: Set<OshiLabel.ID>? = nil,
         now: Date,
         newOshiID: Oshi.ID = UUID()
     ) async throws -> Oshi? {
@@ -74,6 +76,9 @@ final class OshiEditing {
         oshi.name = normalizedName
         oshi.color = color
         oshi.photoFileName = photoFileName
+        if let labelIDs {
+            oshi.labelIDs = labelIDs
+        }
         do {
             try store.save(oshi, now: now)
         } catch {
@@ -88,13 +93,14 @@ final class OshiEditing {
         return oshi
     }
 
-    /// 推しを削除する。結び付いた予定と写真も消す。着せ替えのその推しの背景の写真と設定も消す（共通の背景の写真とほかの推しの分は残す）。
-    /// 削除に失敗したときは何も消さない。
+    /// 推しを削除する。結び付いた予定と写真も消す。着せ替えのその推しの背景の写真と設定、ステッカーの置き方も消す
+    /// （共通の背景の写真と置き方、ほかの推しの分、棚のステッカーは残す）。削除に失敗したときは何も消さない。
     func delete(oshiID: Oshi.ID) throws {
         let deleted = try store.deleteOshi(id: oshiID)
         if let photoFileName = deleted?.photoFileName {
             photos.delete(fileName: photoFileName)
         }
         appearance?.removeBackgroundPhoto(for: oshiID)
+        appearance?.removeStickerPlacements(for: oshiID)
     }
 }

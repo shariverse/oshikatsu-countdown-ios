@@ -211,4 +211,39 @@ struct OshiEditingTests {
         #expect(try photoFiles() == [background])
         #expect(appearance.settings.backgroundPhotoFileName == background)
     }
+
+    // MARK: - ラベル
+
+    @Test("ラベルを渡して保存すると、推しと一緒にラベルも保存する。渡さなければ、新しく登録した推しにラベルは付かない")
+    func saveWithLabels() async throws {
+        let lumina = try store.addLabel(named: "LUMINA", now: now)
+        let unit = try store.addLabel(named: "ユニット", now: now)
+
+        let minato = try #require(
+            try await editing.save(current: nil, name: "ミナト", color: .navy, photoChange: .keep, labelIDs: [lumina.id, unit.id], now: now)
+        )
+        #expect(minato.labelIDs == [lumina.id, unit.id])
+        let haru = try #require(try await editing.save(current: nil, name: "ハル", color: .mint, photoChange: .keep, now: now))
+        #expect(haru.labelIDs.isEmpty)
+        #expect(try store.oshis() == [minato, haru])
+    }
+
+    @Test("編集でラベルを渡さなければ今のラベルのまま、渡せばそのとおりに付け外しする")
+    func editKeepsOrReplacesLabels() async throws {
+        let lumina = try store.addLabel(named: "LUMINA", now: now)
+        let unit = try store.addLabel(named: "ユニット", now: now)
+        let registered = try #require(
+            try await editing.save(current: nil, name: "ミナト", color: .navy, photoChange: .keep, labelIDs: [lumina.id], now: now)
+        )
+
+        let renamed = try #require(try await editing.save(current: registered, name: "ミナトくん", color: .navy, photoChange: .keep, now: now))
+        #expect(renamed.labelIDs == [lumina.id])
+        #expect(try store.oshis() == [renamed])
+
+        let relabeled = try #require(
+            try await editing.save(current: renamed, name: "ミナトくん", color: .navy, photoChange: .keep, labelIDs: [unit.id], now: now)
+        )
+        #expect(try store.oshis().first?.labelIDs == [unit.id])
+        #expect(try store.oshis() == [relabeled])
+    }
 }

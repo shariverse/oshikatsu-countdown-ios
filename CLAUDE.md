@@ -103,11 +103,15 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   設定と規則は `OshiCon/Appearance/AppearanceCardStyle.swift`（`AppearanceCardStyle`。`AppearanceSettings.cardStyle`・`AppearanceRendering.card`）、描くのは `OshiCon/Screens/Home/HomeCardAppearance.swift`（Environment の `appearanceCardStyle` をホームと見本のホームが入れる）、タブの中身は `AppearanceCardSettings.swift`。
   ガラスと透かした一覧のカードは、ホームの地をカードの中に同じ位置で描き直して小さくぼかす（`Material` は色が濁るので使わない。#368）。後ろがどんな色でもカードの上の文字が 4.5:1 以上になるよう、ガラスは推し色の塗りを掛け合わせ（乗算。推し色の塗りより明るくならない）、一覧のカードは地の色の濃さに下限を付ける（`AppearanceCardContrast`。`AppearanceCardContrastTests` が 12 色・テーマ・ライトとダーク・透け具合で回る）。透かした一覧のカードでは推し色の残り日数をカードの地の色の札に載せる。UI テストの口はホームの `home.appearance` の `cardGlass`・`cardPhoto`・`listGlass`。
   仕様・コードの場所・テストの口（`AppearanceUITests`・`AppearanceIconUITests`・`appearance.*`）・実機で確かめることは `docs/appearance.md`。Android 版の SPEC には未記載（epic の後で合わせる）
-- ステッカーの切り抜き（1.5.0 の Plus の着せ替え「ステッカーの背景」の下の層。#374。画面はまだ無い）は `OshiCon/Sticker/`。
+- ステッカーの切り抜き（1.5.0 の Plus の着せ替え「ステッカーの背景」の下の層。#374）は `OshiCon/Sticker/`。
   入口の `StickerCutout`（写真を向きを反映して長い辺 2048px に縮めて読み、被写体を探す）、被写体を探す差し替え口 `StickerSubjectDetecting`（端末は Vision の `VNGenerateForegroundInstanceMaskRequest`、
   テストと Simulator は決まった 2 つの楕円を返す `FixedStickerSubjectDetector`。**Vision は Simulator で動かない**）、消す・戻すのブラシと元に戻す・やり直しの `StickerMaskEditor`（値の型）、
   透過の PNG への書き出し（余白・長い辺 1024px・選べる白いふち）の `StickerRenderer`、保存の `StickerLibrary`（App Group の Stickers。`AppearanceStore.stickers`）。
   座標と筆の太さは作業用の画像の画素。UI テストの口は `-useTestStickerCutout`（続けて `noSubject`・`failure`）。仕組み・数値・画面を作るときに決めること・実機で確かめることは `docs/sticker.md`
+  - 棚と置き方（#384）は `OshiCon/Appearance/StickerPlacement.swift`（`ShelfSticker`・`PlacedSticker`・`StickerPlacementRules`。棚 50 枚・1 画面 10 枚）で、`AppearanceSettings` の UserDefaults に JSON で持つ。
+    置き方はホームと予定の詳細で別々、推しの画面では「その推しの分があればそれだけ、無ければ共通」。位置は背景の写真と同じ縦長の枠に対する割合。
+    地に描くのは `StickerGroundLayer`（飾りの上・ホームの上の端の覆いの下。予定の詳細は上の写真が溶け始める所より下）。白いふちは保存せず描くときに付ける（`StickerImageCache`・`StickerRenderer.outlined(_:)`）。
+    棚から消したら置いたものも、推しを削除したらその推しの置き方も消す。シェアのカードには載せない
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
 - `OshiCon/PrivacyInfo.xcprivacy`・`OshiConWidget/PrivacyInfo.xcprivacy` はプライバシーマニフェスト。今はアプリが UserDefaults の `CA92.1`（アプリ自身だけが読み書き）と `1C8F.1`（App Group で Widget Extension と共有）を、
   Widget Extension が UserDefaults の `1C8F.1` だけを申告している（`PrivacyManifestTests` で確かめる）。App Group の UserDefaults に置くのは Plus が使えるかの判定の結果と期限だけ（`PlusStatusStorage`）。
@@ -175,9 +179,15 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
     丸の輪は登録した日から開始までの進み具合（詳細画面と同じ `EventCountdown.progress`）。`widgetFamily` は Environment に入れられないので、形は引数で渡す（アプリの Preview は `WidgetPreview.countdownLockScreen`）
 - データ（SwiftData のストアと推しの写真）は**最初から App Group のコンテナに置く**（ウィジェットと共有するため。後から移すとデータの移し替えが要る）
 - SwiftData のスキーマを最初の TestFlight 配信の後に変えると移行が要る。モデルの形を変えるときは移行を用意する
-  - 今は V2（`OshiConSchemaV2`。推しの並び順 `sortOrder` を足した。#208）。配信済みの版（`OshiConSchemaV1`）は形を変えずに残し、`OshiConMigrationPlan` に段を足す。移行は `OshiConStoreFileTests` で V1 のストアから確かめる
+  - 今は V3（`OshiConSchemaV3`。推しのラベル `StoredOshiLabel` と、推しとの多対多の関係を足した。#378）。配信済みの版（`OshiConSchemaV1`・`OshiConSchemaV2`）は形を変えずに残し、`OshiConMigrationPlan` に段を足す。
+    移行は `OshiConStoreMigrationTests` で V1・V2 のストアから確かめる。`develop` に入れると TestFlight に配られるので、その版の形はそこで固まる（後から変えるなら次の版と移行が要る）
   - ウィジェットは移行を走らせない（アプリと同時に移行しない）。移行が要るストアは開かず、読めないものとして扱う（`OshiConStore.needsMigration(storeAt:)`）
 - 推しの並びは `OshiConStore.oshiOrder`（並び順 → 登録した時刻 → 名前）。推しの一覧で並べ替えられ（#208）、ホームの絞り込み・予定の入力の推しの選択肢も同じ並び。いちばん上が 1 位の推し。追加した推しは末尾に足す
+- 推しのラベル（1.5.0 から。無料。#378）: 推しにラベル（グループ名・ユニット名など）を複数付け、ラベルでまとめて見る。ラベルが持つのは名前と並び順だけ（色は持たない）。推しとラベルは多対多で、どちらを消しても相手は残る。
+  値の型 `OshiLabel` と名前の規則 `OshiLabelName`（名前は `InputField.oshiLabelName` で正規化。大文字・小文字と全角・半角の違いは同じ名前で、重ねて作らない）は `Shared/Domain/OshiLabel.swift`、
+  推しに付けたラベルは `Oshi.labelIDs`（推しの保存 `OshiConStore.save(_:now:)`・`OshiEditing.save` で一緒に保存する）、ラベルの口と並び（`OshiConStore.labelOrder`。推しと同じ考え方）は `Shared/Persistence/OshiConStore+Labels.swift`。
+  推しの一覧のまとめ方は `OshiCon/Screens/Oshi/OshiLabelSections.swift`、絞り込み（すべて・推し・ラベル）で選ぶ予定は `Shared/Domain/OshiEventFilter.swift`。
+  画面（推しの編集・ラベルの管理・推しの一覧・ホームの絞り込み）はデザインの承認の後に作る。見本のデータ（`SampleData`）にはまだラベルを入れていない
 - 文言は 12 言語（en 既定・ja・zh-Hans・zh-Hant・ko・fr・de・es・pt-BR・it・th・id）。`DEVELOPMENT_LANGUAGE = en` で、対応していない言語の端末では英語で出す
   - 文言は `Shared/Resources/Localizable.xcstrings`（アプリと Widget Extension の両方に入る）に置き、キーは日本語の文言そのもの。文言を足したら 12 言語ぶん訳を入れる。
     ホーム画面の表示名は `OshiCon/InfoPlist.xcstrings`・`OshiConWidget/InfoPlist.xcstrings`（ja は「推し活カウント」）

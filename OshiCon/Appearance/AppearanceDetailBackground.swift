@@ -33,6 +33,7 @@ final class AppearanceDetailHeaderPosition {
 /// - 標準: 今までどおりカードの地の色（`palette.surface`）だけ
 /// - 背景の写真: 暗幕とぼかしを掛けた写真（`AppearanceBackgroundPhotoView`）を、上の写真が溶け始める所（`header`）より下にだけ敷く
 /// - 飾り: 推しの丸い写真の飾り（`OshiPhotoDecorationLayer`）を、上の写真が溶け始める所より下にだけ重ねる（背景の写真があればその上）
+/// - ステッカー: 置いたステッカー（`StickerGroundLayer`）を、上の写真が溶け始める所より下にだけ重ねる（飾りの上）。位置は画面全体の縦長の枠に対する割合
 ///
 /// 上の写真の下のほうは透けていくので、中身のカードの外では、写真は溶ける所でこの地（標準ではカードの地の色、着せ替えでは背景の写真と飾り）へつながる。
 /// カードの幅の中は、写真の下にカードの地の色の板（`EventDetailFadeBacking`）があるので、写真はカードの地の色へ溶ける。
@@ -72,16 +73,28 @@ struct AppearanceDetailBackground: View {
         if let decoration = rendering.decoration {
             OshiPhotoDecorationLayer(oshis: oshis, style: decoration)
                 .mask(alignment: .topLeading) {
-                    GeometryReader { proxy in
-                        let visible = AppearanceBackgroundLayout.visibleRect(
-                            containerSize: proxy.size,
-                            excludedTopHeight: excludedTopHeight
-                        )
-                        Rectangle()
-                            .frame(width: visible.width, height: visible.height)
-                            .offset(y: visible.minY)
-                    }
+                    AppearanceDetailGroundMask(excludedTopHeight: excludedTopHeight)
                 }
+        }
+        if !rendering.stickers.isEmpty {
+            StickerGroundLayer(stickers: rendering.stickers)
+                .mask(alignment: .topLeading) {
+                    AppearanceDetailGroundMask(excludedTopHeight: excludedTopHeight)
+                }
+        }
+    }
+}
+
+/// 予定の詳細の地のうち、上の写真が溶け始める所（`excludedTopHeight`）より下だけを見せるマスク。
+private struct AppearanceDetailGroundMask: View {
+    let excludedTopHeight: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            let visible = AppearanceBackgroundLayout.visibleRect(containerSize: proxy.size, excludedTopHeight: excludedTopHeight)
+            Rectangle()
+                .frame(width: visible.width, height: visible.height)
+                .offset(y: visible.minY)
         }
     }
 }

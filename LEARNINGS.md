@@ -83,3 +83,5 @@
   手元の Xcode 26.6 のテストのランナーが Simulator につながらないときは、Xcode 26.6 で `build-for-testing` し、Xcode 27.1（`DEVELOPER_DIR`）の `xcodebuild test-without-building -xctestrun <.xctestrun>` で流すと、出荷と同じ道具で作ったアプリを iOS 17.5・18.6 でテストできる（2026-11-29）
 - iOS 17 の `scrollPosition(id:)` は、`scrollTargetLayout()` を付けた並びが `HStack`（遅延でない並び）だと、スワイプで送っても Binding に位置を書き戻さない（値を変えて送るほうは効く）。iOS 18 からは書き戻す。
   `LazyHStack` にすると iOS 17.5 でも書き戻した（着せ替えの見本の舞台。#360）。get/set の Binding か `@State` か、`contentMargins` と `safeAreaPadding`、`scrollClipDisabled`・`scrollTransition`・`offset`・`accessibilityHidden` は関係なかった（2026-11-29）
+- iOS 17.5 の SwiftData は、`context.delete(_:)` を含む保存に失敗した後の `context.rollback()` で止まる（`EXC_BREAKPOINT`。`OshiConStore.performChanges` の取り消し）。推し・予定・ラベルのどれの削除でも、関係の有無にかかわらず起き、V2 の `develop` でも同じ。
+  付け外し・名前の変更・並べ替え・追加の取り消しは止まらない。iOS 26.5 では止まらない。読み取り専用（`allowsSave: false`）のストアで取り消しを確かめるテストに削除を入れると、iOS 17 の Simulator でテストのプロセスごと落ちる（2026-12-01）

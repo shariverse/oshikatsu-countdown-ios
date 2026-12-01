@@ -8,7 +8,7 @@ import Foundation
 import os
 import SwiftData
 
-/// 推しと予定の保存・削除。
+/// 推し・予定・ラベルの保存・削除（ラベルの口は `OshiConStore+Labels.swift`）。
 ///
 /// 保存・削除に失敗したら投げ、途中の変更は取り消す（呼び出し側は「保存できませんでした」を出し、入力を残してもう一度押せるようにする）。
 /// 取り消しは渡した `ModelContext` の保存していない変更をすべて捨てるので、その context への書き込みはすべてこのストアを通す。
@@ -33,7 +33,7 @@ final class OshiConStore {
 
     /// 今のスキーマの版。
     static var currentSchema: any VersionedSchema.Type {
-        OshiConSchemaV2.self
+        OshiConSchemaV3.self
     }
 
     /// 推しの並び（推しの一覧・ホームの絞り込み・予定の入力の選択肢）。並び順が同じ推し（V1 から移行した推し）は登録した順。
@@ -107,39 +107,36 @@ final class OshiConStore {
     // MARK: - 推しの保存・削除
 
     /// 推しを追加するか、同じ `id` の推しを更新する。`now` は追加するときの登録した時刻。追加した推しは末尾に並ぶ。
+    /// ラベルは `oshi.labelIDs` のとおりに付け外しする（見つからないラベルは付けない）。
     func save(_ oshi: Oshi, now: Date) throws {
         try performChanges {
-            if let stored = try storedOshi(id: oshi.id) {
+            let stored: StoredOshi
+            if let existing = try storedOshi(id: oshi.id) {
+                stored = existing
                 stored.name = oshi.name
                 stored.colorRawValue = oshi.color.rawValue
                 stored.photoFileName = oshi.photoFileName
             } else {
                 let lastOrder = try storedOshis().last?.sortOrder
-                context.insert(
-                    StoredOshi(
-                        id: oshi.id,
-                        name: oshi.name,
-                        colorRawValue: oshi.color.rawValue,
-                        photoFileName: oshi.photoFileName,
-                        createdAt: now,
-                        sortOrder: lastOrder.map { $0 + 1 } ?? 0
-                    )
+                stored = StoredOshi(
+                    id: oshi.id,
+                    name: oshi.name,
+                    colorRawValue: oshi.color.rawValue,
+                    photoFileName: oshi.photoFileName,
+                    createdAt: now,
+                    sortOrder: lastOrder.map { $0 + 1 } ?? 0
                 )
+                // 関係は context に入れてから結ぶ
+                context.insert(stored)
             }
+            try setLabels(oshi.labelIDs, of: stored)
         }
     }
 
     /// 推しを `ids` の順に並べ替える（先頭が 1 位の推し）。`ids` に無い推し（並べ替えの間に増えた推しなど）は、今の並びのまま後ろに置く。
     /// 知らない `id` は無視する。
     func reorderOshis(_ ids: [Oshi.ID]) throws {
-        let stored = try storedOshis()
-        let position = Dictionary(ids.enumerated().map { ($1, $0) }) { first, _ in first }
-        // 並べ替える推しを先に、残りを今の並びのまま後ろに（sorted は安定なので、同じ位置の推しは今の並びを保つ）
-        let ordered = stored.enumerated()
-            .sorted { lhs, rhs in
-                (position[lhs.element.id] ?? ids.count, lhs.offset) < (position[rhs.element.id] ?? ids.count, rhs.offset)
-            }
-            .map(\.element)
+        let ordered = Self.reordered(try storedOshis(), by: ids, id: \.id)
         try performChanges {
             for (index, oshi) in ordered.enumerated() where oshi.sortOrder != index {
                 oshi.sortOrder = index
@@ -147,7 +144,7 @@ final class OshiConStore {
         }
     }
 
-    /// 推しと、結び付いた予定を消す。消した推し（写真を消すため）を返す。見つからなければ nil。
+    /// 推しと、結び付いた予定を消す。付けていたラベルは残る（結び付きだけが消える）。消した推し（写真を消すため）を返す。見つからなければ nil。
     @discardableResult
     func deleteOshi(id: Oshi.ID) throws -> Oshi? {
         guard let stored = try storedOshi(id: id) else {
@@ -238,7 +235,8 @@ final class OshiConStore {
             id: stored.id,
             name: stored.name,
             color: OshiColor(rawValue: stored.colorRawValue) ?? .defaultColor,
-            photoFileName: stored.photoFileName
+            photoFileName: stored.photoFileName,
+            labelIDs: Set(stored.labels.map(\.id))
         )
     }
 
@@ -274,11 +272,24 @@ final class OshiConStore {
 
     // MARK: - 内部
 
+    /// `items`（今の並び）を `ids` の順に並べ替えた並び。`ids` に無いもの（並べ替えの間に増えたものなど）は今の並びのまま後ろに置き、
+    /// 知らない `id` は無視する。
+    static func reordered<Item>(_ items: [Item], by ids: [UUID], id: (Item) -> UUID) -> [Item] {
+        let position = Dictionary(ids.enumerated().map { ($1, $0) }) { first, _ in first }
+        // 並べ替えるものを先に、残りを今の並びのまま後ろに（sorted は安定なので、同じ位置のものは今の並びを保つ）
+        return items.enumerated()
+            .sorted { lhs, rhs in
+                (position[id(lhs.element)] ?? ids.count, lhs.offset) < (position[id(rhs.element)] ?? ids.count, rhs.offset)
+            }
+            .map(\.element)
+    }
+
     private func storedOshis() throws -> [StoredOshi] {
         try context.fetch(FetchDescriptor<StoredOshi>(sortBy: Self.oshiOrder))
     }
 
-    private func storedOshi(id: Oshi.ID) throws -> StoredOshi? {
+    /// ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    func storedOshi(id: Oshi.ID) throws -> StoredOshi? {
         var descriptor = FetchDescriptor<StoredOshi>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
@@ -349,8 +360,8 @@ final class OshiConStore {
         }
     }
 
-    /// 変更を保存する。失敗したら変更を取り消して投げる。
-    private func performChanges(_ changes: () throws -> Void) throws {
+    /// 変更を保存する。失敗したら変更を取り消して投げる。ラベルの口（`OshiConStore+Labels.swift`）からも使う。
+    func performChanges(_ changes: () throws -> Void) throws {
         do {
             try changes()
             try context.save()
