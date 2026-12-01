@@ -83,10 +83,10 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   仕様・テストの口（`OshiConTests/Share/`・`ShareCardUITests`・`eventDetail.share`・`shareCard.*`）は `docs/share-card.md`
 - Plus の着せ替え（背景の写真と推しの写真の飾り）は、規則・ストア・地の View が `OshiCon/Appearance/`、着せ替えの画面・見本（ホーム・予定の詳細・シェアのカード）・全画面の試着が `OshiCon/Screens/Appearance/`。
   着せ替えの画面は、推しの帯（どの推しの着せ替えを変えるか。「すべて」＝共通と推しごと。`AppearanceOshiBand`）、見本の舞台（見本の外側の横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、
-  設定のトレー（タブ「背景」「飾り」「カード」「アイコン」と、タブの下の効く画面の札）に分ける（#323・#387。デザインは 1.5.0 のキャンバスの B）。
+  設定のトレー（タブ「背景」「ステッカー」「飾り」「カード」「アイコン」と、タブの下の効く画面の札）に分ける（#323・#387・#394。デザインは 1.5.0 のキャンバスの B）。
   見本はスクロールする設定の外に置き、縦向きの iPhone では推しの帯の下に大きく、iPad・横向きでは左に並べ、推しの帯は右の設定の列のいちばん上に置く（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
-  見本を押すと押した所を変えるタブを開き（地 → 背景、先頭のカード → カード。`AppearancePreviewRegion`）、今のタブが変える所を点線で囲み、タブの設定が映らない見本には案内と「ホームで見る」を出す（`AppearancePreviewOverlay`）。
-  タブを足すときは `AppearanceEditorTab` に case を足し（並びは「背景・ステッカー・飾り・カード・アイコン」。ステッカーは `background` の次）、推しごとか全員共通か・効く画面などの決まりを書き、`AppearanceEditorTray` の `content(of:)` に中身を足す。
+  見本を押すと押した所を変えるタブを開き（地 → 背景、先頭のカード → カード、置いたステッカー → ステッカーと置く画面。`AppearancePreviewRegion`）、今のタブが変える所を点線で囲み、タブの設定が映らない見本には案内と「ホームで見る」を出す（`AppearancePreviewOverlay`）。
+  タブを足すときは `AppearanceEditorTab` に case を足し（並びは「背景・ステッカー・飾り・カード・アイコン」）、推しごとか全員共通か・効く画面などの決まりを書き、`AppearanceEditorTray` の `content(of:)` に中身を足す。
   推しごとのタブには、推しの帯で選んでいる推し（`editingOshiID`）を渡す。選んでいるタブと推しは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。
   効かせるのはホームと予定の詳細の地だけ（詳細は上の写真が地へ溶け始める所より下。写真の高さと溶かし方は `EventDetailHeaderLayout`）で、`ThemeScreenBackground`（課金画面・シェアのカード・テーマの見本）は変えない。
   設定（背景・飾りの ON/OFF、暗幕の濃さとぼかしの強さ、背景の写真のファイル名（共通と推しごと）、飾りの形・並べ方・濃さ・量・出さない推し）はアプリだけの UserDefaults（`AppStorageKey.appearance*`）に `AppearanceSettings` で、背景の写真は推しの写真と同じ置き場所（App Group）に置く（スキーマは変えない）。
@@ -116,7 +116,8 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
     地に描くのは `StickerGroundLayer`（飾りの上・ホームの上の端の覆いの下。予定の詳細は上の写真が溶け始める所より下）。白いふちは保存せず描くときに付ける（`StickerImageCache`・`StickerRenderer.outlined(_:)`）。
     棚から消したら置いたものも、推しを削除したらその推しの置き方も消す。シェアのカードには載せない
   - 置く画面（#386）と着せ替えの画面の「ステッカー」のタブの中身（`StickerShelfTab`）は `OshiCon/Screens/Sticker/`。編集中の置き方は `StickerPlacementDraft`（`OshiCon/Appearance/`）。
-    タブにつなぐまでは、UI テストの口 `-openStickerStudio`（棚の画面）と `-sampleStickers`（見本のステッカー。`placed` で置き方にも置く）から開く
+    タブ（#394。並びの 2 番目・推しごと）は推しの帯の推しを渡し、置く画面と作る画面は `AppearanceSettingsScreen` が開く（行き先は見本の画面 × 推し）。見本のステッカーを押しても開く。
+    UI テストの口は `-sampleStickers`（見本のステッカー。`placed` で置き方にも置く）
   - 作る画面（#385。切り抜く → 手直し → 仕上げ）は `OshiCon/Screens/Sticker/StickerMaker*.swift`、手順の決まりは `OshiCon/Sticker/StickerMakerFlow.swift`。
     「作る」で `PhotosPicker` を開き、選んだらすぐ開く（`stickerMaker(isPresented:onSaved:)`）。1 本指で塗る・2 本指で拡大は UIKit の手の動き（`StickerTouchSurface`）
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く
