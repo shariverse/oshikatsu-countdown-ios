@@ -12,8 +12,10 @@ import XCTest
 /// - ホームと詳細の地は読み上げから外しているので、メモリ上のストアのときだけ置く口（`home.appearance`・`eventDetail.appearance`。
 ///   `AppearanceUITestMarker`）のラベルで、描いているもの（`standard`・`photo`・`decoration`）を確かめる
 /// - 見本に映ったかは、見本（`appearance.preview`。全画面の試着は `appearance.tryOn.preview`）の読み上げの名前と値で確かめる
-/// - 設定は見本の下のトレーにあり、「背景」「飾り」のタブ（`appearance.tab.background`・`appearance.tab.decoration`）で分かれている。
+/// - 設定は見本の下のトレーにあり、タブ（`appearance.tab.<rawValue>`）で分かれている。
 ///   見本はトレーの外に置いているので、送るときはトレーの設定（`appearance.form`）の上で指を動かす
+/// - どの推しの着せ替えを変えるかは、見本の上の推しの帯（`appearance.oshi.common`・`appearance.oshi.<並びの番号>`）で選ぶ
+/// - 見本の上の横のスワイプでは見本を替えない（押すとタブを開く）。替えるときは見本の外側で指を動かす（`swipeOutsidePreview`）
 /// - 着せ替えの画面ではタブバーを隠すので、ほかのタブへは設定に戻ってから移る
 class AppearanceUITestCase: XCTestCase {
     override func setUpWithError() throws {
@@ -67,6 +69,45 @@ class AppearanceUITestCase: XCTestCase {
             _ = button.wait(for: \.isSelected, toEqual: true, timeout: 5)
         }
         XCTAssertTrue(button.isSelected, tab, file: file, line: line)
+    }
+
+    /// 推しの帯（`common` か推しの並びの番号）を選ぶ。選ばれたことを確かめ、選ばれていなければ押し直す。
+    /// 縦向きの iPhone では、帯は見本の上（トレーの外）にあるので送らない。
+    @MainActor
+    @discardableResult
+    func selectEditingOshi(_ target: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let chip = app.buttons["appearance.oshi.\(target)"]
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), target, file: file, line: line)
+        for _ in 0..<3 where !chip.isSelected {
+            chip.tap()
+            _ = chip.wait(for: \.isSelected, toEqual: true, timeout: 5)
+        }
+        XCTAssertTrue(chip.isSelected, target, file: file, line: line)
+        return chip
+    }
+
+    /// 見本の上の `offset`（見本の大きさに対する割合）を押す。押した所を変えるタブが開く。
+    @MainActor
+    func tapPreview(at offset: CGVector, in app: XCUIApplication) {
+        let element = preview(in: app)
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        element.coordinate(withNormalizedOffset: offset).tap()
+    }
+
+    /// 見本の外側（見本の左右の余白）で横に指を動かし、となりの見本に送る。`toNext` なら右の余白から左へ、そうでなければ左の余白から右へ。
+    /// 見本の上の横のスワイプでは送らないので、余白から始める。画面の端から始めると戻る操作になるので、余白のまん中から始める。
+    @MainActor
+    func swipeOutsidePreview(toNext: Bool, in app: XCUIApplication) {
+        let element = preview(in: app)
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
+        let frame = element.frame
+        let screen = app.windows.firstMatch.frame
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let startX = toNext ? (frame.maxX + screen.maxX) / 2 : (frame.minX + screen.minX) / 2
+        let distance = frame.width * 0.8
+        let start = origin.withOffset(CGVector(dx: startX, dy: frame.midY))
+        let end = origin.withOffset(CGVector(dx: startX + (toNext ? -distance : distance), dy: frame.midY))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
     }
 
     /// 着せ替えの画面から設定に戻り、タブバーの `title` のタブに移る（着せ替えの画面ではタブバーを隠している）。
