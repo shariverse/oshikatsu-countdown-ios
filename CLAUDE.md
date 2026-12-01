@@ -118,6 +118,10 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   - 置く画面（#386）と着せ替えの画面の「ステッカー」のタブの中身（`StickerShelfTab`）は `OshiCon/Screens/Sticker/`。編集中の置き方は `StickerPlacementDraft`（`OshiCon/Appearance/`）。
     タブ（#394。並びの 2 番目・推しごと）は推しの帯の推しを渡し、置く画面と作る画面は `AppearanceSettingsScreen` が開く（行き先は見本の画面 × 推し）。見本のステッカーを押しても開く。
     UI テストの口は `-sampleStickers`（見本のステッカー。`placed` で置き方にも置く）
+  - 同梱のステッカー（#397。デザインで描いたクマのぬい・ウサギのぬい・ペンライト・うちわ）は `OshiCon/Sticker/BundledSticker.swift`。絵の元は `docs/design/stickers/*.svg`、
+    同梱する PNG は `OshiCon/Sticker/Bundled/`（`scripts/make-bundled-stickers.py` で書き出す）。起動したときに、まだ入れていない絵を棚に入れる（`AppearanceStore.addBundledStickers(_:bundle:)`。
+    作ったステッカーと同じ形に描き直す）。入れた絵は覚え、消しても入れ直さない。絵を足すときは `BundledSticker.all` の末尾に足す（`id` は変えない）。
+    メモリ上のストアでは `-bundledStickers` のときだけ入れる
   - 作る画面（#385。切り抜く → 手直し → 仕上げ）は `OshiCon/Screens/Sticker/StickerMaker*.swift`、手順の決まりは `OshiCon/Sticker/StickerMakerFlow.swift`。
     「作る」で `PhotosPicker` を開き、選んだらすぐ開く（`stickerMaker(isPresented:onSaved:)`）。1 本指で塗る・2 本指で拡大は UIKit の手の動き（`StickerTouchSurface`）
 - 署名・Bundle ID・バージョンは pbxproj に書かず `Configs/Project.xcconfig` に書く

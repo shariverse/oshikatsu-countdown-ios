@@ -64,6 +64,12 @@ struct OshiCon: App {
                 await StickerSamples.add(to: appearance, places: places)
             }
         }
+        if LaunchOptions.addsBundledStickers {
+            let appearance = appearance
+            Task {
+                await appearance.addBundledStickers()
+            }
+        }
     }
 
     /// 見本の推しと予定を入れる（メモリ上のストアのときだけ呼ぶ）。名前と予定名は画面の言語（`-AppleLanguages` で変えられる）で選ぶ。

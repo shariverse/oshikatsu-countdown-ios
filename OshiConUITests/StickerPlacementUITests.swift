@@ -258,4 +258,21 @@ final class StickerPlacementUITests: AppearanceUITestCase {
         leaveAppearance(toTab: "ホーム", in: app)
         waitForMarker("home.appearance", containing: "standard", in: app)
     }
+
+    /// 同梱のステッカー（`-bundledStickers`。クマ・ウサギ・ペンライト・うちわ）は、何も作らなくても初めから棚にあり、そのまま置ける。
+    @MainActor
+    func testBundledStickersAreOnShelfFromStart() throws {
+        let app = launchSettings(arguments: ["-seedSampleData", "-bundledStickers", "-plusUnlocked"])
+        openAppearance(in: app)
+        selectEditorTab("sticker", in: app)
+        XCTAssertTrue(shelfItems(in: app).element(boundBy: 3).waitForExistence(timeout: 10))
+        XCTAssertEqual(shelfItems(in: app).count, 4)
+
+        openPlacement(fromShelfItem: 0, in: app)
+        waitForCount(1, in: app)
+        app.buttons["stickerPlacement.done"].tap()
+        waitForPlacedSummary("ホーム 1 / 10 · 予定の詳細 0 / 10", in: app)
+        leaveAppearance(toTab: "ホーム", in: app)
+        waitForMarker("home.appearance", containing: "stickers:1", in: app)
+    }
 }

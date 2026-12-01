@@ -234,6 +234,19 @@ nonisolated enum LaunchOptions {
         return value(after: sampleStickersArgument, in: arguments) == "placed"
     }
 
+    /// 同梱のステッカー（`BundledSticker`）を棚に入れる。端末のストアでは起動のたびに入れる（まだ入れていないものだけ）。
+    /// メモリ上のストア（UI テスト・スクリーンショット）では、棚の枚数を変えないよう、この引数のときだけ入れる。
+    static let bundledStickersArgument = "-bundledStickers"
+
+    /// 起動したときに、同梱のステッカーを棚に入れるか。
+    static var addsBundledStickers: Bool {
+        addsBundledStickers(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func addsBundledStickers(arguments: [String]) -> Bool {
+        !arguments.contains(inMemoryStoreArgument) || arguments.contains(bundledStickersArgument)
+    }
+
     /// アプリが裏に回ったら、いちばん新しく登録した予定の通知を 2 秒後に出す（UI テストで、通知を押したときの動きを確かめる）。
     /// メモリ上のストアでは予定の通知を予約しないため。メモリ上のストアのときだけ効く。
     static let testReminderArgument = "-scheduleTestReminder"
@@ -348,6 +361,8 @@ nonisolated enum AppStorageKey {
     static let appearanceStickerShelf = "appearanceStickerShelf"
     /// 着せ替え: ステッカーの置き方（画面 × 共通・推しごとの、置いたステッカーの JSON。`StickerSettingsCoding`。既定は空）。
     static let appearanceStickerPlacements = "appearanceStickerPlacements"
+    /// 着せ替え: 棚に入れた同梱のステッカー（`BundledSticker.id` の配列。棚から消しても残し、入れ直さない。既定は空）。
+    static let appearanceBundledStickers = "appearanceBundledStickers"
     /// ステッカーを置く画面で、2 本指の操作の案内を出した（初めてのときだけ出す。既定は OFF）。
     static let stickerGestureHintShown = "stickerGestureHintShown"
 
