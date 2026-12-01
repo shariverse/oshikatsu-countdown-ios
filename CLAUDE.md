@@ -82,13 +82,16 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
   共有シートの「画像を保存」のため Info.plist に `NSPhotoLibraryAddUsageDescription` を置く（`NSPhotoLibraryUsageDescription` は置かない）。
   仕様・テストの口（`OshiConTests/Share/`・`ShareCardUITests`・`eventDetail.share`・`shareCard.*`）は `docs/share-card.md`
 - Plus の着せ替え（背景の写真と推しの写真の飾り）は、規則・ストア・地の View が `OshiCon/Appearance/`、着せ替えの画面・見本（ホーム・予定の詳細・シェアのカード）・全画面の試着が `OshiCon/Screens/Appearance/`。
-  着せ替えの画面は、見本の舞台（横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、設定のトレー（タブ「背景」「飾り」）に分ける（#323）。
-  見本はスクロールする設定の外に置き、縦向きの iPhone では上に大きく、iPad・横向きでは左に並べる（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
-  タブを足すときは `AppearanceEditorTab` に case を足し、`AppearanceEditorTray` に中身を足す。選んでいるタブは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。
+  着せ替えの画面は、推しの帯（どの推しの着せ替えを変えるか。「すべて」＝共通と推しごと。`AppearanceOshiBand`）、見本の舞台（見本の外側の横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、
+  設定のトレー（タブ「背景」「飾り」「カード」「アイコン」と、タブの下の効く画面の札）に分ける（#323・#387。デザインは 1.5.0 のキャンバスの B）。
+  見本はスクロールする設定の外に置き、縦向きの iPhone では推しの帯の下に大きく、iPad・横向きでは左に並べ、推しの帯は右の設定の列のいちばん上に置く（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
+  見本を押すと押した所を変えるタブを開き（地 → 背景、先頭のカード → カード。`AppearancePreviewRegion`）、今のタブが変える所を点線で囲み、タブの設定が映らない見本には案内と「ホームで見る」を出す（`AppearancePreviewOverlay`）。
+  タブを足すときは `AppearanceEditorTab` に case を足し（並びは「背景・ステッカー・飾り・カード・アイコン」。ステッカーは `background` の次）、推しごとか全員共通か・効く画面などの決まりを書き、`AppearanceEditorTray` の `content(of:)` に中身を足す。
+  推しごとのタブには、推しの帯で選んでいる推し（`editingOshiID`）を渡す。選んでいるタブと推しは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。
   効かせるのはホームと予定の詳細の地だけ（詳細は上の写真が地へ溶け始める所より下。写真の高さと溶かし方は `EventDetailHeaderLayout`）で、`ThemeScreenBackground`（課金画面・シェアのカード・テーマの見本）は変えない。
   設定（背景・飾りの ON/OFF、暗幕の濃さとぼかしの強さ、背景の写真のファイル名（共通と推しごと）、飾りの形・並べ方・濃さ・量・出さない推し）はアプリだけの UserDefaults（`AppStorageKey.appearance*`）に `AppearanceSettings` で、背景の写真は推しの写真と同じ置き場所（App Group）に置く（スキーマは変えない）。
   背景の写真は共通の 1 枚と推しごとの写真を持ち（#335）、画面の推し（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）の写真があればそれ、無ければ共通の写真を敷く（`AppearanceRendering.init(settings:isPlusUnlocked:oshiID:)`）。
-  「背景」のタブの「共通」と推しの枠で選び、推しを削除したらその推しの写真も消す（`OshiEditing.delete(oshiID:)`）。
+  推しの帯で推し（「すべて」なら共通）を選んで「背景」のタブで写真を選び、推しを削除したらその推しの写真も消す（`OshiEditing.delete(oshiID:)`）。背景の ON/OFF と暗幕・ぼかしは全員共通。
   画面は `@Environment(AppearanceStore.self)` と `@Environment(\.isPlusUnlocked)` から `store.rendering(isPlusUnlocked:)`（`AppearanceRendering`。Plus でなければ標準）で描くものを決め、背景の写真は `store.photos` から読む（メモリ上のストアでは置き場所が違う）。
   幕とぼかし（`AppearanceBackgroundStyle`）は着せ替えの画面の 2 つのスライダーで別々に変え、背景の推しが見えるよう、いちばん濃く・強くしても幕 0.6・ぼかし 10pt までにする（#264・#268）。文字の読みやすさは幕で守らない。背景の写真か飾りを描いているときは、地の上に直接描く文字（ホームの案内）の後ろにカードの地の色の板を敷いて 4.5:1 以上にする（`OshiCon/Appearance/AppearanceTextPlate.swift`。敷くかは `@Environment(\.isOverAppearancePhoto)`）。地の上に文字を足したら `appearanceTextPlate()` を付ける（ホームの見出しはリボンの札 `RibbonLabel` で、自分の地を持つので付けない）。幕は飾りを重ねるときだけ少し濃くする（`scrimOpacity(isDark:isDecorated:)`）。
   飾りは、選んだ推し（既定はすべて）のうち写真のある推しの写真を並べ、濃さ（10〜100%）と量（少なめ〜埋め尽くす）を着せ替えの画面のスライダーで変える（`OshiPhotoDecorationStyle`・`OshiPhotoDecorationLayout`。#266）。
