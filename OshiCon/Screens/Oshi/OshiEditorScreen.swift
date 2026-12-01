@@ -123,8 +123,8 @@ struct OshiEditorScreen: View {
                 currentPhotoFileName: oshi?.photoFileName,
                 photoChange: $photoChange,
                 isLoading: $isLoadingPhoto
-            ) { photo in
-                OshiAvatar(name: form.name, color: form.color, photo: photo, size: 96)
+            ) { photo, size in
+                OshiAvatar(name: form.name, color: form.color, photo: photo, size: size)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)

@@ -93,8 +93,17 @@ iPhone の画面の比率（約 **9:19.5**。`PhotoCrop.backgroundAspectRatio`�
 | 写真の置き場所・取り込み・調整画面に渡す写真の読み込み | `OshiCon/Photo/OshiPhotoLibrary.swift`（`importPhoto(_:crop:maxPixelLength:)`・`cropSource`・`PhotoCropSource.initialCrop(aspectRatio:)`・`photoData`） |
 | 調整画面と、画面から切り離した決まり（枠の大きさ・ジェスチャーの量・読み上げの操作） | `OshiCon/Photo/PhotoCropScreen.swift`（`PhotoCropScreen`・`PhotoCropLayout`・`PhotoCropGesture`・`PhotoCropAccessibility`） |
 | 枠の形（丸・角の丸い長方形） | `OshiCon/Photo/PhotoCropShape.swift`（`PhotoCropShape`） |
-| 写真を選ぶ部品と導線（調整画面を出す・位置を調整） | `OshiCon/Photo/OshiPhotoPicker.swift` |
+| 写真を選ぶ部品と導線（写真の操作の入口・調整画面を出す・位置を調整・外した写真を元に戻す） | `OshiCon/Photo/OshiPhotoPicker.swift` |
 | 保存のときの取り込みと前の写真の削除 | `OshiCon/Photo/OshiEditing.swift`（`PhotoChange.replace(Data, crop:)`） |
+
+推しの登録・編集の写真の操作は、写真とその下のボタンを 1 つの入口にまとめている（#399）。
+
+- 写真が無いとき: 写真か「写真を選ぶ」（点線の枠）を押すと、すぐ写真の選択画面を開く。写真の右下の印はカメラ
+- 写真があるとき: 写真か「写真を編集」を押すと、メニュー（「写真を変える」「位置を調整」と、区切りの下に削除の色の「写真を外す」）を開く。写真の右下の印はえんぴつ。
+  外す操作をほかの操作と並べず、メニューの区切りの下に置いて取り違えを防ぐ
+- 「写真を外す」のあとは、保存するまで「写真を元に戻す」で外す前の写真に戻せる（保存してある写真なら `.keep`、選んだばかりの写真なら、その写真と範囲の `.replace`）。
+  写真を選び直したら戻せなくなる。外したことを確かめるダイアログは出さない（保存するまでは「キャンセル」でも戻せるため）
+- メニューの項目から写真の選択画面を開くので、`PhotosPicker` ではなく `photosPicker(isPresented:selection:matching:)` で出す
 
 座標は「向きを反映した後の元の写真の画素」で持ち、画面の pt との変換は `PhotoCrop.layout(frameSize:)`・`dragged(by:frameSize:)`（正方形の枠は `frameSide:` でも呼べる）の中だけで行う。
 画面では写真の中心を枠の中心に置き、`scaleEffect` → `rotationEffect`（写真の中心を軸。y が下向きで正の角度は時計回り）→ `offset` の順で描く。
@@ -105,5 +114,6 @@ iPhone の画面の比率（約 **9:19.5**。`PhotoCrop.backgroundAspectRatio`�
 - Unit（Swift Testing）: `OshiConTests/Photo/` の `PhotoCropTests`（補正・上限・下限・角度・配置）、`PhotoResizerCropTests`（4 つの象限を色分けした画像で、拡大・移動・回転・EXIF の向き・1440px の上限・色空間など）、`PhotoCropScreenTests`（枠の大きさ・ジェスチャーの量・読み上げの操作・配色）、`OshiEditingTests`（範囲つきの保存）、
   `PhotoCropRectangleTests`（長方形の枠の補正・上限・下限・配置・枠の大きさと形）、`PhotoResizerRectangleCropTests`（縦長の切り抜き・大きさ・2560px の上限・EXIF の向き・色空間・取り込み）
 - UI（XCTest）: `OshiConUITests/PhotoCropUITests`。`PhotosPicker` は別プロセスの画面で操作できないので、起動引数 `-useTestPhoto`（`LaunchOptions.usesTestPhoto`。`-useInMemoryStore` のときだけ効く）で、
-  「写真を選ぶ」を生成した画像（`PhotoCropPreviewImage`。色と図形）を選ぶボタンに替えて、選ぶ → 調整 → 保存・やめる・位置を調整の導線を通す
+  「写真を選ぶ」「写真を変える」で生成した画像（`PhotoCropPreviewImage`。色と図形）を選び、選ぶ → 調整 → 保存・やめる・位置を調整・外す・元に戻すの導線を通す。
+  写真があるときの操作は「写真を編集」でメニューを開いてから押す
 - 実機での確認が要ること: #135（4800 万画素の取り込みの速さとメモリ）、#139（ピンチ・ひねり・中断・VoiceOver の操作、`PhotosPicker` を閉じても写真が外れないこと）
