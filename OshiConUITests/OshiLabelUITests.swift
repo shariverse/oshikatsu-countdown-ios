@@ -175,6 +175,33 @@ final class OshiLabelUITests: XCTestCase {
     }
 
     @MainActor
+    func testManageLabelsReordersByDragging() throws {
+        let app = launch(seedsLabels: true)
+        showOshiList(app, grouping: "ラベル")
+        app.buttons["oshiList.editLabels"].tap()
+        let rows = app.buttons.matching(identifier: "labelManage.row")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 2))
+
+        // 編集の状態にしないまま、2 番目（配信）の行を長押ししていちばん上までドラッグする
+        let cells = app.cells.containing(.button, identifier: "labelManage.row")
+        let from = cells.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let top = cells.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        from.press(forDuration: 0.8, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 1)
+        let first = rows.element(boundBy: 0)
+        let deadline = Date().addingTimeInterval(10)
+        while !first.label.hasPrefix("配信、"), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        XCTAssertTrue(first.label.hasPrefix("配信、"))
+
+        // 推しの一覧の見出しも、並べ替えた順になる
+        app.navigationBars["ラベル"].buttons.firstMatch.tap()
+        let headers = app.descendants(matching: .any).matching(identifier: "oshiList.labelSection")
+        XCTAssertTrue(headers.firstMatch.waitForExistence(timeout: 2))
+        XCTAssertEqual(sectionHeaders(app), ["配信、ラベル、2 人", "舞台、ラベル、2 人", "声優、ラベル、1 人", "ラベルなし、2 人"])
+    }
+
+    @MainActor
     func testHomeFiltersByLabelAndPreselectsItsOshi() throws {
         let app = launch(seedsLabels: true)
         // ラベルは「ラベル 舞台」と読み、推しと聞き分けられる
@@ -198,6 +225,17 @@ final class OshiLabelUITests: XCTestCase {
         let oshi = app.buttons["eventEditor.oshi"]
         XCTAssertTrue(oshi.waitForExistence(timeout: 2))
         XCTAssertEqual(oshi.value as? String, "ミナト")
+        // 推しの選択肢はラベルの見出しで区切り、2 つのラベルの推し（ミナト）は両方に出て、どちらにもチェックが付く
+        oshi.tap()
+        let minato = app.buttons.matching(NSPredicate(format: "label == %@", "ミナト"))
+        XCTAssertTrue(minato.firstMatch.waitForExistence(timeout: 2))
+        XCTAssertEqual(minato.count, 2)
+        XCTAssertTrue(minato.element(boundBy: 0).isSelected)
+        XCTAssertTrue(minato.element(boundBy: 1).isSelected)
+        // 別の推しを選ぶと、選んだ推しになる
+        app.buttons.matching(NSPredicate(format: "label == %@", "レン")).firstMatch.tap()
+        XCTAssertTrue(oshi.waitForExistence(timeout: 2))
+        XCTAssertEqual(oshi.value as? String, "レン")
         app.navigationBars["予定を追加"].buttons["キャンセル"].tap()
 
         // 「すべて」に戻すと、添え書きを消す
