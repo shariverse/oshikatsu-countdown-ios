@@ -17,7 +17,7 @@ nonisolated enum AppearanceUITestMarker {
     static let eventDetailIdentifier = "eventDetail.appearance"
 
     /// 描いているものを表す値（訳さない）。標準なら `standard`、着せ替えなら背景の写真（共通は `photo`、推しごとは `oshiPhoto`）と
-    /// 飾り（`decoration:<形>:<並べ方>`。形と並べ方は生の値。例 `decoration:heart:scatter`）を `,` でつなぐ。
+    /// 飾り（`decoration:<形>:<並べ方>`。形と並べ方は生の値。例 `decoration:heart:scatter`）と、置いたステッカーの枚数（`stickers:<枚数>`）を `,` でつなぐ。
     /// `includesCard` が true（ホーム）なら、カードの見た目（ガラスは `cardGlass`、推しの写真は `cardPhoto`）と、一覧のカードを透かすか（`listGlass`）も足す。
     /// 暗幕とぼかしの濃さ・透け具合は見本の読み上げの値（`AppearancePreview.accessibilityValue(of:locale:)`）で確かめる。
     static func value(of rendering: AppearanceRendering, includesCard: Bool = false) -> String {
@@ -27,6 +27,9 @@ nonisolated enum AppearanceUITestMarker {
         }
         if let decoration = rendering.decoration {
             parts.append("decoration:\(decoration.shape.rawValue):\(decoration.arrangement.rawValue)")
+        }
+        if !rendering.stickers.isEmpty {
+            parts.append("stickers:\(rendering.stickers.count)")
         }
         if includesCard {
             switch rendering.card.look {

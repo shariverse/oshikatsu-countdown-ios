@@ -20,6 +20,13 @@ nonisolated struct StickerExportOptions: Equatable, Sendable {
     var paddingRatio: CGFloat = defaultPaddingRatio
     /// 被写体の周りの白いふち。nil なら付けない。
     var outline: StickerOutline?
+    /// 描かずに、余白だけ空けておく白いふち（描くときに `StickerRenderer.outlined(_:outline:)` で付ける）。
+    /// `outline` と両方あれば、太いほうの余白を空ける。
+    var outlineSpace: StickerOutline?
+
+    /// 棚に保存するステッカー。白いふちは付けず、描くときに付けられるよう、ふちのぶんの余白を空けておく
+    /// （ふちの ON/OFF で大きさが変わらない）。
+    static let shelf = Self(outlineSpace: .standard)
 }
 
 /// ステッカーらしい白いふち。
@@ -50,10 +57,11 @@ nonisolated struct StickerExportLayout: Equatable, Sendable {
     init(subjectBounds: StickerPixelBounds, options: StickerExportOptions) {
         let longSide = CGFloat(max(subjectBounds.width, subjectBounds.height))
         let outlineRatio = Self.ratio(options.outline?.widthRatio ?? 0)
+        let spaceRatio = max(outlineRatio, Self.ratio(options.outlineSpace?.widthRatio ?? 0))
         let paddingRatio = Self.ratio(options.paddingRatio)
         // 余白は整数の画素に丸め（割合の掛け算の誤差で 1 画素増えないよう、切り上げでなく四捨五入）、
         // ふちの太さ + 1 画素以上にして、ふちのなめらかな端が切れないようにする
-        let margin = max((longSide * (paddingRatio + outlineRatio)).rounded(), (longSide * outlineRatio).rounded(.up) + 1)
+        let margin = max((longSide * (paddingRatio + spaceRatio)).rounded(), (longSide * spaceRatio).rounded(.up) + 1)
         cropRect = subjectBounds.rect.insetBy(dx: -margin, dy: -margin)
         let size = PhotoResizer.outputPixelSize(cropSize: cropRect.size, maxPixelLength: max(options.maxPixelLength, 1))
         outputWidth = size.width

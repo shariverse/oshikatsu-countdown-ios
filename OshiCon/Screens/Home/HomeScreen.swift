@@ -29,19 +29,19 @@ struct HomeScreen: View {
     @State private var isAddEventSheetVisible = false
 
     var body: some View {
-        // 推しで絞り込んでいるときは、その推しの背景の写真があればそれを敷く（無ければ共通の写真）。
-        // ラベルで絞り込んでいるときは画面の推しを決めないので、共通の写真を敷く
-        let rendering = appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: filter.selectedOshiID)
+        // 推しで絞り込んでいるときは、その推しの背景の写真とステッカーの置き方があればそれを使う（無ければ共通のもの）。
+        // ラベルで絞り込んでいるときは画面の推しを決めないので、共通のものを使う
+        let rendering = appearance.rendering(isPlusUnlocked: isPlusUnlocked, oshiID: filter.selectedOshiID, screen: .home)
         TimelineView(.everyMinute) { context in
             content(makeContent(now: context.date))
         }
-        // 背景の写真・推しの丸い写真の飾りの上では、地の上に直接描く案内の後ろに板を敷く（`appearanceTextPlate()`）。
+        // 背景の写真・推しの丸い写真の飾り・ステッカーの上では、地の上に直接描く案内の後ろに板を敷く（`appearanceTextPlate()`）。
         // 見出しはリボンの札で、自分の地を持つので板は敷かない
         .environment(\.isOverAppearancePhoto, rendering.drawsPhotosOnGround)
         // Plus の着せ替えのカードの見た目（先頭の予定のカード・一覧のカード）。Plus でなければ推し色のまま
         .environment(\.appearanceCardStyle, rendering.card)
         .appearanceUITestMarker(AppearanceUITestMarker.homeIdentifier, rendering: rendering, includesCard: true)
-        // Plus の着せ替え（背景の写真・推しの丸い写真の飾り）。Plus でなければテーマの地のまま。購入・解約・期限切れ・絞り込みでその場で切り替わる。
+        // Plus の着せ替え（背景の写真・推しの丸い写真の飾り・ステッカー）。Plus でなければテーマの地のまま。購入・解約・期限切れ・絞り込みでその場で切り替わる。
         // 透かすカード（ガラス・一覧のカード）は、この地をカードの後ろに映す
         .appearanceHomeBackground(
             rendering: rendering,

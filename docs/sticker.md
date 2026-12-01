@@ -1,11 +1,11 @@
-# ステッカーの切り抜き（画面より下の層）
+# ステッカーの切り抜きと置き方（画面より下の層）
 
-1.5.0 で Plus の着せ替えに足す「ステッカーの背景」（2026-12-01 のオーナーの決定）の、写真から被写体を切り抜く仕組み。
+1.5.0 で Plus の着せ替えに足す「ステッカーの背景」（2026-12-01 のオーナーの決定）の、写真から被写体を切り抜く仕組みと、作ったステッカーの棚・置き方・地に描く層。
 ぬいなどの写真から被写体を Apple の端末の中の画像認識（Vision）で切り抜き、消す・戻すのブラシで手直しして、透過の PNG のステッカーにする。
-依頼は Issue #374。
+作ったステッカーは棚に入れ、ホームと予定の詳細の地に置く。依頼は Issue #374（切り抜き）と #384（棚・置き方・地の層）。
 
-> **画面（作る画面・置く画面・着せ替えの画面の作り直し）はまだ無い。** デザインのキャンバスの承認の後に作る。
-> 使う人から見える振る舞いはまだ無いので、仕様（app-specs）の PR は画面を作るときに出す。このファイルは仕組みとテストの口の記録。
+> **作る画面・置く画面は別の Issue（#385・#386）で作る。** 着せ替えの画面のステッカーのタブは、着せ替えの画面の作り直しが develop に入った後でつなぐ。
+> デザインは 1.5.0 のデザインのキャンバスの C（作る）・D（置く）で、2026-12-01 に付箋の案のまま承認された。
 
 ## 流れ
 
@@ -89,8 +89,39 @@
 - App Group のコンテナの `Library/Application Support/Stickers`（推しの写真と背景の写真の `Photos` の隣）に `<UUID>.png` で置く。ファイルの保護は推しの写真と同じ（初回のロックの解除まで）
 - ファイル名は `<UUID>.png` だけを扱い、ほかの名前（ディレクトリの外を指すものなど）は読まない・消さない
 - メモリ上のストア（UI テスト・スクリーンショット）では、背景の写真の一時ディレクトリの中の `Stickers` に置き、起動のたびに空にする（`AppearanceStore.volatile`）
-- どこに何枚・どの設定で置くかは、着せ替えの設定（`AppearanceSettings`。UserDefaults）に持つ（型は画面を作るときに足す）。SwiftData のスキーマは変えない。
-  ステッカーを外す・差し替えるときは、使わなくなったファイルを `delete(fileName:)` で消す
+- 棚と、どこに何枚・どの設定で置くかは、着せ替えの設定（`AppearanceSettings`。UserDefaults）に持つ（下の「棚と置き方」）。SwiftData のスキーマは変えない。
+  棚から消すときは、ファイルも消す（`AppearanceStore.deleteSticker(fileName:)`）
+- 棚に保存するステッカーは、白いふちを付けずに書き出す（`StickerExportOptions.shelf`）。ふちは置いた 1 枚ずつ ON/OFF できるので、描くときに付ける（下の「地に描く」）。
+  書き出すときは、ふちを付けたときと同じ余白を空けておく（`outlineSpace`）ので、ふちの ON/OFF でステッカーの大きさは変わらない
+
+## 棚と置き方（`OshiCon/Appearance/StickerPlacement.swift`・`AppearanceSettings`）
+
+- **棚**（`ShelfSticker`。`AppearanceSettings.stickerShelf`）: 作ったステッカー。新しいものが先。**50 枚まで**（`StickerPlacementRules.maxShelfCount`）。
+  1 枚ごとに、置くときの白いふち・影の既定（仕上げで選ぶ。既定はどちらも ON）を持つ
+- **置き方**（`PlacedSticker`。`AppearanceSettings.stickerPlacements`）: 行き先（`StickerPlacementTarget`）ごとに、置いたステッカーの並び（後ろほど手前）
+  - 行き先は、画面（`StickerScreen`。ホーム・予定の詳細）× 共通・推しごと（`StickerScope`）。**1 つの行き先に 10 枚まで**（`maxStickersPerTarget`）
+  - 推しの画面（ホームの絞り込み・その推しの予定の詳細）では、**その推しの置き方があればそれだけ、無ければ共通の置き方**（`stickers(on:oshiID:)`。背景の写真と同じ。共通と足し合わせない）。
+    推しの置き方を空にすると、行き先ごと外し、共通の置き方に戻る
+  - 位置は、背景の写真と同じ縦長の枠（約 9:19.5。`PhotoCrop.backgroundAspectRatio`）に対する割合。中心（`centerX`・`centerY`。0〜1）、
+    大きさ（`size`。ステッカーの長い辺の、枠の幅に対する割合。**10%〜100%**。足したときは 40%）、傾き（`rotation`。度。-180 以上 180 未満）、白いふち・影
+  - 足すときは、真ん中（予定の詳細は下のほう、縦 80%）から、置いている枚数ぶん右下へ 4% ずつずらす（5 枚ごとに戻す。`newCenter(on:existingCount:)`）
+- 棚から消すと、置いたものもすべての行き先から外す（`removeShelfSticker(fileName:)`）。推しを削除すると、その推しの置き方をすべての画面から外す（`OshiEditing.delete(oshiID:)` → `AppearanceStore.removeStickerPlacements(for:)`）
+- UserDefaults には JSON で書く（`StickerSettingsCoding`。キーは `AppStorageKey.appearanceStickerShelf`・`appearanceStickerPlacements`）。
+  読むときは、壊れた項目だけを飛ばし、置き場所の外を指す名前・棚に無いステッカー・上限を超えた分を使わず、値を範囲に収める
+- Plus でなくても作って置いて残せる。ホームと予定の詳細に映すのは Plus のときだけ（`AppearanceRendering`）。見本と全画面の試着には Plus でなくても映す（`AppearancePreview.rendering`）
+
+## 地に描く（`StickerGroundLayer`）
+
+- 描くものは `AppearanceRendering.stickers`（`init(settings:isPlusUnlocked:oshiID:screen:)`。画面を決めない `screen: nil`（シェアのカード）なら置かない）
+- ホームの地（`AppearanceScreenBackground`）では、飾りの上・上の端の覆い（`AppearanceStatusBarFade`）の下に重ねる。地の上の View なので、カードの後ろに入り（文字の上に重ねない）、
+  透かすカード（ガラス・透かした一覧のカード）では、地を描き直すのでステッカーも透けて見える
+- 予定の詳細の地（`AppearanceDetailBackground`）では、上の写真が溶け始める所より下にだけ映す（飾りと同じマスク）。位置は画面全体の縦長の枠に対する割合
+- ステッカーを置いているときは、背景の写真・飾りと同じく、地の上の文字に板を敷き、ホームの上の端を覆う（`drawsPhotosOnGround` に数える）
+- 枠は `AppearanceBackgroundLayout.photoFrame`（縦向きの iPhone では地を覆う枠、iPad・横向きでは高さに合わせて中央に置いた枠）。iPad・横向きでは写真と一緒に中央に寄る
+- 画像は `StickerImageCache` が、描く大きさに要る画素以上のいちばん小さい段（128・256・384・512・768・1024px）で読み、白いふちを付けたものも覚えておく
+  （ホームの地・透かすカードの後ろ・見本で同じものを何度も読まない）。白いふちは `StickerRenderer.outlined(_:)` が、画像の中の被写体の範囲の長い辺 × 3% で付ける（書き出しで付けるふちと同じ）
+- 影は `StickerShadowStyle`（ライトで不透明度 0.28、暗い地で見えにくいのでダークは 0.55。ぼかしは長い辺の 2.5%）
+- 読み上げない・押せる範囲を変えない。UI テストの口（`home.appearance`・`eventDetail.appearance`）の値に、置いた枚数を `stickers:<枚数>` で足す。見本の読み上げの値には「ステッカー 3 枚」を足す
 
 ## 差し替え口とテストの口
 
@@ -146,7 +177,8 @@ Apple シリコンの Mac（負荷の高い状態）で、最適化したビル�
 
 ## 画面を作るときに決めること
 
-デザインのセッションに渡す制約:
+デザインのセッションに渡した制約（2026-12-01 に承認されたデザインで決まったこと: 手順は 3 つ、白いふちと影は仕上げと置いた 1 枚ごとに選ぶ（太さは選ばせない）、
+棚は 50 枚・1 画面 10 枚まで、予定の詳細にも置ける、シェアのカードには載せない）:
 
 - 1 回目の切り抜きはモデルの読み込みで数秒かかることがある。読み込み中の表示が要る（2 回目からは 0.1 秒ほど）
 - 被写体が見つからない・探せないとき（暗い写真・被写体のはっきりしない写真）の表示。戻すのブラシで手で塗って切り抜くこともできる
