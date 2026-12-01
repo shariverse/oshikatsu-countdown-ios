@@ -179,11 +179,17 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
     移行は `OshiConStoreMigrationTests` で V1・V2 のストアから確かめる。`develop` に入れると TestFlight に配られるので、その版の形はそこで固まる（後から変えるなら次の版と移行が要る）
   - ウィジェットは移行を走らせない（アプリと同時に移行しない）。移行が要るストアは開かず、読めないものとして扱う（`OshiConStore.needsMigration(storeAt:)`）
 - 推しの並びは `OshiConStore.oshiOrder`（並び順 → 登録した時刻 → 名前）。推しの一覧で並べ替えられ（#208）、ホームの絞り込み・予定の入力の推しの選択肢も同じ並び。いちばん上が 1 位の推し。追加した推しは末尾に足す
-- 推しのラベル（1.5.0 から。無料。#378）: 推しにラベル（グループ名・ユニット名など）を複数付け、ラベルでまとめて見る。ラベルが持つのは名前と並び順だけ（色は持たない）。推しとラベルは多対多で、どちらを消しても相手は残る。
+- 推しのラベル（1.5.0 から。無料。#378・#383）: 推しにラベル（グループ名・ユニット名など）を複数付け、ラベルでまとめて見る。ラベルが持つのは名前と並び順だけ（色は持たない）。推しとラベルは多対多で、どちらを消しても相手は残る。
   値の型 `OshiLabel` と名前の規則 `OshiLabelName`（名前は `InputField.oshiLabelName` で正規化。大文字・小文字と全角・半角の違いは同じ名前で、重ねて作らない）は `Shared/Domain/OshiLabel.swift`、
   推しに付けたラベルは `Oshi.labelIDs`（推しの保存 `OshiConStore.save(_:now:)`・`OshiEditing.save` で一緒に保存する）、ラベルの口と並び（`OshiConStore.labelOrder`。推しと同じ考え方）は `Shared/Persistence/OshiConStore+Labels.swift`。
   推しの一覧のまとめ方は `OshiCon/Screens/Oshi/OshiLabelSections.swift`、絞り込み（すべて・推し・ラベル）で選ぶ予定は `Shared/Domain/OshiEventFilter.swift`。
-  画面（推しの編集・ラベルの管理・推しの一覧・ホームの絞り込み）はデザインの承認の後に作る。見本のデータ（`SampleData`）にはまだラベルを入れていない
+  画面（デザインのキャンバスの A1〜A6。仕様は app-specs の `features/20-oshi-labels.md` で、`docs/spec/` には spec-sync で届く）:
+  - 推しの一覧は、タイトルの下のセグメント（`OshiListGrouping`。最後に選んだほうを `AppStorageKey.oshiListGrouping` に覚える）で順位とラベルの表示を切り替える。ラベルの表示は `OshiCon/Screens/Oshi/OshiLabelGroupedList.swift`（1 位の推しは大きいカードにせず、行に王冠の印 `OshiCrownBadge`）。左上は「ラベルを編集」
+  - 推しの編集の「ラベル（任意）」（`OshiForm.labelIDs`。「保存」で確定）から、ラベルを選ぶシート `OshiLabelPickerScreen`（作ったラベルはその場で残る）と、ラベルの管理 `OshiLabelManageScreen`（押して名前を変える・長押しのドラッグで並べ替える・スワイプで削除）を開く
+  - ホームの絞り込み（`OshiFilterBar`）は「すべて」・ラベル・区切り・推しの順。推しの付いていないラベルは出さない（`HomeContent.filterLabels`）。ラベルを選んでいるときは画面の推しを決めず（`OshiEventFilter.selectedOshiID` が nil）、着せ替えの背景は共通の写真
+  - 予定の入力の推しの選択肢は、ラベルの付いた推しがいればラベルの見出しで区切ったメニューにする。同じ推しが複数の見出しに出てどちらにもチェックが付くよう、項目は `Toggle`（`Picker` は同じ値の項目の 1 つにしかチェックを付けない）
+  - 札の形は `OshiCon/Screens/Common/OshiLabelTag.swift`（値札の形の `OshiLabelTag`・外せる札 `OshiLabelChip`）、文言の規則は `OshiCon/Screens/Oshi/OshiLabelText.swift`
+  - 見本のラベルは、App Store 用スクリーンショットを変えないよう既定では入れず、起動引数 `-seedSampleLabels` のときだけ入れる（`SampleData+Labels.swift`）。UI テストは `OshiLabelUITests`（口は `oshiList.grouping`・`oshiList.labelSection`・`oshiList.editLabels`・`oshiEditor.addLabel`・`labelPicker.*`・`labelManage.*`・`home.filterCaption`・`eventEditor.oshi`）
 - 文言は 12 言語（en 既定・ja・zh-Hans・zh-Hant・ko・fr・de・es・pt-BR・it・th・id）。`DEVELOPMENT_LANGUAGE = en` で、対応していない言語の端末では英語で出す
   - 文言は `Shared/Resources/Localizable.xcstrings`（アプリと Widget Extension の両方に入る）に置き、キーは日本語の文言そのもの。文言を足したら 12 言語ぶん訳を入れる。
     ホーム画面の表示名は `OshiCon/InfoPlist.xcstrings`・`OshiConWidget/InfoPlist.xcstrings`（ja は「推し活カウント」）
