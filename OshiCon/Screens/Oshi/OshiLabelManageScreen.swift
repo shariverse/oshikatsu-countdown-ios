@@ -121,28 +121,27 @@ struct OshiLabelManageScreen: View {
         let members = members(of: label)
         let names = OshiLabelText.names(of: members)
         let count = OshiLabelText.memberCount(members.count)
-        return Button {
-            startEditing(.rename(label))
-        } label: {
-            HStack(spacing: 12) {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 6) {
-                        OshiLabelTag(name: label.name)
-                        memberText(names: names, count: count)
-                    }
-                    Spacer(minLength: 0)
-                } else {
+        // `Button` にすると iOS 17 では長押しをボタンが受け取り、並べ替えのドラッグが始まらないので、押したときの動きは `onTapGesture` で付ける
+        return HStack(spacing: 12) {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
                     OshiLabelTag(name: label.name)
-                    Spacer(minLength: 8)
                     memberText(names: names, count: count)
                 }
-                Image(systemName: "line.3.horizontal")
-                    .foregroundStyle(theme.palette.onSurfaceVariant.color)
-                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            } else {
+                OshiLabelTag(name: label.name)
+                Spacer(minLength: 8)
+                memberText(names: names, count: count)
             }
-            .contentShape(Rectangle())
+            Image(systemName: "line.3.horizontal")
+                .foregroundStyle(theme.palette.onSurfaceVariant.color)
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            startEditing(.rename(label))
+        }
         .themeRowBackground()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             // 役割を destructive にすると、確認の前に行が消える動きをするので、色だけ削除の色にする。
@@ -154,8 +153,13 @@ struct OshiLabelManageScreen: View {
             }
             .tint(theme.palette.destructive.light.color)
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(EventText.joinedForSpeech([label.name] + (members.isEmpty ? [] : [names]) + [count]))
         .accessibilityHint(Text("名前を変える"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction {
+            startEditing(.rename(label))
+        }
         .accessibilityIdentifier("labelManage.row")
     }
 
