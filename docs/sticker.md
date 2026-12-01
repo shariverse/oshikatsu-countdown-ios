@@ -123,6 +123,30 @@
 - 影は `StickerShadowStyle`（ライトで不透明度 0.28、暗い地で見えにくいのでダークは 0.55。ぼかしは長い辺の 2.5%）
 - 読み上げない・押せる範囲を変えない。UI テストの口（`home.appearance`・`eventDetail.appearance`）の値に、置いた枚数を `stickers:<枚数>` で足す。見本の読み上げの値には「ステッカー 3 枚」を足す
 
+## 置く画面（`OshiCon/Screens/Sticker/`。#386）
+
+デザインのキャンバスの D1・D2。棚のステッカーを押すか「置き方を変える」で、全画面で開く（`StickerPlacementScreen`）。
+
+| 役割 | 場所 |
+| --- | --- |
+| 編集している置き方（すべての行き先の下書き・元に戻す・やり直し・10 枚の上限） | `OshiCon/Appearance/StickerPlacementDraft.swift` |
+| 画面（上のバー・札・棚の板・保存） | `StickerPlacementScreen.swift` |
+| ステッカーを動かす面（ドラッグ・2 本指・角のつまみ・読み上げの操作） | `StickerPlacementCanvas.swift` |
+| 後ろの地と薄く出す中身（ホーム・予定の詳細の部品で組む） | `StickerPlacementBackdrop.swift` |
+| 棚の板（足す・枚数・白いふち・影・取り消す・やり直す）と、選んだステッカーの操作（前へ・後ろへ・複製・削除） | `StickerPlacementPanel.swift` |
+| 行き先（画面 × すべて・推し）の切り替え | `StickerPlacementTargetMenu.swift` |
+| 着せ替えの画面の「ステッカー」のタブの中身（置いた枚数・置き方を変える・棚・棚から削除） | `StickerShelfTab.swift` |
+| タブにつなぐまでの UI テストの口（`-openStickerStudio`） | `StickerStudioScreen.swift` |
+
+- 位置は地と同じ縦長の枠（`AppearanceBackgroundLayout.photoFrame`）に対する割合。画面いっぱいで描くので、ホームと予定の詳細の地と同じ所に置ける
+- 地はステッカーを除いた着せ替え（Plus でなくても試着と同じく描く。`AppearancePreview.rendering`）。中身は不透明度 0.4 で薄く出し、目の印で消せる
+- ホームは上の端（`AppearanceBackgroundStyle.statusBarFadeHeight`）を斜線で示す。予定の詳細は上の写真が溶け始める所（`EventDetailHeaderLayout.fadeStart`）までを斜線で示し、
+  ステッカーの中心をそこより下に収める。中身のカードの下端から画面の下までを点線で示す（地が見える所）
+- 2 本指の操作は、選んでいるステッカーに効く。1 回のドラッグ・2 本指・角のつまみの操作は、まとめて 1 つの変更として元に戻す
+- 「完了」で変えた行き先だけを保存する（`StickerPlacementDraft.changedPlacements`）。「キャンセル」では何も変えない
+- 2 本指の操作の案内は、初めて足したときだけ出す（`AppStorageKey.stickerGestureHintShown`）
+- 読み上げでは、ステッカーを 1 枚ずつボタンにし（「ステッカー 1」）、操作で前へ・後ろへ・複製・削除・大きく（1.15 倍）・小さく・回す（15 度）・動かす（枠の 5%）
+
 ## 差し替え口とテストの口
 
 - 被写体を探すのは `StickerSubjectDetecting`（同期の関数。`StickerCutout.prepare` がメインアクターの外で呼ぶ）の後ろに置く
@@ -132,6 +156,11 @@
   - Simulator: 被写体が 2 つの偽物（下の「Simulator」）
   - 端末: Vision
 - 写真を選ぶところは、推しの写真と同じく `-useTestPhoto` で `PhotosPicker` の代わりに生成した画像を選べるようにする（画面を作るとき）
+
+- 棚の画面を開く: `-openStickerStudio`（メモリ上のストアのとき）。起動したら、着せ替えの画面の「ステッカー」のタブの中身（`StickerShelfTab`）と置く画面を確かめる画面を開く。
+  着せ替えの画面の作り直しが develop に入り、タブにつないだら、UI テストはタブから開く形に替える
+- 見本のステッカー: `-sampleStickers`（メモリ上のストアのとき）。色分けした画像から偽物の被写体を切り抜いた 3 枚を棚に入れる（`StickerSamples`）。続けて `placed` を渡すと、ホームと予定の詳細の共通の置き方にも置く
+- UI テスト: `StickerPlacementUITests`（棚から足して置く・取り消す・やり直す・動かす・複製・削除・10 枚の上限・キャンセル・Plus でない人・予定の詳細・棚から削除）
 
 ### 単体テスト（`OshiConTests/Sticker/`）
 

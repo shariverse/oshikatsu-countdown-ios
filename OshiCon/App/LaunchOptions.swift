@@ -210,6 +210,30 @@ nonisolated enum LaunchOptions {
             .flatMap(FixedStickerSubjectDetector.Outcome.init(rawValue:)) ?? .subjects
     }
 
+    /// 起動したら、ステッカーの棚の画面（`StickerStudioScreen`）を開く（UI テスト・スクリーンショット）。
+    /// 着せ替えの画面の「ステッカー」のタブにつなぐまでの口。メモリ上のストアのときだけ効く。
+    static let stickerStudioArgument = "-openStickerStudio"
+
+    static var opensStickerStudio: Bool {
+        usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(stickerStudioArgument)
+    }
+
+    /// 見本のステッカーを棚に入れておく（`StickerSamples`。UI テスト・スクリーンショット）。続けて `placed` を渡すと、
+    /// ホームと予定の詳細の共通の置き方にも置く。メモリ上のストアのときだけ効く。
+    static let sampleStickersArgument = "-sampleStickers"
+
+    /// 見本のステッカーの入れ方。入れなければ nil、棚だけなら false、置き方にも置くなら true。
+    static var sampleStickersPlaced: Bool? {
+        sampleStickersPlaced(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleStickersPlaced(arguments: [String]) -> Bool? {
+        guard arguments.contains(inMemoryStoreArgument), arguments.contains(sampleStickersArgument) else {
+            return nil
+        }
+        return value(after: sampleStickersArgument, in: arguments) == "placed"
+    }
+
     /// アプリが裏に回ったら、いちばん新しく登録した予定の通知を 2 秒後に出す（UI テストで、通知を押したときの動きを確かめる）。
     /// メモリ上のストアでは予定の通知を予約しないため。メモリ上のストアのときだけ効く。
     static let testReminderArgument = "-scheduleTestReminder"
@@ -314,6 +338,8 @@ nonisolated enum AppStorageKey {
     static let appearanceStickerShelf = "appearanceStickerShelf"
     /// 着せ替え: ステッカーの置き方（画面 × 共通・推しごとの、置いたステッカーの JSON。`StickerSettingsCoding`。既定は空）。
     static let appearanceStickerPlacements = "appearanceStickerPlacements"
+    /// ステッカーを置く画面で、2 本指の操作の案内を出した（初めてのときだけ出す。既定は OFF）。
+    static let stickerGestureHintShown = "stickerGestureHintShown"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {

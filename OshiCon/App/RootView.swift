@@ -28,6 +28,8 @@ struct RootView: View {
         }
         // ウィジェットから開いたリンク。課金画面のリンクで課金画面を開けるよう、`presentsPlusPaywall()` の内側で受ける
         .modifier(WidgetLinkReceiver())
+        // UI テストの口: 起動したらステッカーの棚の画面を開く（着せ替えの画面のタブにつなぐまで）
+        .modifier(StickerStudioLauncher())
         // どの画面からでも課金画面を開けるようにする（シートにも下の書体・色・言語が入る）
         .presentsPlusPaywall()
         .font(theme.typography.text(.body))
