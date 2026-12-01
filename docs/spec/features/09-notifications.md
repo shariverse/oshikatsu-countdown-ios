@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@3e0541bd42d0de5326fc8cddd78f759bb0e0a153 oshikatsu-countdown/features/09-notifications.md
+  元: shariverse/app-specs@c6ea9399c1145d5108d130b15f4ec6993dfccc69 oshikatsu-countdown/features/09-notifications.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
