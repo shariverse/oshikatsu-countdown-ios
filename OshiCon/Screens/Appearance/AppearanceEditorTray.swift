@@ -5,51 +5,6 @@
 
 import SwiftUI
 
-/// 着せ替えの画面の設定のタブ。
-///
-/// タブを足すとき（「カード」「アイコン」など）は、ここに case を足し、`AppearanceEditorTray` の `content(of:)` にそのタブの中身を足す。
-enum AppearanceEditorTab: String, CaseIterable, Identifiable {
-    /// 背景の写真（ON/OFF・写真を選ぶ／変える・外す・暗幕・ぼかし）。
-    case background
-    /// 飾り（ON/OFF・濃さ・量・出す推し）。
-    case decoration
-    /// ホームのカードの見た目（推し色・ガラス・推しの写真・透け具合・一覧のカードも透かす）。開くと、見本をホームにする。
-    case card
-    /// ホーム画面のアプリアイコンの色（推し色の 12 色）。開いている間は、上の見本をアイコンの見本にする（`AppearanceIconPreview`）。
-    case icon
-
-    var id: Self {
-        self
-    }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .background:
-            "背景"
-        case .decoration:
-            "飾り"
-        case .card:
-            "カード"
-        case .icon:
-            "アイコン"
-        }
-    }
-
-    /// タブの記号（SF Symbols）。
-    var systemImage: String {
-        switch self {
-        case .background:
-            "photo"
-        case .decoration:
-            "sparkles"
-        case .card:
-            "ticket"
-        case .icon:
-            "heart.square"
-        }
-    }
-}
-
 /// 着せ替えの画面の設定のトレー。見本の下（上の角を丸める）か、見本の右（`AppearancePreviewLayout`）に置く。
 ///
 /// 上にタブ（「背景」「飾り」「カード」「アイコン」）を並べ、その下に選んだタブの設定をスクロールで出す。いちばん下に Plus の案内を添える。
