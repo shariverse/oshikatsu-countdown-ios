@@ -26,6 +26,29 @@ nonisolated enum OshiEventFilter: Hashable, Sendable {
         }
     }
 
+    /// 推しで絞り込んでいるときの、その推し。すべて・ラベルのときは nil（画面の推しを決めない。着せ替えの背景は共通の写真にする）。
+    var selectedOshiID: Oshi.ID? {
+        if case let .oshi(id) = self {
+            return id
+        }
+        return nil
+    }
+
+    /// 予定の追加で選んでおく推し。推しを選んでいればその推し、ラベルを選んでいれば、そのラベルを付けた推しのうち並びのいちばん上の推し。
+    /// すべてのときと、ラベルの推しがいないときは nil（予定の入力が先頭の推しを選ぶ）。
+    ///
+    /// - Parameter oshis: 推しの並び（`OshiConStore.oshiOrder`）の順。
+    func preselectedOshiID(oshis: [Oshi]) -> Oshi.ID? {
+        switch self {
+        case .all:
+            nil
+        case let .oshi(id):
+            id
+        case let .label(id):
+            oshis.first { $0.labelIDs.contains(id) }?.id
+        }
+    }
+
     /// 絞り込んだ予定（並びは変えない）。推しが見つからない予定は、推しなしの予定と同じく、推しやラベルを選んだときには出さない。
     ///
     /// - Parameter oshis: 推し（ラベルを選んだときに、どの推しにそのラベルが付いているかを見る）。
