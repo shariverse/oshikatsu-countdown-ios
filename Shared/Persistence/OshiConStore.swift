@@ -154,12 +154,14 @@ final class OshiConStore {
             return nil
         }
         let deleted = Self.oshi(from: stored)
-        try performChanges {
-            // 関係の削除規則（cascade）に任せず明示的に消し、保存の前に消える予定を確定させる
-            for event in stored.events {
-                context.delete(event)
+        try deleteAndSave { context in
+            guard let oshi = try Self.first(#Predicate<StoredOshi> { $0.id == id }, in: context) else {
+                return []
             }
-            context.delete(stored)
+            // 関係の削除規則（cascade）に任せず明示的に消し、保存の前に消える予定を確定させる
+            var models: [any PersistentModel] = oshi.events
+            models.append(oshi)
+            return models
         }
         return deleted
     }
@@ -208,11 +210,11 @@ final class OshiConStore {
     }
 
     func deleteEvent(id: OshiEvent.ID) throws {
-        guard let stored = try storedEvent(id: id) else {
+        guard try storedEvent(id: id) != nil else {
             return
         }
-        try performChanges {
-            context.delete(stored)
+        try deleteAndSave { context in
+            try Self.first(#Predicate<StoredEvent> { $0.id == id }, in: context).map { [$0] } ?? []
         }
     }
 
@@ -286,6 +288,58 @@ final class OshiConStore {
         var descriptor = FetchDescriptor<StoredEvent>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first
+    }
+
+    /// `context` の中で `predicate` に合う最初のモデル。
+    private static func first<Model: PersistentModel>(_ predicate: Predicate<Model>, in context: ModelContext) throws -> Model? {
+        var descriptor = FetchDescriptor<Model>(predicate: predicate)
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first
+    }
+
+    /// 削除を保存する。失敗したら投げ、消す前のままにする。
+    ///
+    /// `models` は受け取った context の中の消すモデルを引いて返す（消さない）。iOS 17 では、渡された context と別の context で呼ぶ。
+    private func deleteAndSave(_ models: (ModelContext) throws -> [any PersistentModel]) throws {
+        if #available(iOS 18, *) {
+            try performChanges {
+                for model in try models(context) {
+                    context.delete(model)
+                }
+            }
+        } else {
+            try deleteAndSaveInSeparateContextFirst(models)
+        }
+    }
+
+    /// iOS 17 の削除の保存。別の context で消して保存できてから、渡された context でも同じモデルを消して保存する。
+    ///
+    /// iOS 17 の SwiftData は、削除を含む保存に失敗した後の取り消し（`rollback()`）で止まる（`EXC_BREAKPOINT`。#382）。
+    /// 先に別の context で保存を確かめ、失敗したら別の context ごと捨てて、渡された context には削除を持ち込まない（取り消さずに済む）。
+    /// - 別の context だけで消すと、渡された context には消えたことが届かず、残ったモデルを読んだ所で止まるので、渡された context でも消す
+    /// - `UndoManager` の `undo()` で戻す形は、推しと予定の関係が戻らないので使わない
+    /// - iOS 18 からはこの形を使えない（別の context で消したモデルを渡された context で消すと、SwiftData がモデルを無効にして止まる）
+    private func deleteAndSaveInSeparateContextFirst(_ models: (ModelContext) throws -> [any PersistentModel]) throws {
+        // 別の context で保存した後は、ストアから引き直せない（消えている）ので、渡された context の消すモデルを先に引いておく
+        let targets = try models(context)
+        let separate = ModelContext(context.container)
+        separate.autosaveEnabled = false
+        for model in try models(separate) {
+            separate.delete(model)
+        }
+        // 保存に失敗したら別の context ごと捨てる。渡された context は何も変えていないので、取り消さずに済む
+        try separate.save()
+        // ストアからは消えた。渡された context でも消して保存し、画面（`@Query`）に消えたことを知らせる
+        for model in targets {
+            context.delete(model)
+        }
+        do {
+            try context.save()
+        } catch {
+            // ストアからは消えているので投げない（呼び出し側は写真なども消す）。取り消すと止まるので、消したまま次の保存に任せる
+            // （ストアに無い行を消す保存は通る）
+            Self.logger.error("削除した後に context を保存できなかった: \(error.localizedDescription)")
+        }
     }
 
     private func unpinAll(except id: OshiEvent.ID) throws {
