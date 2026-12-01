@@ -43,6 +43,23 @@ final class PhotoCropUITests: XCTestCase {
         app.staticTexts["移動と拡大・縮小"]
     }
 
+    /// 写真があるときの入口（写真とその下の「写真を編集」）。押すとメニューを開く。
+    @MainActor
+    private func photoMenu(in app: XCUIApplication) -> XCUIElement {
+        app.buttons["写真を編集"]
+    }
+
+    /// 「写真を編集」のメニューを開き、項目 `item` を押す。
+    @MainActor
+    private func choosePhotoMenuItem(_ item: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let menu = photoMenu(in: app)
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), file: file, line: line)
+        menu.tap()
+        let button = app.buttons[item]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), file: file, line: line)
+        button.tap()
+    }
+
     @MainActor
     func testOnboardingPickPhotoShowsCropScreenAndCancelKeepsNoPhoto() throws {
         let app = launch(hasCompletedOnboarding: false)
@@ -57,7 +74,28 @@ final class PhotoCropUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["ステップ 1 / 2"].waitForExistence(timeout: 5))
         XCTAssertFalse(cropTitle(in: app).exists)
         XCTAssertTrue(app.buttons["写真を選ぶ"].exists)
-        XCTAssertFalse(app.buttons["写真を外す"].exists)
+        XCTAssertFalse(photoMenu(in: app).exists)
+    }
+
+    /// 推しの一覧から「ミナト」を写真つきで登録し、一覧の行を返す（写真は調整画面で何も変えずに「完了」）。
+    @MainActor
+    private func registerOshiWithPhoto(in app: XCUIApplication) -> XCUIElement {
+        app.selectTab("推し")
+        app.navigationBars["推し"].buttons["推しを登録"].tap()
+        XCTAssertTrue(app.navigationBars["推しを登録"].waitForExistence(timeout: 5))
+        let name = app.textFields["推しの名前"]
+        name.tap()
+        // 入れたらキーボードを閉じる（確定キーの「完了」と調整画面の「完了」を取り違えないため）
+        name.typeText("ミナト\n")
+        app.buttons["写真を選ぶ"].tap()
+        XCTAssertTrue(cropTitle(in: app).waitForExistence(timeout: 5))
+        cropDone(in: app).tap()
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
+        app.navigationBars["推しを登録"].buttons["保存"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ミナト")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.images["oshiAvatar.photo"].waitForExistence(timeout: 5))
+        return row
     }
 
     @MainActor
@@ -86,9 +124,9 @@ final class PhotoCropUITests: XCTestCase {
         XCTAssertNotEqual(photo.value as? String, before)
         cropDone(in: app).tap()
 
-        // 調整した写真がプレビューに入り、「写真を変える」「写真を外す」になる
-        XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["写真を変える"].exists)
+        // 調整した写真がプレビューに入り、入口が「写真を編集」（メニュー）になる
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["写真を選ぶ"].exists)
         app.navigationBars["推しを登録"].buttons["保存"].tap()
 
         // 推しの一覧の行のアバターに写真が出る。開き直すと、保存した写真がある
@@ -97,29 +135,83 @@ final class PhotoCropUITests: XCTestCase {
         XCTAssertTrue(row.images["oshiAvatar.photo"].waitForExistence(timeout: 5))
         row.tap()
         XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 5))
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
 
-        // 写真を選び直して「やめる」と、前の写真のまま
-        app.buttons["写真を変える"].tap()
+        // メニューの「写真を変える」で選び直して「やめる」と、前の写真のまま
+        choosePhotoMenuItem("写真を変える", in: app)
         XCTAssertTrue(cropTitle(in: app).waitForExistence(timeout: 5))
         cropCancel(in: app).tap()
         XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 5))
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
 
         // 保存してある写真から「位置を調整」で開き直し、何も変えずに「完了」しても写真はそのまま
-        app.buttons["位置を調整"].tap()
+        choosePhotoMenuItem("位置を調整", in: app)
         XCTAssertTrue(cropTitle(in: app).waitForExistence(timeout: 5))
         cropDone(in: app).tap()
         XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 5))
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
+    }
+
+    /// 「写真を外す」のあと、保存するまでは「写真を元に戻す」で戻せる。外したまま保存すると写真なしになる。
+    @MainActor
+    func testRemovePhotoCanBeRestoredUntilSaved() throws {
+        let app = launch(hasCompletedOnboarding: true)
+        let row = registerOshiWithPhoto(in: app)
+        row.tap()
+        XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 5))
+
+        // 外すと「写真を選ぶ」と「写真を元に戻す」になり、元に戻すと写真のメニューに戻る
+        choosePhotoMenuItem("写真を外す", in: app)
+        let restore = app.buttons["写真を元に戻す"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["写真を選ぶ"].exists)
+        XCTAssertFalse(photoMenu(in: app).exists)
+        restore.tap()
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(restore.exists)
 
         // 写真を外したあとに選んで「やめる」と、写真なしのまま
-        app.buttons["写真を外す"].tap()
-        XCTAssertTrue(app.buttons["写真を選ぶ"].waitForExistence(timeout: 2))
+        choosePhotoMenuItem("写真を外す", in: app)
+        XCTAssertTrue(app.buttons["写真を選ぶ"].waitForExistence(timeout: 5))
         app.buttons["写真を選ぶ"].tap()
         XCTAssertTrue(cropTitle(in: app).waitForExistence(timeout: 5))
         cropCancel(in: app).tap()
         XCTAssertTrue(app.buttons["写真を選ぶ"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["写真を外す"].exists)
+        XCTAssertFalse(photoMenu(in: app).exists)
+
+        // 外したまま保存すると、開き直しても写真なし
+        app.navigationBars["推しを編集"].buttons["保存"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.images["oshiAvatar.photo"].waitForNonExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.navigationBars["推しを編集"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["写真を選ぶ"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["写真を元に戻す"].exists)
+    }
+
+    /// 選んだばかり（保存する前）の写真を外して元に戻すと、その写真のまま保存できる。
+    @MainActor
+    func testRestoreJustSelectedPhoto() throws {
+        let app = launch(hasCompletedOnboarding: true)
+        app.selectTab("推し")
+        app.navigationBars["推し"].buttons["推しを登録"].tap()
+        XCTAssertTrue(app.navigationBars["推しを登録"].waitForExistence(timeout: 5))
+        let name = app.textFields["推しの名前"]
+        name.tap()
+        name.typeText("ミナト\n")
+        app.buttons["写真を選ぶ"].tap()
+        XCTAssertTrue(cropTitle(in: app).waitForExistence(timeout: 5))
+        cropDone(in: app).tap()
+
+        choosePhotoMenuItem("写真を外す", in: app)
+        let restore = app.buttons["写真を元に戻す"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        restore.tap()
+        XCTAssertTrue(photoMenu(in: app).waitForExistence(timeout: 5))
+        app.navigationBars["推しを登録"].buttons["保存"].tap()
+
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ミナト")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.images["oshiAvatar.photo"].waitForExistence(timeout: 5))
     }
 }
