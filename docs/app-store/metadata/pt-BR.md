@@ -10,10 +10,13 @@
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: dias de fã
+Oshi Countdown: faltam dias
 ```
 
-（26 文字）
+（27 文字）
+
+#413 で後ろを "dias de fã" から "faltam dias" に替えた。
+「quantos dias faltam」の上位のアプリは評価が少ないのに、キーワードに faltam・quantos を入れていても上位 12 件に出ていなかったので、名前に入れた（2026-12 の検索の結果）。
 
 ## サブタイトル（30 文字まで）
 
@@ -24,6 +27,7 @@ Contagem regressiva show K-pop
 （30 文字）
 
 1.3.0 で、ポルトガル語で検索される「contagem regressiva」と「K-pop」をサブタイトルに入れた。
+2026-12 の検索で「contagem regressiva kpop」はブラジルで 2 位なので、そのまま残した。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -88,11 +92,14 @@ Política de Privacidade: https://shilokuma.jp/privacy/oshikatsu-countdown/
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, dias, fã, contagem, regressiva, show, K-pop など）は外した。
-サブタイトルの "K-pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, faltam, dias, contagem, regressiva, show, k-pop）は外した。
+
+ブラジルのストアでは pt-BR と en-GB、米国のストアでは pt-BR の掲載も検索に効く（[README.md](../README.md) の「検索の語」）。
+英字の語（idol・stream・widget・otaku・live）は en-GB に任せて外し、ポルトガル語の語と組み合わせて検索される kpop・bias は残した（言語をまたいで語は組み合わさらない。#413）。
+#413 で外した語: estreia（映画）、foto（汎用の語）。入れなかった語: niver（検索すると綴りの近い水平器のアプリが出る）。
 
 ```
-bias,idol,kpop,aniversário,lançamento,estreia,live,stream,widget,contador,otaku,foto,faltam,quantos
+aniversário,quantos,contador,lembrete,festival,lançamento,datas,evento,concerto,fã,kpop,bias
 ```
 
-（99 文字）
+（92 文字）

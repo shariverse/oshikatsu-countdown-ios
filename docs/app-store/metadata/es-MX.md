@@ -12,12 +12,13 @@ iOS の呼び名も中南米のスペイン語にした（Actividad en vivo、iO
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: días de fan
+Oshi Countdown: faltan días
 ```
 
 （27 文字）
 
-アプリ名は es と同じ（変えない）。
+#413 で後ろを "días de fan" から "faltan días" に替えた。"días de fan" で検索する人はいない。
+「cuántos días faltan」の上位のアプリは評価が少なく（中央値 0〜37 件）、名前に入れると上位を取りやすい。
 
 ## サブタイトル（30 文字まで）
 
@@ -27,7 +28,8 @@ Cuenta regresiva K-pop y shows
 
 （30 文字）
 
-中南米で検索される「cuenta regresiva」をサブタイトルに入れた（es ではキーワード）。メキシコでは「concierto」と並んで「show」と言う。
+中南米で検索される「cuenta regresiva」をサブタイトルに入れた。メキシコでは「concierto」と並んで「show」と言う。
+2026-12 の検索で「cuenta regresiva show」はメキシコで 4 位、「cuenta regresiva kpop」は 6 位なので、そのまま残した。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -96,11 +98,15 @@ Política de privacidad: https://shilokuma.jp/privacy/oshikatsu-countdown/
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, días, fan, cuenta, regresiva, K-pop, shows など）は外した。
-es のサブタイトルに入れた「conciertos」「cumpleaños」は、ここではキーワードに入れた。"kpop" は es と同じ理由で残した。
+アプリ名・サブタイトルの語（oshi, countdown, faltan, días, cuenta, regresiva, k-pop, shows）は外した。
+
+メキシコのストアでは es-MX と en-GB の掲載が検索に効く。米国のストアでも es-MX が効くが、調べた語では米国で上位に出ていなかったので、メキシコ・中南米の語を優先した（[README.md](../README.md) の「検索の語」）。
+英字の語（bias・idol・stream・widget）は en-GB に任せて外し、kpop は「cumpleaños kpop」などの組み合わせのために残した（#413）。
+recital はアルゼンチンでコンサートの意味でよく使う語。
+#413 で外した語: estreno（映画）、vivo（テレビの配信）、widget（名前に Widget を入れたアプリが占める）、foto（汎用の語）。
 
 ```
-concierto,cumpleaños,bias,idol,kpop,lanzamiento,estreno,stream,vivo,aniversario,widget,contador,foto
+concierto,cumpleaños,cuántos,contador,recordatorio,aniversario,festival,lanzamiento,recital,kpop
 ```
 
-（100 文字）
+（96 文字）
