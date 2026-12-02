@@ -28,35 +28,43 @@ struct AppearanceHomePreview: View {
             .environment(\.isOverAppearancePhoto, rendering.drawsPhotosOnGround)
             // 実際のホームと同じく、カードの見た目（先頭の予定のカード・一覧のカード）を映す
             .environment(\.appearanceCardStyle, rendering.card)
-            // 実際のホームと同じく、広い画面でも読みやすい幅に収める
-            .frame(maxWidth: 720)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             // 実際のホームと同じく、透かすカードは地をカードの後ろに映す
             .appearanceHomeBackground(rendering: rendering, oshis: decorationOshis, photos: photos, ignoresSafeArea: false)
     }
 
+    /// 中身を並べる列。横向きの全画面では、ホームの列の余白に安全領域の分を足す。
+    private var column: HomeColumnLayout {
+        var column = HomeColumnLayout.home
+        column.margin += horizontalInset
+        return column
+    }
+
     private var home: some View {
         VStack(alignment: .leading, spacing: 24) {
+            // 実際のホームと同じく、絞り込みの帯は列の外に置き、幅いっぱいまで並べる（はじめの位置は列にそろえる）
             if !content.oshis.isEmpty {
-                OshiFilterBar(oshis: content.oshis, labels: content.labels, selection: .constant(content.filter))
+                OshiFilterBar(oshis: content.oshis, labels: content.labels, selection: .constant(content.filter), column: column)
             }
-            if let featured = content.featured {
-                FeaturedEventCard(item: featured)
-                    // 着せ替えの画面で、押すと「カード」のタブを開く範囲と、点線で囲む範囲に使う
-                    .anchorPreference(key: AppearancePreviewRegionKey.self, value: .bounds) { [.featuredCard: $0] }
-            }
-            HomeSection(title: "これからの予定") {
-                ForEach(Array(AppearancePreview.rows(of: content).enumerated()), id: \.element.id) { index, item in
-                    if index > 0 {
-                        Divider()
-                            .padding(.leading, 68)
+            VStack(alignment: .leading, spacing: 24) {
+                if let featured = content.featured {
+                    FeaturedEventCard(item: featured)
+                        // 着せ替えの画面で、押すと「カード」のタブを開く範囲と、点線で囲む範囲に使う
+                        .anchorPreference(key: AppearancePreviewRegionKey.self, value: .bounds) { [.featuredCard: $0] }
+                }
+                HomeSection(title: "これからの予定") {
+                    ForEach(Array(AppearancePreview.rows(of: content).enumerated()), id: \.element.id) { index, item in
+                        if index > 0 {
+                            Divider()
+                                .padding(.leading, 68)
+                        }
+                        HomeEventRow(item: item)
                     }
-                    HomeEventRow(item: item)
                 }
             }
+            // 実際のホームと同じく、広い画面でも読みやすい幅に収める
+            .homeColumn(column)
         }
-        .padding(.horizontal)
-        .padding(.horizontal, horizontalInset)
         .padding(.top, topInset)
     }
 }

@@ -320,6 +320,24 @@ final class OshiConUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "5th LIVE、")).firstMatch.exists)
     }
 
+    /// ホームの推しの絞り込みの帯は、中身の左右の余白で途切れず、画面の幅いっぱいまで左右にスクロールする。
+    /// はじめの位置の「すべて」は、中身の列（先頭の予定のカード）の左端にそろえる。
+    @MainActor
+    func testHomeFilterBarSpansFullWidth() throws {
+        let app = launch(hasCompletedOnboarding: true, arguments: ["-seedSampleData"])
+        let all = app.buttons["すべて"].firstMatch
+        let featured = app.buttons["home.featuredEvent"]
+        XCTAssertTrue(all.waitForExistence(timeout: 5))
+        XCTAssertTrue(featured.waitForExistence(timeout: 5))
+        let bar = app.descendants(matching: .any)["推しで絞り込む"].firstMatch
+        XCTAssertTrue(bar.exists)
+
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(bar.frame.minX, window.minX, accuracy: 1, "\(bar.frame)")
+        XCTAssertEqual(bar.frame.maxX, window.maxX, accuracy: 1, "\(bar.frame)")
+        XCTAssertEqual(all.frame.minX, featured.frame.minX, accuracy: 1, "\(all.frame) \(featured.frame)")
+    }
+
     @MainActor
     func testEventDetailPinsAndDeletes() throws {
         let app = launch(hasCompletedOnboarding: true)

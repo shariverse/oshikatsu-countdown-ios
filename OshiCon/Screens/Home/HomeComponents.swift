@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 推しの絞り込み。「すべて」、ラベルごと（タグの印）、区切りの後に推しごとのボタンを横に並べる。読み上げでは選んでいるかを伝え、ラベルは「ラベル 舞台」と読んで推しと区別する。
 /// ラベルを選んでいるときは、下に出している予定の推し（`ミナト・レン の予定`）を添える。
+///
+/// ホームでは列（`HomeColumnLayout`）の外に置き、置いた所の幅いっぱいまでスクロールさせる（`column`）。はじめの位置のカプセルと添える文は、列の中身の端にそろえる。
 struct OshiFilterBar: View {
     let oshis: [Oshi]
     /// 絞り込みに出すラベル（`HomeContent.labels`）。無ければ区切りも出さない。
@@ -14,8 +16,18 @@ struct OshiFilterBar: View {
     @Binding var selection: OshiEventFilter
     /// ラベルを選んでいるときに添える文（`HomeContent.filterCaption`）。
     var caption: String?
+    /// 帯を列の外に置くときの列。帯を置いた所の幅いっぱいまでスクロールさせ、カプセルの左右の端と添える文を列の中身の端にそろえる。
+    /// nil なら、置く側の余白の内側に収める。
+    var column: HomeColumnLayout?
 
     @Environment(\.appTheme) private var theme
+    /// 帯を置いた所の幅（pt）。列の中身の端を決めるのに使う。
+    @State private var width: CGFloat = 0
+
+    /// 帯を置いた所の左右の端から、カプセルのはじめの位置と添える文までの幅（pt）。
+    private var inset: CGFloat {
+        column?.contentInset(containerWidth: width) ?? 0
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -45,6 +57,8 @@ struct OshiFilterBar: View {
                 }
                 .padding(.vertical, 2)
             }
+            // スクロールする範囲は帯を置いた所の幅いっぱいにし、はじめの位置だけを列の中身の端にそろえる
+            .contentMargins(.horizontal, inset, for: .scrollContent)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("推しで絞り込む")
             if let caption {
@@ -59,7 +73,13 @@ struct OshiFilterBar: View {
                 .padding(.leading, 4)
                 .appearanceTextPlate()
                 .accessibilityIdentifier("home.filterCaption")
+                .padding(.horizontal, inset)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            self.width = width
         }
     }
 

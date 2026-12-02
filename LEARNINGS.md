@@ -47,6 +47,9 @@
 - 遅い Simulator では、`XCTWaiter` の待ちが、条件を満たしているのに時間切れで返ることがある（要素の読み取り 1 回に数秒かかるため）。待ちの結果ではなく、待った後に読んだ値で確かめる（2026-11-26）
 - CI で落ちた UI テストは、成果物の `TestResults.xcresult` を取ってきて `xcrun xcresulttool get test-results activities --path <xcresult> --test-id '<クラス>/<テスト>()'` で落ちる直前の操作を、`xcrun xcresulttool export attachments` で録画・押した座標（`Synthesized Event` の plist）・画面の階層を読める。`gh api …/jobs/<id>/logs` は空で返るので、ログは `gh run view <id> --log` で取る（2026-11-26）
 - 手元（macOS 27）の Xcode 26.6 では、負荷が低くても、iOS 26.5 の新しい Simulator で UI テストのランナーが `The test runner hung before establishing connection` で起動しなかった。Xcode 27.1（`DEVELOPER_DIR`）でビルドして同じ iOS 26.5 の Simulator に流すと、CI と同じ OS で確かめられる（2026-11-26）
+- UI テストまで流す Build は「Build and test」だけで 55〜60 分かかるようになり、ジョブの上限の 60 分に届いて `cancelled` になったので、上限を 90 分にした（#405）。時間切れで取り消されたら、`gh run view <id> --json jobs` で「Build and test」が `success` かを見てから流し直す。
+  PR のイベントの実行は PR とベースを合わせたコミットのワークフローを使い、流し直しても同じコミットのまま。ベースでワークフローを直した後は、流し直しではなく PR を閉じて開き直す（`reopened` で UI テストまで流れる）。
+  macOS のランナーの空きが無いときは、手順を 1 つも始めずに 15 分で `cancelled` になる（注記は `The job was not acquired by Runner of type hosted even after multiple attempts`。`gh api …/check-runs/<id>/annotations` で読める）。その間はほかのブランチの実行も同じように落ちるので、流し直しても続けて落ちる（2026-12-02）
 
 - `fullScreenCover` を出している間も、下の画面の要素は UI テストの階層に残る。全画面の中に下の画面と同じ部品を置くと、同じ identifier が 2 つ見つかって `tap()` が `Multiple matching elements found` で落ちる。全画面の中の部品は identifier を分ける（着せ替えの全画面の試着の切り替えは `appearance.tryOn.previewKind.*`）（2026-11-26）
 - 横に送る `ScrollView` に `accessibilityElement(children: .ignore)` を付けると、UI テストから見える要素の `frame` が、画面の外まで続く中身の幅になる（見本が画面の中にあるかを `frame` で確かめられない）。見えている範囲に重ねた透明な面に、読み上げの名前・値・identifier を付ける（2026-11-26）
