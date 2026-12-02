@@ -41,7 +41,7 @@ en の color を colour にしたもの。価格の数字は書かない。
 ## 説明文（4,000 文字まで）
 
 ```
-Count down the days to your oshi's concerts, gigs, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
+For K-pop, idol, anime and VTuber fans: count down the days to your oshi's concerts, gigs, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
 
 ◆ Countdown to showtime on the big day
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
@@ -89,7 +89,7 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3713 文字）
+（3754 文字）
 
 構成は en と同じ（冒頭に無料の当日の秒読み、Plus は有料と明記、サブスクリプションの自動更新・お試しのあとの課金・解約の方法、EULA とプライバシーポリシー）。日付は英国の書き方（29 February）。
 

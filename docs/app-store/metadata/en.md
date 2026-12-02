@@ -43,7 +43,7 @@ New look for Home, event details and the oshi list, free. Plus (paid) adds a bac
 ## 説明文（4,000 文字まで）
 
 ```
-Count down the days to your oshi's concerts, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
+For K-pop, idol, anime and VTuber fans: count down the days to your oshi's concerts, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
 
 ◆ Countdown to showtime on the big day
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
@@ -91,13 +91,14 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3683 文字）
+（3724 文字）
 
 冒頭の 1〜2 文は「more」を押さなくても読めるので、競合に無い「当日は開演まで Dynamic Island とロック画面で秒読み（無料）」を入れた。
 Plus は審査ガイドライン 2.3.2・3.1.2 に合わせ、自動更新・お試しのあとの課金・解約の方法を書いた。価格の数字は書かない。
 
 1.4.0 の新しいことは、ほかの言語と同じく「Your next event」「Countdowns in your oshi's color」の段落と Plus の行に足した。Plus の行のうち「Decoration shapes and layouts」「Card looks」は 1.4.0 に入った（#357・#356）。選択肢の名前はアプリの訳（Grid・Scatter・Glass など）にそろえた。
 説明文は検索には効かないが、米国のストアの App Store のタグ（App tags）は `en-US` のメタデータから付くので、K-POP・ウィジェット・ライブアクティビティの語を自然な文で入れている。
+#413 で、冒頭に誰のためのアプリか（K-pop, idol, anime and VTuber fans）を足した。英語圏では "oshi" が通じないので、最初の 1 文で分かるようにした。
 
 ## キーワード（100 文字まで・カンマ区切り）
 
