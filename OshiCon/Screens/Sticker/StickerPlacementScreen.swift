@@ -38,6 +38,8 @@ struct StickerPlacementScreen: View {
     @State private var hasAddedInitialSticker = false
     /// 棚の「作る」で、作る画面を開く。
     @State private var isMaking = false
+    /// 画面の安全領域。バーと棚を並べる面（安全領域の中）で測り、画面いっぱいに敷く地と動かす面に渡す。
+    @State private var safeAreaInsets = EdgeInsets()
 
     /// 画面の下（予定の詳細では上）に出す短い案内。
     enum Toast: Equatable {
@@ -56,12 +58,73 @@ struct StickerPlacementScreen: View {
     }
 
     var body: some View {
+        // バーと棚は、安全領域の中に並べる（押せない透明の面の上下に重ねる）。
+        // 地とステッカーを動かす面は、その後ろに画面いっぱい（安全領域の外まで）敷く。
+        // バーと棚の位置を、画面いっぱいに広げる面の大きさや広げ方に頼らない（#400）
+        Color.clear
+            .overlay(alignment: .top) {
+                VStack(spacing: 8) {
+                    topBar
+                    infoRow
+                    if target.screen == .eventDetail {
+                        panel
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 10) {
+                    if let toast {
+                        toastView(toast)
+                            .transition(.opacity)
+                    }
+                    if target.screen == .home {
+                        panel
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+            }
+            // 安全領域の幅は、外へ広げる前のここで測る（広げた面の中では 0 になる）
+            .onGeometryChange(for: EdgeInsets.self) { proxy in
+                proxy.safeAreaInsets
+            } action: { insets in
+                safeAreaInsets = insets
+            }
+            .background {
+                stage
+                    .ignoresSafeArea()
+            }
+            .background(theme.palette.background.color.ignoresSafeArea())
+            .font(theme.typography.text(.body))
+            .tint(theme.palette.brand.color)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: toast)
+            .sensoryFeedback(.selection, trigger: draft.stickers.count)
+            .onAppear(perform: addInitialSticker)
+            // 「保存して置く」で作ったステッカーは、今の行き先に足す
+            .stickerMaker(isPresented: $isMaking) { sticker, place in
+                if place {
+                    add(sticker)
+                }
+            }
+            .task(id: toast) {
+                guard toast != nil else {
+                    return
+                }
+                try? await Task.sleep(for: .seconds(3))
+                if !Task.isCancelled {
+                    toast = nil
+                }
+            }
+    }
+
+    // MARK: - 地と中身
+
+    /// 画面いっぱいに敷く、行き先の画面の地と中身・置けない所の斜線・ステッカーを動かす面・選んだステッカーの操作。
+    /// 開く側が `ignoresSafeArea()` で画面の端まで広げるので、ここで測る大きさは画面全体になる。
+    private var stage: some View {
         GeometryReader { proxy in
-            let insets = proxy.safeAreaInsets
-            let size = CGSize(
-                width: proxy.size.width + insets.leading + insets.trailing,
-                height: proxy.size.height + insets.top + insets.bottom
-            )
+            let size = proxy.size
             ZStack(alignment: .topLeading) {
                 StickerPlacementBackdrop(
                     screen: target.screen,
@@ -69,72 +132,25 @@ struct StickerPlacementScreen: View {
                     oshis: oshis,
                     content: content,
                     showsContent: showsContent,
-                    safeAreaInsets: insets,
+                    safeAreaInsets: safeAreaInsets,
                     onCardBottomChange: { detailCardBottom = $0 }
                 )
-                regions(size: size, insets: insets)
+                regions(size: size, insets: safeAreaInsets)
                 StickerPlacementCanvas(draft: $draft, blockedTopHeight: blockedTopHeight)
-                visibleAreaTag(size: size, insets: insets)
+                visibleAreaTag(size: size, insets: safeAreaInsets)
                 if let selected = draft.selected {
                     StickerPlacementActionBar(
                         sticker: selected,
                         draft: $draft,
                         frame: AppearanceBackgroundLayout(containerSize: size).photoFrame,
                         containerSize: size,
-                        safeAreaInsets: insets
+                        safeAreaInsets: safeAreaInsets
                     )
                 }
             }
-            .frame(width: size.width, height: size.height)
-            .ignoresSafeArea()
-        }
-        .overlay(alignment: .top) {
-            VStack(spacing: 8) {
-                topBar
-                infoRow
-                if target.screen == .eventDetail {
-                    panel
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .overlay(alignment: .bottom) {
-            VStack(spacing: 10) {
-                if let toast {
-                    toastView(toast)
-                        .transition(.opacity)
-                }
-                if target.screen == .home {
-                    panel
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
-        }
-        .background(theme.palette.background.color.ignoresSafeArea())
-        .font(theme.typography.text(.body))
-        .tint(theme.palette.brand.color)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: toast)
-        .sensoryFeedback(.selection, trigger: draft.stickers.count)
-        .onAppear(perform: addInitialSticker)
-        // 「保存して置く」で作ったステッカーは、今の行き先に足す
-        .stickerMaker(isPresented: $isMaking) { sticker, place in
-            if place {
-                add(sticker)
-            }
-        }
-        .task(id: toast) {
-            guard toast != nil else {
-                return
-            }
-            try? await Task.sleep(for: .seconds(3))
-            if !Task.isCancelled {
-                toast = nil
-            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
     }
-
-    // MARK: - 地と中身
 
     /// 地に描くもの（ステッカーを除く）。Plus でなくても試着と同じく描く。
     private var groundRendering: AppearanceRendering {
