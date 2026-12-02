@@ -20,22 +20,30 @@ final class StickerPlacementUITests: AppearanceUITestCase {
         return app
     }
 
-    /// 棚のステッカー `index` を押して、置く画面を開く。
+    /// 棚のステッカー `index` を押して、置く画面を開く。上のバーと棚が安全領域の中にあることも確かめ、安全領域の上の端を返す。
     @MainActor
-    private func openPlacement(fromShelfItem index: Int, in app: XCUIApplication) {
+    @discardableResult
+    private func openPlacement(fromShelfItem index: Int, in app: XCUIApplication) -> CGFloat {
+        let top = safeAreaTop(in: app)
         let item = shelfItems(in: app).element(boundBy: index)
         reveal(item, in: app)
         item.tap()
         XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+        assertStickerPlacementControls(below: top, in: app)
+        return top
     }
 
-    /// 「置き方を変える」で、置く画面を開く。
+    /// 「置き方を変える」で、置く画面を開く。上のバーと棚が安全領域の中にあることも確かめ、安全領域の上の端を返す。
     @MainActor
-    private func openPlacement(in app: XCUIApplication) {
+    @discardableResult
+    private func openPlacement(in app: XCUIApplication) -> CGFloat {
+        let top = safeAreaTop(in: app)
         let place = app.buttons["stickerShelf.place"]
         reveal(place, in: app)
         place.tap()
         XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+        assertStickerPlacementControls(below: top, in: app)
+        return top
     }
 
     /// 置く画面を閉じて、タブの置いた枚数が `summary` になるまで待つ。
@@ -174,7 +182,7 @@ final class StickerPlacementUITests: AppearanceUITestCase {
     @MainActor
     func testPlaceOnEventDetail() throws {
         let app = launch(arguments: ["-plusUnlocked"])
-        openPlacement(in: app)
+        let top = openPlacement(in: app)
         let target = app.buttons["stickerPlacement.target"]
         XCTAssertTrue(target.waitForExistence(timeout: 5))
         XCTAssertEqual(target.value as? String, "ホーム · すべて")
@@ -182,6 +190,8 @@ final class StickerPlacementUITests: AppearanceUITestCase {
         app.buttons["予定の詳細"].firstMatch.tap()
         let switched = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "予定の詳細 · すべて"), object: target)
         XCTAssertEqual(XCTWaiter().wait(for: [switched], timeout: 5), .completed)
+        // 予定の詳細では、棚が上のバーの下に移る。これも安全領域の中に出る
+        assertStickerPlacementControls(below: top, in: app)
         app.buttons.matching(identifier: "stickerPlacement.shelfItem").element(boundBy: 0).tap()
         waitForCount(1, in: app)
         app.buttons["stickerPlacement.done"].tap()
@@ -225,9 +235,11 @@ final class StickerPlacementUITests: AppearanceUITestCase {
         openAppearance(in: app)
         selectEditorTab("background", in: app)
         waitForPreview(in: app, containing: ["ステッカー 3 枚"])
+        let top = safeAreaTop(in: app)
         // 見本の左下のステッカー（共通の置き方の 1 枚目。枠の横 22%・縦 62%）を押す
         preview(in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.62)).tap()
         XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 5))
+        assertStickerPlacementControls(below: top, in: app)
         waitForCount(3, in: app)
         app.buttons["stickerPlacement.cancel"].tap()
         XCTAssertTrue(app.buttons["appearance.tab.sticker"].wait(for: \.isSelected, toEqual: true, timeout: 5))
