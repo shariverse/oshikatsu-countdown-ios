@@ -95,7 +95,7 @@ Política de Privacidade: https://shilokuma.jp/privacy/oshikatsu-countdown/
 アプリ名・サブタイトルの語（oshi, countdown, faltam, dias, contagem, regressiva, show, k-pop）は外した。
 
 ブラジルのストアでは pt-BR と en-GB、米国のストアでは pt-BR の掲載も検索に効く（[README.md](../README.md) の「検索の語」）。
-英字の語（idol・stream・widget・otaku・live）は en-GB に任せて外し、ポルトガル語の語と組み合わせて検索される kpop・bias は残した（言語をまたいで語は組み合わさらない。#413）。
+英字の語（idol・stream・widget）は en-GB に任せて外し（otaku・live は汎用の語なのでどの欄にも入れない）、ポルトガル語の語と組み合わせて検索される kpop・bias は残した（言語をまたいで語は組み合わさらない。#413）。
 #413 で外した語: estreia（映画）、foto（汎用の語）。入れなかった語: niver（検索すると綴りの近い水平器のアプリが出る）。
 
 ```
