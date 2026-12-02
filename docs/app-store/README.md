@@ -33,7 +33,7 @@
 - App Store の掲載文（[metadata/](metadata/)）は 14 言語（en を既定に、en-GB, ja, zh-Hans, zh-Hant, ko, fr, de, es, es-MX, pt-BR, it, th, id）。直訳せず、その言語の推し活のファンに自然な言い方にする。審査用メモは日本語と英語。それ以外の文面（プライバシーポリシー・サポートページなど）は日本語だけ
   - en-GB（英国）と es-MX（メキシコ・中南米）は、ストアの掲載だけの言語。アプリの訳は持たず、アプリは en・es で出る（[languages.json](languages.json) の `appleLocale` で、スクリーンショットの日付や数字の書き方だけ英国・メキシコになる）。
     文面は en・es をもとに、en-GB は英国のつづり（colour・favourite・cancelled）と言い方（gig）、es-MX は中南米の言い方（cuenta regresiva・agregar・computadora）と iOS の呼び名（Actividad en vivo・Configuración）に直す。アプリの画面・機能の名前は、アプリの訳（en・es）のままにする。
-    サブタイトルとキーワードは en・es と語を分け、en・es のサブタイトルに入れた語をキーワードに回す
+    en-GB の掲載は米国と日本を除くほとんどの国の検索に効き、en と同時に効く国は無い。es-MX と es も同時に効く国は無い。なので、語は en・es と分けず、その掲載が効く国の検索で選ぶ（下の「検索の語」）
   - 言語を足すと、掲載文・whats-new の見出し・クリエイティブ（[creative/creative.html](creative/creative.html) の文言）・課金の商品の表示名（[in-app-purchases.json](in-app-purchases.json) と `Configs/OshiCon.storekit`）が、その言語ぶん要る（無いとワークフローが止まる）
 - アプリにない機能（広告・検索・カレンダー・iCloud 同期など）を書かない
   - シェアと Plus は 1.3.0 で入ったので、1.3.0 から掲載文（説明文・プロモーションテキスト）と whats-new に書いている。1.3.0 より前の版の掲載文を登録し直すときは、Plus とシェアの段落を外す
@@ -43,6 +43,16 @@
   - Plus の入口は `PlusEntryPolicy.showsEntry(in:)` が App Store 版で出すようにしてから、Plus を書いた掲載文を登録する（入口が無いのに説明文に書くと、審査で機能が見つからない）
   - 課金の仕組み（StoreKit）はアプリに入っているので、プライバシーポリシー・App のプライバシーには購入の扱いを書く（Plus を買える版より前に公開しても、購入しなければ当てはまらない書き方にする）
   - 審査用メモの Plus の段落は、Plus の入口を App Store 版で出す版（1.3.0）を審査に出すときのもの。それより前の版で出すときは外す（[review-notes.md](review-notes.md) の冒頭）
-- アプリ名は変えない（Discussion #58）。検索の語は、サブタイトル（30 文字を使い切る）とキーワードで取る。サブタイトル・アプリ名に入れた語はキーワードから外す。
-  実在のアーティスト名・競合のアプリ名・"app"・"free"・価格は入れない（2.3.7）。英語圏では "oshi" がほとんど検索されないので、en は K-pop・bias・idol・concert・D-day の語で取る
+- 検索の語（ASO。#413 で 14 言語を見直した。語を選んだ根拠（2026-12 の検索の結果）は各言語のファイルに書いた）
+  - アプリ名は先頭（推し活カウントダウン・Oshi Countdown・追星倒计时・推活倒數・최애 디데이）を変えず、後ろに検索される語を入れる（アプリ名は検索でいちばん重い欄）。ja の先頭の「推し活カウントダウン」は Discussion #58 の決定。
+    サブタイトル（30 文字）とキーワード（100 文字）も使い切る。アプリ名・サブタイトルに入れた語はキーワードから外す
+  - 実在のアーティスト名・競合のアプリ名・"app"・"free"・価格は入れない（2.3.7）。アプリに無い機能を連想させる語（当落・チケット・カレンダーなど）も入れない。英語圏では "oshi" がほとんど検索されないので、英語は Kpop・idol・bias・concert・D-day の語で取る
+  - ストアの国ごとに、検索に効く掲載の言語が決まっている（Apple の [App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations)。追加の言語のキーワードもその国の検索に効く）。このアプリの掲載で効くのは:
+    - 米国: en・zh-Hans・zh-Hant・fr・ko・pt-BR・es-MX / 日本: ja・en / 英国・フィリピン: en-GB
+    - 中国: zh-Hans・en-GB / 台湾・香港: zh-Hant・en-GB / 韓国: ko・en-GB / タイ・インドネシア・シンガポール: en-GB（既定の言語）と th・id・zh-Hans
+    - ドイツ・フランス・イタリア: de・fr・it と en-GB / スペイン: es・en-GB / メキシコ: es-MX・en-GB / ブラジル: pt-BR・en-GB
+    - カナダ（en-CA・fr-CA）・オーストラリア（en-AU・en-GB）は、en-CA・fr-CA・en-AU の掲載を持たない
+  - en-GB は米国と日本を除くほとんどの国で 2 つ目の欄になるので、各国のファンが英字で打つ語（dday・tpop・jpop・anime など）を集める。現地の言語の欄から英字の語を外し、現地の語に回す。
+    ただし、言語をまたいで語は組み合わさらない（AppTweak・MobileAction の観測）ので、現地の語と組み合わせて検索される kpop・bias は現地の欄にも残す
+  - 新しいアプリで評価の少ないうちは、広い語（countdown・倒数日・디데이 など）では上位に出ない。推し活の細かい組み合わせ（推し 秒読み・ultah bias・최애 생일 など）で取る
 - データは端末の中だけ・通信しない、という実装と食い違うことを書かない。端末のバックアップ（iCloud・パソコン）には含まれることは、設定画面の説明と同じく書く
