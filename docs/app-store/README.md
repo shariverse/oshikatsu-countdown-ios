@@ -20,7 +20,7 @@
 
 ## 決まっていないこと（人間が決める）
 
-アプリ名は「推し活カウントダウン」に決まった（Discussion #58。ホーム画面の表示名は「推し活カウント」のまま）。App Store Connect で名前が空いているかは、登録するときに人間が確かめる。
+アプリ名は「推し活カウントダウン」に決まった（Discussion #58。ホーム画面の表示名は「推し活カウント」のまま）。App Store のアプリ名は、その後ろに検索の語を足している（#413。[metadata/ja.md](metadata/ja.md)）。App Store Connect で名前が空いているかは、登録するときに人間が確かめる。
 
 - **サポートページをどこに公開するか**。下書きの `{{…}}` を埋めてから公開する
   - プライバシーポリシーは https://shilokuma.jp/privacy/oshikatsu-countdown/ に公開している（shilokuma-inc/shilokuma-web の `privacy/oshikatsu-countdown/`）。
