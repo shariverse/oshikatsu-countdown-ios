@@ -5,23 +5,30 @@
 
 言葉の選び方: アニメ・アイドルのファンの間で通じる "oshi" をそのまま使い、初出で "fave"・"bias"（K-POP の言い方）を添えた。
 推し色は "member color"、予定は "event"。
-英語圏で "oshi" はほとんど検索されない（K-POP のファンは "bias"）ので、アプリ名の "Oshi" は残し、検索の語（K-pop・concert・birthday・bias・idol・D-day）はサブタイトルとキーワードで取る（1.3.0）。
+英語圏で "oshi" はほとんど検索されない（K-POP のファンは "bias"）ので、アプリ名は先頭の "Oshi Countdown" だけを残し、検索の語（Kpop・idol・concert・bias・birthday・widget）はアプリ名の後ろ・サブタイトル・キーワードで取る（#413）。
 
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: Fan Event Days
+Oshi Countdown: Kpop & Idol
 ```
 
-（30 文字）
+（27 文字）
+
+#413 で後ろを "Fan Event Days" から "Kpop & Idol" に替えた。"fan event" はほとんど検索されず、"event countdown"・"days until" は評価が数千〜20 万件の汎用のアプリが占める。
+一方で "kpop countdown" は米国・英国の上位 10 件にカウントダウンのアプリが無く、"kpop widget"・"idol countdown" は評価の少ないアプリ（0〜57 件）が上位にいる（2026-12 に iTunes Search API で確かめた）。
+"oshi countdown" の検索では 1 位に出るが、"oshi" だけでは米国・英国とも 50 位以内に出ない。
+ハイフンは空白として扱われるとされる（AppTweak）ので、"kpop" の検索に当たるよう名前は "Kpop" と書いた。
 
 ## サブタイトル（30 文字まで）
 
 ```
-K-pop concert & birthday timer
+Concert & bias birthday widget
 ```
 
 （30 文字）
+
+#413 で "K-pop" を名前に移し、K-POP のファンの言い方の "bias birthday" と "widget" を入れた。"concert"・"birthday" は残した。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -94,11 +101,15 @@ Plus は審査ガイドライン 2.3.2・3.1.2 に合わせ、自動更新・お
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, fan, event, days, concert, birthday, timer など）は外した。
-サブタイトルの "K-pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, kpop, idol, concert, bias, birthday, widget）は外した。
+
+en-US の掲載が検索に効くのは米国と日本だけ（ほかのほとんどの国は en-GB。[README.md](../README.md) の「検索の語」）。
+日本のストアでは ja と en-US が効くので、日本のファンが英字で打つ語（vtuber・jpop・dday）もここに入れ、ja のキーワードからは英字の語を外した。
+米国では zh-Hans・zh-Hant・fr・ko・pt-BR・es-MX の掲載も効く。言語をまたいで語は組み合わさらないとされる（AppTweak・MobileAction）ので、"days until"・"days left"・"fan meeting" のような組み合わせは同じ欄に入れた。
+#413 で外した語: photo（汎用の語）、live・stream・otaku（それぞれの国の欄と en-GB に回した）。
 
 ```
-bias,idol,kpop,dday,widget,live,photo,anniversary,release,stream,stan,otaku,vtuber,comeback,fandom
+comeback,stan,fandom,vtuber,anniversary,release,tour,fan,meeting,days,until,left,jpop,bday,dday
 ```
 
-（98 文字）
+（95 文字）
