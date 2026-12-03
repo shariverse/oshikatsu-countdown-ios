@@ -5,27 +5,28 @@
 
 英国（と英国の英語を使う国）のストアに出す掲載文。文面は [en.md](en.md)（米国の英語）をもとに、英国のつづり（colour・favourite・cancelled）と言い方（gig）に直した。
 アプリの中の文言は英国の英語の訳を持たず `en` で出るので、アプリの画面・機能の名前（Oshi Count・Oshi Photo widget・Custom backgrounds & decorations）は en と同じにしている。
-サブタイトルとキーワードは en と語を分け、en で入れていない語（gig）を足した。
+en-GB の掲載は、米国と日本を除くほとんどの国の検索に効き、en と同時に効く国は無い。なので語は en と分けず、それらの国のファンが英字で打つ語を入れた（#413）。
 
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: Fan Event Days
+Oshi Countdown: Kpop & Idol
 ```
 
-（30 文字）
+（27 文字）
 
-アプリ名は en と同じ（変えない）。
+アプリ名は en と同じ（理由は [en.md](en.md) の「アプリ名」）。
 
 ## サブタイトル（30 文字まで）
 
 ```
-K-pop gigs, birthdays & D-day
+Concert & bias birthday D-day
 ```
 
 （29 文字）
 
-英国では "concert" と並んで "gig" と言うので、en の "concert" と分けた。
+en の "widget" を、アジアの K-POP のファンに通じる "D-day" に替えた（"widget" はキーワードに回した）。
+en-GB はフィリピン・タイ・インドネシアなどで既定の言語として表示されるので、英国だけの言い方の "gig" はサブタイトルから外し、キーワードに回した（#413）。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -40,7 +41,7 @@ en の color を colour にしたもの。価格の数字は書かない。
 ## 説明文（4,000 文字まで）
 
 ```
-Count down the days to your oshi's concerts, gigs, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
+For K-pop, idol, anime and VTuber fans: count down the days to your oshi's concerts, gigs, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
 
 ◆ Countdown to showtime on the big day
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
@@ -88,17 +89,21 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3713 文字）
+（3754 文字）
 
 構成は en と同じ（冒頭に無料の当日の秒読み、Plus は有料と明記、サブスクリプションの自動更新・お試しのあとの課金・解約の方法、EULA とプライバシーポリシー）。日付は英国の書き方（29 February）。
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, fan, event, days, gigs, birthdays, D-day など）は外した。
-en のサブタイトルに入れた "concert"・"timer" は、ここではキーワードに入れた。"kpop" は en と同じ理由で残した。
+アプリ名・サブタイトルの語（oshi, countdown, kpop, idol, concert, bias, birthday, d-day）は外した。
+
+en-GB の掲載は、英国のほか、中国・台湾・香港・韓国・タイ・インドネシア・欧州・中南米など、米国と日本を除くほとんどの国で、現地の言語の掲載と並んで検索に効く（[README.md](../README.md) の「検索の語」）。
+なので、各国のファンが英字で打つ語を集めた（dday は中国・韓国、tpop はタイ、ppop はフィリピン、jpop・anime は欧州。"until"・"counter" は "days until"・"day counter" の検索が多いタイ・インドネシア向け）。
+それぞれの国の欄からは、ここにある英字の語を外して現地の語に回した（#413）。
+#413 で外した語: live・photo（汎用の語で、上位は別の用途のアプリ）、fandom（wiki が上位を占める）、otaku（タイ・インドネシアではファンの意味の検索の候補に出ない）、concert・timer（concert はサブタイトルに移した。countdown timer は汎用で強すぎる）。
 
 ```
-concert,timer,bias,idol,kpop,widget,live,photo,anniversary,release,stream,stan,otaku,vtuber,fandom
+widget,dday,comeback,anime,vtuber,jpop,tpop,ppop,anniversary,release,stream,until,counter,stan,gig
 ```
 
 （98 文字）

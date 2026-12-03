@@ -10,20 +10,24 @@
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: Fan-Termine
+Oshi Countdown: Vorfreude pur
 ```
 
-（27 文字）
+（29 文字）
+
+#413 で後ろを "Fan-Termine" から "Vorfreude pur"（楽しみで待ちきれない）に替えた。
+"Termine" の検索の上位はカレンダーと予約のアプリで、カレンダーのアプリに見えるため。"Vorfreude" の検索は、上位に評価 0〜25 件のアプリがいて取りやすい（2026-12 の検索の結果）。
 
 ## サブタイトル（30 文字まで）
 
 ```
-K-Pop Konzert & Geburtstag
+Tage bis zum K-Pop Konzert
 ```
 
 （26 文字）
 
-1.3.0 で、検索の語「K-Pop」をサブタイトルに入れた。外した「Tage」はキーワードに回した。
+1.3.0 で、検索の語「K-Pop」をサブタイトルに入れた。
+#413 で「Tage bis」（あと何日）を入れた。名前やサブタイトルに "Tage bis" を持つ評価の少ないアプリが上位にいる。Geburtstag はキーワードに回した（"Countdown Geburtstag" は評価数千件のアプリが占める）。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -88,11 +92,14 @@ Datenschutzerklärung: https://shilokuma.jp/privacy/oshikatsu-countdown/
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（Oshi, Countdown, Fan, Termine, Konzert, Geburtstag, K-Pop など）は外した。
-サブタイトルの "K-Pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, vorfreude, pur, tage, bis, zum, k-pop, konzert）は外した。
+
+ドイツのストアでは de と en-GB の掲載が検索に効く（[README.md](../README.md) の「検索の語」）。
+英字の語（bias・idol・stream・widget・anime・stan）は en-GB に任せて外し（live・otaku は汎用の語なのでどの欄にも入れない）、kpop はドイツ語の語との組み合わせのために残した（言語をまたいで語は組み合わさらない。#413）。
+#413 で外した語: tour（旅行）、release（スニーカーの発売）、timer（運動のタイマー）、foto（汎用の語）、tage（サブタイトルに移した）。
 
 ```
-bias,idol,kpop,tage,release,stream,live,jahrestag,widget,zähler,timer,otaku,anime,tour,foto,stan
+geburtstag,jahrestag,zähler,erinnerung,jubiläum,ereignis,auftritt,sänger,festival,gruppe,show,kpop
 ```
 
-（96 文字）
+（98 文字）

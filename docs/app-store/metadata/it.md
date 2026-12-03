@@ -88,11 +88,15 @@ Informativa sulla privacy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, giorni, fan, conto, rovescia, K-pop など）は外した。
-サブタイトルの "K-pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, giorni, fan, conto, rovescia, k-pop）は外した。
+
+イタリアのストアでは it と en-GB の掲載が検索に効く（[README.md](../README.md) の「検索の語」）。
+英字の語（bias・idol・stream・widget）は en-GB に任せて外し（live・otaku は汎用の語なのでどの欄にも入れない）、kpop はイタリア語の語との組み合わせのために残した（言語をまたいで語は組み合わさらない。#413）。
+「quanti giorni mancano」は、名前の giorni とキーワードの quanti・mancano を組み合わせて取る。「conta giorni」と「contagiorni」は検索の結果がほぼ同じなので、contagiorni の 1 語にした。
+#413 で外した語: uscita（「出口」の意味のゲームが上位を占める）、contatore（数取りのカウンター）、timer（運動のタイマー）、foto（汎用の語）。
 
 ```
-bias,idol,kpop,concerto,compleanno,uscita,live,stream,anniversario,widget,contatore,timer,otaku,foto
+concerto,compleanno,anniversario,mancano,quanti,contagiorni,promemoria,idolo,cantante,gruppo,kpop
 ```
 
-（100 文字）
+（97 文字）

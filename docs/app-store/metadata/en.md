@@ -5,23 +5,30 @@
 
 言葉の選び方: アニメ・アイドルのファンの間で通じる "oshi" をそのまま使い、初出で "fave"・"bias"（K-POP の言い方）を添えた。
 推し色は "member color"、予定は "event"。
-英語圏で "oshi" はほとんど検索されない（K-POP のファンは "bias"）ので、アプリ名の "Oshi" は残し、検索の語（K-pop・concert・birthday・bias・idol・D-day）はサブタイトルとキーワードで取る（1.3.0）。
+英語圏で "oshi" はほとんど検索されない（K-POP のファンは "bias"）ので、アプリ名は先頭の "Oshi Countdown" だけを残し、検索の語（Kpop・idol・concert・bias・birthday・widget）はアプリ名の後ろ・サブタイトル・キーワードで取る（#413）。
 
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: Fan Event Days
+Oshi Countdown: Kpop & Idol
 ```
 
-（30 文字）
+（27 文字）
+
+#413 で後ろを "Fan Event Days" から "Kpop & Idol" に替えた。"fan event" はほとんど検索されず、"event countdown"・"days until" は評価が数千〜20 万件の汎用のアプリが占める。
+一方で "kpop countdown" は米国・英国の上位 10 件にカウントダウンのアプリが無く、"kpop widget"・"idol countdown" は評価の少ないアプリ（0〜57 件）が上位にいる（2026-12 に iTunes Search API で確かめた）。
+"oshi countdown" の検索では 1 位に出るが、"oshi" だけでは米国・英国とも 50 位以内に出ない。
+ハイフンは空白として扱われるとされる（AppTweak）ので、"kpop" の検索に当たるよう名前は "Kpop" と書いた。
 
 ## サブタイトル（30 文字まで）
 
 ```
-K-pop concert & birthday timer
+Concert & bias birthday widget
 ```
 
 （30 文字）
+
+#413 で "K-pop" を名前に移し、K-POP のファンの言い方の "bias birthday" と "widget" を入れた。"concert"・"birthday" は残した。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -36,7 +43,7 @@ New look for Home, event details and the oshi list, free. Plus (paid) adds a bac
 ## 説明文（4,000 文字まで）
 
 ```
-Count down the days to your oshi's concerts, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
+For K-pop, idol, anime and VTuber fans: count down the days to your oshi's concerts, birthdays, release days and streams. On the big day, a Live Activity on your Lock Screen and in the Dynamic Island counts down to showtime, for free.
 
 ◆ Countdown to showtime on the big day
 For events with a start time, the Live Activity starts 3 hours before, so you can check the time left without opening the app.
@@ -84,21 +91,26 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 Privacy Policy: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3683 文字）
+（3724 文字）
 
 冒頭の 1〜2 文は「more」を押さなくても読めるので、競合に無い「当日は開演まで Dynamic Island とロック画面で秒読み（無料）」を入れた。
 Plus は審査ガイドライン 2.3.2・3.1.2 に合わせ、自動更新・お試しのあとの課金・解約の方法を書いた。価格の数字は書かない。
 
 1.4.0 の新しいことは、ほかの言語と同じく「Your next event」「Countdowns in your oshi's color」の段落と Plus の行に足した。Plus の行のうち「Decoration shapes and layouts」「Card looks」は 1.4.0 に入った（#357・#356）。選択肢の名前はアプリの訳（Grid・Scatter・Glass など）にそろえた。
 説明文は検索には効かないが、米国のストアの App Store のタグ（App tags）は `en-US` のメタデータから付くので、K-POP・ウィジェット・ライブアクティビティの語を自然な文で入れている。
+#413 で、冒頭に誰のためのアプリか（K-pop, idol, anime and VTuber fans）を足した。英語圏では "oshi" が通じないので、最初の 1 文で分かるようにした。
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, fan, event, days, concert, birthday, timer など）は外した。
-サブタイトルの "K-pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, kpop, idol, concert, bias, birthday, widget）は外した。
+
+en-US の掲載が検索に効くのは米国と日本だけ（ほかのほとんどの国は en-GB。[README.md](../README.md) の「検索の語」）。
+日本のストアでは ja と en-US が効くので、日本のファンが英字で打つ語（vtuber・jpop・dday）もここに入れ、ja のキーワードからは英字の語を外した。
+米国では zh-Hans・zh-Hant・fr・ko・pt-BR・es-MX の掲載も効く。言語をまたいで語は組み合わさらないとされる（AppTweak・MobileAction）ので、"days until"・"days left"・"fan meeting" のような組み合わせは同じ欄に入れた。
+#413 で外した語: photo（汎用の語）、live・stream・otaku（それぞれの国の欄と en-GB に回した）。
 
 ```
-bias,idol,kpop,dday,widget,live,photo,anniversary,release,stream,stan,otaku,vtuber,comeback,fandom
+comeback,stan,fandom,vtuber,anniversary,release,tour,fan,meeting,days,until,left,jpop,bday,dday
 ```
 
-（98 文字）
+（95 文字）

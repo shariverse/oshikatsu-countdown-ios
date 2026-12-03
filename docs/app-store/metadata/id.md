@@ -4,26 +4,29 @@
 見出しはスクリプトが探すので日本語のまま変えない。各見出しの下の最初のコードブロックが登録される文面。
 
 言葉の選び方: インドネシアでは日本のアイドルのファンの間で "oshi" がそのまま広く使われ、K-POP のファンは "bias" と言うので、"oshi" を主に使い "bias" を添えた。
-「当日」を表す "Hari H"（D-day）をアプリ名に使った。ファン向けなので呼びかけはくだけた "kamu"。
+ファン向けなので呼びかけはくだけた "kamu"。
 ライブアクティビティは iOS のインドネシア語の呼び名「Aktivitas Langsung」。Plus の機能の名前はアプリの訳（Widget foto oshi・Ganti latar dan hiasan）にそろえた。
 
 ## アプリ名（30 文字まで）
 
 ```
-Oshi Countdown: Hitung Hari H
+Oshi Countdown: Hitung Mundur
 ```
 
 （29 文字）
 
+#413 で後ろを "Hitung Hari H" から "Hitung Mundur" に替えた。"hari H" は検索の候補に出ず、"hitung mundur"（カウントダウン）は候補に出る語。hari はキーワードに移した。
+
 ## サブタイトル（30 文字まで）
 
 ```
-Hitung mundur konser K-pop
+Konser K-pop, ulang tahun idol
 ```
 
-（26 文字）
+（30 文字）
 
-1.3.0 で、インドネシア語で検索される「hitung mundur」と「K-pop」をサブタイトルに入れた。外した「berapa hari lagi」の語はキーワードに回した。
+1.3.0 で、インドネシア語で検索される「K-pop」をサブタイトルに入れた。
+#413 で hitung mundur を名前に移し、"ulang tahun idol"（2026-12 の検索で 6〜7 位）を入れた。
 
 ## プロモーションテキスト（170 文字まで）
 
@@ -88,11 +91,15 @@ Kebijakan Privasi: https://shilokuma.jp/privacy/oshikatsu-countdown/
 
 ## キーワード（100 文字まで・カンマ区切り）
 
-アプリ名・サブタイトルの語（oshi, countdown, hitung, hari, mundur, konser, K-pop など）は外した。
-サブタイトルの "K-pop" がハイフンのない "kpop" の検索に効くかは分からないので、"kpop" はキーワードにも残した。
+アプリ名・サブタイトルの語（oshi, countdown, hitung, mundur, konser, k-pop, ulang, tahun, idol）は外した。
+
+インドネシアのストアは en-GB が既定の言語で、id は追加の言語（どちらの掲載も検索に効く。[README.md](../README.md) の「検索の語」）。
+英字の語（anniversary・widget）は en-GB に任せて外し、"ultah bias"（2026-12 の検索で 1 位）・"hitung mundur kpop"（2 位）の組み合わせのために bias・kpop は残した（言語をまたいで語は組み合わさらない。#413）。
+#413 で外した語: wota（ファン向けの結果が出ず、本人たちが嫌う語でもある）、ulang・tahun（サブタイトルに移した）、live・streaming・fans（汎用の語）。
+足した語: jadwal（jadwal konser）、pengingat・tanggal、sisa（sisa hari）、menghitung（menghitung hari）、detik（秒まで数える）、acara。
 
 ```
-bias,idol,kpop,wota,ultah,ulang,tahun,rilis,live,streaming,anniversary,widget,fans,berapa,lagi,foto
+bias,kpop,hari,ultah,jadwal,rilis,pengingat,tanggal,acara,sisa,berapa,lagi,menghitung,detik,foto
 ```
 
-（99 文字）
+（96 文字）
