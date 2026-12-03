@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@665dec3171af0c793e9ea38f15c8bd8b98d2b7c7 oshikatsu-countdown/features/14-plus.md
+  元: shariverse/app-specs@a6b24829f69bd95e2d5c0fcb9ebb9de1985a4a3c oshikatsu-countdown/features/14-plus.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
@@ -11,7 +11,7 @@
 ## 解放するもの
 
 - [推しの写真ウィジェット](16-photo-widget.md): 予定の推しの写真を背景にしたカウントダウンのウィジェット
-- [背景・飾りの着せ替え](17-dress-up.md): アプリの背景と飾りを、推しの写真で着せ替える
+- [背景・飾りの着せ替え](17-dress-up.md): アプリの背景と飾りを、推しの写真で着せ替える。ホームのカードの見た目（ガラス・推しの写真）と、ホーム画面のアプリアイコンの色も選べる
 
 今ある無料の機能（数える・ウィジェット・通知・ロック画面・当日の表示・シェア）は、有料に移さない。
 

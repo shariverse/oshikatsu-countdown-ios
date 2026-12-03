@@ -70,6 +70,89 @@ nonisolated enum LaunchOptions {
         sampleOshiPhotosDirectory != nil && ProcessInfo.processInfo.arguments.contains(sampleAppearanceArgument)
     }
 
+    /// 着せ替えの推しごとの背景に、見本の推しの写真を入れておく（`-sampleOshiBackground voice-actor` のように `SampleData.Role` の生の値を続ける。
+    /// その役どころの推しの背景を、その推しの写真にする）。スクリーンショットで、推しで絞り込んだホームと予定の詳細を撮る。
+    /// 見本を入れ、見本の推しに写真を付けるとき（`sampleOshiPhotosDirectory`）だけ効く。
+    static let sampleOshiBackgroundArgument = "-sampleOshiBackground"
+
+    static var sampleOshiBackground: SampleData.Role? {
+        sampleOshiBackground(
+            arguments: ProcessInfo.processInfo.arguments,
+            seedsSampleData: seedsSampleData && sampleOshiPhotosDirectory != nil
+        )
+    }
+
+    static func sampleOshiBackground(arguments: [String], seedsSampleData: Bool) -> SampleData.Role? {
+        guard seedsSampleData,
+              let index = arguments.firstIndex(of: sampleOshiBackgroundArgument),
+              arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return SampleData.Role(rawValue: arguments[index + 1])
+    }
+
+    /// 着せ替え（`-sampleAppearance`）の飾りの形を変える（`-sampleDecorationShape heart` のように `OshiPhotoDecorationShape` の生の値を続ける）。
+    /// スクリーンショットで、形ごとのホームと予定の詳細を撮る。`-sampleAppearance` が効くときだけ効く。
+    static let sampleDecorationShapeArgument = "-sampleDecorationShape"
+    /// 着せ替え（`-sampleAppearance`）の飾りの並べ方を変える（`-sampleDecorationArrangement scatter` のように `OshiPhotoDecorationArrangement` の生の値を続ける）。
+    static let sampleDecorationArrangementArgument = "-sampleDecorationArrangement"
+
+    static var sampleDecorationShape: OshiPhotoDecorationShape? {
+        value(after: sampleDecorationShapeArgument, in: ProcessInfo.processInfo.arguments).flatMap(OshiPhotoDecorationShape.init(rawValue:))
+    }
+
+    static var sampleDecorationArrangement: OshiPhotoDecorationArrangement? {
+        value(after: sampleDecorationArrangementArgument, in: ProcessInfo.processInfo.arguments)
+            .flatMap(OshiPhotoDecorationArrangement.init(rawValue:))
+    }
+
+    /// 引数 `argument` のすぐ後ろの値。引数が無い・後ろに値が無ければ nil。
+    static func value(after argument: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return arguments[index + 1]
+    }
+
+    /// 着せ替えのカードの見た目を入れておく（`-sampleCardLook glass` のように `AppearanceCardLook` の生の値を続ける。スクリーンショット）。
+    /// メモリ上のストアのときだけ効く（着せ替えの設定は起動のたびに空になる）。
+    static let sampleCardLookArgument = "-sampleCardLook"
+
+    static var sampleCardLook: AppearanceCardLook? {
+        sampleCardLook(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleCardLook(arguments: [String]) -> AppearanceCardLook? {
+        guard arguments.contains(inMemoryStoreArgument),
+              let index = arguments.firstIndex(of: sampleCardLookArgument),
+              arguments.indices.contains(index + 1) else {
+            return nil
+        }
+        return AppearanceCardLook(rawValue: arguments[index + 1])
+    }
+
+    /// 着せ替えで、ホームの予定の一覧のカードも透かしておく（スクリーンショット）。メモリ上のストアのときだけ効く。
+    static let sampleTranslucentListArgument = "-sampleTranslucentList"
+
+    static var samplesTranslucentList: Bool {
+        usesInMemoryStore && ProcessInfo.processInfo.arguments.contains(sampleTranslucentListArgument)
+    }
+
+    /// 着せ替えのカードの透け具合を入れておく（`-sampleCardTransparency 1` のように 0〜1 の数を続ける。スクリーンショット）。
+    /// メモリ上のストアのときだけ効く。範囲の外の値は、入れるときに範囲に収める（`AppearanceCardStyle`）。
+    static let sampleCardTransparencyArgument = "-sampleCardTransparency"
+
+    static var sampleCardTransparency: Double? {
+        sampleCardTransparency(arguments: ProcessInfo.processInfo.arguments)
+    }
+
+    static func sampleCardTransparency(arguments: [String]) -> Double? {
+        guard arguments.contains(inMemoryStoreArgument) else {
+            return nil
+        }
+        return value(after: sampleCardTransparencyArgument, in: arguments).flatMap(Double.init)
+    }
+
     /// メモリ上のストアでも、見本の予定の当日のライブアクティビティを実際に出す（App Store 用スクリーンショット。ロック画面と Dynamic Island を撮る）。
     /// 見本を入れるときだけ効く。見本を入れて、この引数を渡さないときは、前に出したものを終える（ほかの画面に Dynamic Island が写らないように）。
     static let sampleLiveActivityArgument = "-sampleLiveActivity"
@@ -196,6 +279,20 @@ nonisolated enum AppStorageKey {
     static let appearanceDecorationAmount = "appearanceDecorationAmount"
     /// 着せ替え: 飾りに出さない推しの id（UUID の文字列の配列。既定は空で、すべての推しを出す）。
     static let appearanceDecorationExcludedOshis = "appearanceDecorationExcludedOshis"
+    /// 着せ替え: 飾りの形（`OshiPhotoDecorationShape` の生の値。既定は丸 `circle`）。
+    static let appearanceDecorationShape = "appearanceDecorationShape"
+    /// 着せ替え: 飾りの並べ方（`OshiPhotoDecorationArrangement` の生の値。既定は「ならべる」`grid`）。
+    static let appearanceDecorationArrangement = "appearanceDecorationArrangement"
+    /// 着せ替え: 推しごとの背景の写真のファイル名（推しの id の UUID の文字列 → `OshiPhotoLibrary` の中のファイル名の辞書。写真を選んだ推しだけ。既定は空）。
+    static let appearanceOshiBackgroundPhotos = "appearanceOshiBackgroundPhotos"
+    /// 着せ替え: ホーム画面のアプリアイコンの色（`OshiColor` の生の値。`AppIconRule`。既定はピンク）。
+    static let appearanceAppIcon = "appearanceAppIcon"
+    /// 着せ替え: ホームの先頭の予定のカードの見た目（`AppearanceCardLook` の生の値。`AppearanceCardStyle`。既定は推し色）。
+    static let appearanceCardLook = "appearanceCardLook"
+    /// 着せ替え: ガラスのカードと透かした一覧のカードの透け具合（スライダーの位置 0〜1。`AppearanceCardStyle`。既定は 0.4）。
+    static let appearanceCardTransparency = "appearanceCardTransparency"
+    /// 着せ替え: ホームの予定の一覧のカードも透かす（既定は OFF。`AppearanceCardStyle`）。
+    static let appearanceCardListTranslucent = "appearanceCardListTranslucent"
 
     /// そのタイミングの通知を出す（既定は ON）。
     static func reminderTiming(_ timing: ReminderTiming) -> String {

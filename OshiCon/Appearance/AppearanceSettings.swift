@@ -10,6 +10,7 @@ import Foundation
 ///
 /// アプリだけの UserDefaults（`AppStorageKey`。`PrivacyInfo.xcprivacy` の CA92.1）に置き、SwiftData のスキーマは変えない。
 /// 背景の写真のファイルは推しの写真と同じ置き場所（`OshiPhotoLibrary`。App Group のコンテナ）に置く。
+/// 背景の写真は、共通の 1 枚（`backgroundPhotoFileName`）と推しごとの写真（`oshiBackgroundPhotoFileNames`）を持つ。どれを敷くかは `AppearanceRendering`。
 /// Plus が使えなくなっても設定とファイルは残す（描くものは `AppearanceRendering` が決める）。
 nonisolated struct AppearanceSettings: Equatable, Sendable {
     /// 背景の写真をホームと予定の詳細の地に敷く（写真を選んだときだけ効く）。既定は ON。
@@ -20,26 +21,42 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
     var backgroundStyle: AppearanceBackgroundStyle
     /// 背景の写真のファイル名（`OshiPhotoLibrary` の中の `<UUID>.jpg`）。選んでいなければ nil。
     var backgroundPhotoFileName: String?
-    /// 飾りの濃さ・量・出す推し。飾りが OFF でも残す。
+    /// 飾りの形・並べ方・濃さ・量・出す推し。飾りが OFF でも残す。
     var decorationStyle: OshiPhotoDecorationStyle
+    /// 推しごとの背景の写真のファイル名（推しの id → `OshiPhotoLibrary` の中の `<UUID>.jpg`）。写真を選んだ推しだけを入れる。
+    /// その推しで絞り込んだホームと、その推しの予定の詳細・シェアのカードでは、共通の写真（`backgroundPhotoFileName`）の代わりに敷く。
+    /// 推しを削除したら外す（`AppearanceStore.removeBackgroundPhoto(for:)`）。
+    var oshiBackgroundPhotoFileNames: [Oshi.ID: String]
+    /// ホーム画面のアプリアイコンの色（`AppIconRule`）。既定はピンク（今のアイコン）。Plus でなくても残す。
+    var appIconColor: OshiColor
+    /// ホームの先頭の予定のカードの見た目・透け具合・一覧のカードを透かすか。既定は推し色（今の見た目）。Plus でなくても残す。
+    var cardStyle: AppearanceCardStyle
 
     init(
         isBackgroundEnabled: Bool = true,
         isDecorationEnabled: Bool = false,
         backgroundStyle: AppearanceBackgroundStyle = .default,
         backgroundPhotoFileName: String? = nil,
-        decorationStyle: OshiPhotoDecorationStyle = .default
+        decorationStyle: OshiPhotoDecorationStyle = .default,
+        oshiBackgroundPhotoFileNames: [Oshi.ID: String] = [:],
+        appIconColor: OshiColor = .defaultColor,
+        cardStyle: AppearanceCardStyle = .default
     ) {
         self.isBackgroundEnabled = isBackgroundEnabled
         self.isDecorationEnabled = isDecorationEnabled
         self.backgroundStyle = backgroundStyle
         self.backgroundPhotoFileName = backgroundPhotoFileName
         self.decorationStyle = decorationStyle
+        self.oshiBackgroundPhotoFileNames = oshiBackgroundPhotoFileNames
+        self.appIconColor = appIconColor
+        self.cardStyle = cardStyle
     }
 
     /// UserDefaults から読む。書いていない項目は既定の値。写真の置き場所の外を指すファイル名は無いものとする。
-    /// 暗幕・ぼかし・飾りの濃さ・量は範囲に収め、出さない推しの id は UUID として読めるものだけを使う。
+    /// 暗幕・ぼかし・飾りの濃さ・量は範囲に収め、出さない推しの id は UUID として読めるものだけを使う。飾りの形・並べ方は、知らない値なら既定（丸・ならべる）。
     /// 暗幕とぼかしを書いていなければ、前の版の強さ（弱・中・強。`AppStorageKey.appearanceIntensity`）から読み替える。
+    /// 推しごとの背景の写真は、推しの id が UUID として読め、ファイル名が写真の置き場所の中を指すものだけを使う。
+    /// アプリアイコンの色は、知らない値ならピンク。カードの見た目は、知らない値なら推し色、透け具合は範囲に収める。
     init(defaults: UserDefaults) {
         let fileName = defaults.string(forKey: AppStorageKey.appearanceBackgroundPhoto)
         let legacyStyle = defaults.string(forKey: AppStorageKey.appearanceIntensity)
@@ -49,6 +66,7 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         let opacity = defaults.object(forKey: AppStorageKey.appearanceDecorationOpacity) as? Double
         let amount = defaults.object(forKey: AppStorageKey.appearanceDecorationAmount) as? Double
         let excluded = defaults.stringArray(forKey: AppStorageKey.appearanceDecorationExcludedOshis) ?? []
+        let cardTransparency = defaults.object(forKey: AppStorageKey.appearanceCardTransparency) as? Double
         self.init(
             isBackgroundEnabled: defaults.object(forKey: AppStorageKey.appearanceBackgroundEnabled) as? Bool ?? true,
             isDecorationEnabled: defaults.object(forKey: AppStorageKey.appearanceDecorationEnabled) as? Bool ?? false,
@@ -57,12 +75,55 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
             decorationStyle: OshiPhotoDecorationStyle(
                 opacity: opacity ?? OshiPhotoDecorationStyle.defaultOpacity,
                 amount: amount ?? OshiPhotoDecorationStyle.defaultAmount,
-                excludedOshiIDs: Set(excluded.compactMap(UUID.init(uuidString:)))
+                excludedOshiIDs: Set(excluded.compactMap(UUID.init(uuidString:))),
+                shape: defaults.string(forKey: AppStorageKey.appearanceDecorationShape)
+                    .flatMap(OshiPhotoDecorationShape.init(rawValue:)) ?? .default,
+                arrangement: defaults.string(forKey: AppStorageKey.appearanceDecorationArrangement)
+                    .flatMap(OshiPhotoDecorationArrangement.init(rawValue:)) ?? .default
+            ),
+            oshiBackgroundPhotoFileNames: Self.oshiBackgroundPhotoFileNames(
+                from: defaults.dictionary(forKey: AppStorageKey.appearanceOshiBackgroundPhotos) ?? [:]
+            ),
+            appIconColor: defaults.string(forKey: AppStorageKey.appearanceAppIcon).flatMap(OshiColor.init(rawValue:)) ?? .defaultColor,
+            cardStyle: AppearanceCardStyle(
+                look: defaults.string(forKey: AppStorageKey.appearanceCardLook).flatMap(AppearanceCardLook.init(rawValue:)) ?? .oshiColor,
+                transparency: cardTransparency ?? AppearanceCardStyle.defaultTransparency,
+                isListTranslucent: defaults.object(forKey: AppStorageKey.appearanceCardListTranslucent) as? Bool ?? false
             )
         )
     }
 
-    /// UserDefaults に書く。写真が無ければファイル名のキーを消す。出さない推しの id は並べて書く（同じ設定なら同じ値になる）。
+    /// UserDefaults の辞書（推しの id の文字列 → ファイル名）から、推しごとの背景の写真を読む。読めない項目は飛ばす。
+    private static func oshiBackgroundPhotoFileNames(from stored: [String: Any]) -> [Oshi.ID: String] {
+        stored.reduce(into: [:]) { result, entry in
+            guard let oshiID = UUID(uuidString: entry.key),
+                  let fileName = entry.value as? String,
+                  OshiPhotoLibrary.isValidFileName(fileName) else {
+                return
+            }
+            result[oshiID] = fileName
+        }
+    }
+
+    /// 背景の写真のファイル名。`oshiID` が nil なら共通の写真、推しの id ならその推しの写真（共通の写真には戻らない）。選んでいなければ nil。
+    func backgroundPhotoFileName(for oshiID: Oshi.ID?) -> String? {
+        guard let oshiID else {
+            return backgroundPhotoFileName
+        }
+        return oshiBackgroundPhotoFileNames[oshiID]
+    }
+
+    /// 背景の写真のファイル名を書き換える。`oshiID` が nil なら共通の写真、推しの id ならその推しの写真。nil を渡すと外す。
+    mutating func setBackgroundPhotoFileName(_ fileName: String?, for oshiID: Oshi.ID?) {
+        guard let oshiID else {
+            backgroundPhotoFileName = fileName
+            return
+        }
+        oshiBackgroundPhotoFileNames[oshiID] = fileName
+    }
+
+    /// UserDefaults に書く。写真が無ければファイル名のキーを消す（推しごとの写真が 1 つも無ければ、その辞書のキーも消す）。
+    /// 出さない推しの id は並べて書く（同じ設定なら同じ値になる）。
     /// 暗幕とぼかしを書いたら、前の版の強さのキーは使わないので消す。
     func write(to defaults: UserDefaults) {
         defaults.set(isBackgroundEnabled, forKey: AppStorageKey.appearanceBackgroundEnabled)
@@ -73,10 +134,22 @@ nonisolated struct AppearanceSettings: Equatable, Sendable {
         defaults.set(decorationStyle.opacity, forKey: AppStorageKey.appearanceDecorationOpacity)
         defaults.set(decorationStyle.amount, forKey: AppStorageKey.appearanceDecorationAmount)
         defaults.set(decorationStyle.excludedOshiIDs.map(\.uuidString).sorted(), forKey: AppStorageKey.appearanceDecorationExcludedOshis)
+        defaults.set(decorationStyle.shape.rawValue, forKey: AppStorageKey.appearanceDecorationShape)
+        defaults.set(decorationStyle.arrangement.rawValue, forKey: AppStorageKey.appearanceDecorationArrangement)
+        defaults.set(appIconColor.rawValue, forKey: AppStorageKey.appearanceAppIcon)
+        defaults.set(cardStyle.look.rawValue, forKey: AppStorageKey.appearanceCardLook)
+        defaults.set(cardStyle.transparency, forKey: AppStorageKey.appearanceCardTransparency)
+        defaults.set(cardStyle.isListTranslucent, forKey: AppStorageKey.appearanceCardListTranslucent)
         if let backgroundPhotoFileName {
             defaults.set(backgroundPhotoFileName, forKey: AppStorageKey.appearanceBackgroundPhoto)
         } else {
             defaults.removeObject(forKey: AppStorageKey.appearanceBackgroundPhoto)
+        }
+        if oshiBackgroundPhotoFileNames.isEmpty {
+            defaults.removeObject(forKey: AppStorageKey.appearanceOshiBackgroundPhotos)
+        } else {
+            let stored = Dictionary(uniqueKeysWithValues: oshiBackgroundPhotoFileNames.map { ($0.key.uuidString, $0.value) })
+            defaults.set(stored, forKey: AppStorageKey.appearanceOshiBackgroundPhotos)
         }
     }
 }
@@ -183,27 +256,46 @@ nonisolated struct AppearanceBackgroundStyle: Equatable, Sendable {
     }
 }
 
-/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）から決める。
+/// 着せ替えで実際に描くもの。Plus が使えるかと設定（`AppearanceSettings`）と、どの推しの画面か（`oshiID`）から決める。
 ///
-/// Plus が使えないときは標準（背景の写真も推しの写真の飾りも無し）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
+/// Plus が使えないときは標準（背景の写真も推しの写真の飾りも無し、カードは推し色）にする。設定とファイルはそのまま残す（また使えるようになったら戻る）。
+/// 背景の写真は、その推しの写真があればそれ、無ければ（推しを決めていない画面も）共通の写真。どちらも無ければ敷かない。
+/// 推しは、ホームでは絞り込んでいる推し（すべてのときは nil）、予定の詳細とシェアのカードではその予定の推し（推しなしの予定は nil）。
 nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// 地に敷く背景の写真。
     nonisolated struct BackgroundPhoto: Equatable, Sendable {
         let fileName: String
         let style: AppearanceBackgroundStyle
+        /// 推しごとの写真のときは、その推しの id。共通の写真は nil。
+        let oshiID: Oshi.ID?
+
+        init(fileName: String, style: AppearanceBackgroundStyle, oshiID: Oshi.ID? = nil) {
+            self.fileName = fileName
+            self.style = style
+            self.oshiID = oshiID
+        }
+
+        /// 推しごとの写真か（共通の写真でないか）。
+        var isOshiBackground: Bool {
+            oshiID != nil
+        }
     }
 
     /// 地に敷く背景の写真。敷かないときは nil。
     let backgroundPhoto: BackgroundPhoto?
-    /// 地に並べる推しの丸い写真の飾りの濃さ・量・出す推し。飾りを描かないときは nil。
+    /// 地に並べる推しの写真の飾りの形・並べ方・濃さ・量・出す推し。飾りを描かないときは nil。
     let decoration: OshiPhotoDecorationStyle?
+    /// ホームのカードの見た目（先頭の予定のカード・一覧のカード）。ホーム（と見本・全画面の試着のホーム）だけが使う。
+    /// 透かすものが無ければ透け具合は既定にそろえる（`AppearanceCardStyle.rendered`）。
+    let card: AppearanceCardStyle
 
     /// 標準の見た目（着せ替えなし）。
     static let standard = Self(backgroundPhoto: nil, decoration: nil)
 
-    init(backgroundPhoto: BackgroundPhoto?, decoration: OshiPhotoDecorationStyle?) {
+    init(backgroundPhoto: BackgroundPhoto?, decoration: OshiPhotoDecorationStyle?, card: AppearanceCardStyle = .default) {
         self.backgroundPhoto = backgroundPhoto
         self.decoration = decoration
+        self.card = card.rendered
     }
 
     /// 地のハートと十字の代わりに、推しの丸い写真の飾りを描くか。
@@ -212,20 +304,31 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     }
 
     /// Plus が使えるかと設定から決める。背景の写真は、Plus が使え、背景を ON にしていて、写真を選んでいるときだけ敷く。
-    init(settings: AppearanceSettings, isPlusUnlocked: Bool) {
+    /// `oshiID` はどの推しの画面か（ホームは絞り込んでいる推し、予定の詳細とシェアのカードはその予定の推し）。
+    /// その推しの写真があればそれを、無ければ（`oshiID` が nil のときも）共通の写真を敷く。
+    init(settings: AppearanceSettings, isPlusUnlocked: Bool, oshiID: Oshi.ID? = nil) {
         guard isPlusUnlocked else {
             self = .standard
             return
         }
-        if settings.isBackgroundEnabled,
-           let fileName = settings.backgroundPhotoFileName,
-           OshiPhotoLibrary.isValidFileName(fileName) {
-            backgroundPhoto = BackgroundPhoto(fileName: fileName, style: settings.backgroundStyle)
-        } else {
-            backgroundPhoto = nil
-        }
-        // 飾りが OFF のときは濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
+        backgroundPhoto = settings.isBackgroundEnabled ? Self.backgroundPhoto(settings: settings, oshiID: oshiID) : nil
+        // 飾りが OFF のときは形・並べ方・濃さ・量を持たない（設定に残っていても標準の見た目と同じにする）
         decoration = settings.isDecorationEnabled ? settings.decorationStyle : nil
+        card = settings.cardStyle.rendered
+    }
+
+    /// 推し `oshiID` の画面に敷く背景の写真。その推しの写真があればそれ、無ければ共通の写真。どちらも無ければ nil。
+    /// 写真の置き場所の外を指すファイル名は無いものとする。
+    private static func backgroundPhoto(settings: AppearanceSettings, oshiID: Oshi.ID?) -> BackgroundPhoto? {
+        if let oshiID,
+           let fileName = settings.oshiBackgroundPhotoFileNames[oshiID],
+           OshiPhotoLibrary.isValidFileName(fileName) {
+            return BackgroundPhoto(fileName: fileName, style: settings.backgroundStyle, oshiID: oshiID)
+        }
+        guard let fileName = settings.backgroundPhotoFileName, OshiPhotoLibrary.isValidFileName(fileName) else {
+            return nil
+        }
+        return BackgroundPhoto(fileName: fileName, style: settings.backgroundStyle)
     }
 
     /// 標準の見た目か。
@@ -238,7 +341,8 @@ nonisolated struct AppearanceRendering: Equatable, Sendable {
     /// 描くときは、写真の色や濃さによらず読めるよう、ホームの地の上に直接描く文字の後ろに板を敷き（`AppearanceTextPlate`）、
     /// ホームの上の端をステータスバーのために幕の色で覆う（`AppearanceStatusBarFade`）。
     /// 飾りだけで写真のある推しがいない（テーマの模様のまま）ときも、同じにする（出す推しが変わるたびに見出しが変わらないように）。
+    /// カードの見た目は地に描かないので数えない。
     var drawsPhotosOnGround: Bool {
-        !isStandard
+        backgroundPhoto != nil || decoration != nil
     }
 }

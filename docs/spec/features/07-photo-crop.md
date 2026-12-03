@@ -1,6 +1,6 @@
 <!--
   app-specs から生成したファイル。直接編集しない。
-  元: shariverse/app-specs@665dec3171af0c793e9ea38f15c8bd8b98d2b7c7 oshikatsu-countdown/features/07-photo-crop.md
+  元: shariverse/app-specs@a6b24829f69bd95e2d5c0fcb9ebb9de1985a4a3c oshikatsu-countdown/features/07-photo-crop.md
   変えるときは https://github.com/shariverse/app-specs に PR を出す。
 -->
 
@@ -56,4 +56,4 @@
 - 取り込む画像の解像度・画質を選ぶ機能
 - 権限の追加、通信
 
-採らなかった案の理由と、大きな写真の読み込み方などの実装の参考は [写真の調整の補足](https://github.com/shariverse/app-specs/blob/665dec3171af0c793e9ea38f15c8bd8b98d2b7c7/oshikatsu-countdown/notes/photo-crop.md)。
+採らなかった案の理由と、大きな写真の読み込み方などの実装の参考は [写真の調整の補足](https://github.com/shariverse/app-specs/blob/a6b24829f69bd95e2d5c0fcb9ebb9de1985a4a3c/oshikatsu-countdown/notes/photo-crop.md)。

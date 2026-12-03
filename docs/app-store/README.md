@@ -12,9 +12,11 @@
 | [app-privacy.md](app-privacy.md) | 「App のプライバシー」の回答案と、輸出コンプライアンス | App Store Connect の「App のプライバシー」 |
 | [whats-new/](whats-new/) | バージョンごと（`<バージョン>.md`）の、言語ごと（14 言語）の「このバージョンの新機能」 | App Store Connect の「App Store」タブ（言語ごと）の「このバージョンの新機能」 |
 | [review-notes.md](review-notes.md) | 審査用メモ（審査員への説明。日本語版と英語版） | App Store Connect の「App Review に関する情報」のメモ |
-| [screenshots/](screenshots/) | App Store 用スクリーンショット 10 枚の見出し（`copy.js`。14 言語）と、撮った画面に見出し・地・端末の枠を付ける HTML（`screenshots.html`） | `scripts/app-store-screenshots.sh` が書き出し、ワークフロー「App Store Metadata」が登録する（README の「App Store 用スクリーンショット」） |
+| [screenshots/](screenshots/) | App Store 用スクリーンショット 10 枚の見出し（`copy.js`。14 言語）と、撮った画面に見出し・地・端末の枠を付ける HTML（`screenshots.html`） | `scripts/app-store-screenshots.sh` が書き出し、ワークフロー「App Store Metadata」が登録する（撮り方は [screenshots/README.md](screenshots/README.md)） |
 | [sample-oshi-photos.md](sample-oshi-photos.md) | App Store 用スクリーンショットの見本の推しの写真（フリー素材）の出典・ライセンス・置き場所 | スクリーンショットとクリエイティブアセット（`AppStoreScreenshotTests`） |
-| [in-app-purchases.json](in-app-purchases.json) | 課金の商品（推し活カウントダウン Plus の月額・年額・買い切り）の productId・価格・14 言語の表示名と説明 | ワークフロー「App Store In-App Purchases」で App Store Connect の「サブスクリプション」「App 内課金」に登録する（README の「課金の商品の登録」） |
+| [in-app-purchases.json](in-app-purchases.json) | 課金の商品（推し活カウントダウン Plus の月額・年額・買い切り）の productId・価格・14 言語の表示名と説明 | ワークフロー「App Store In-App Purchases」で App Store Connect の「サブスクリプション」「App 内課金」に登録する（[in-app-purchases.md](in-app-purchases.md)） |
+| [metadata-workflow.md](metadata-workflow.md) | 掲載文・新機能・審査用メモ・スクリーンショット・クリエイティブアセットを App Store Connect に登録するワークフロー「App Store Metadata」の使い方 | Actions タブから手動で実行する |
+| [in-app-purchases.md](in-app-purchases.md) | 課金の商品を登録するワークフロー「App Store In-App Purchases」の使い方と、手元での課金の確かめ方（StoreKit Configuration） | Actions タブから手動で実行する・Xcode の Simulator で試す |
 
 ## 決まっていないこと（人間が決める）
 
@@ -35,6 +37,7 @@
   - 言語を足すと、掲載文・whats-new の見出し・クリエイティブ（[creative/creative.html](creative/creative.html) の文言）・課金の商品の表示名（[in-app-purchases.json](in-app-purchases.json) と `Configs/OshiCon.storekit`）が、その言語ぶん要る（無いとワークフローが止まる）
 - アプリにない機能（広告・検索・カレンダー・iCloud 同期など）を書かない
   - シェアと Plus は 1.3.0 で入ったので、1.3.0 から掲載文（説明文・プロモーションテキスト）と whats-new に書いている。1.3.0 より前の版の掲載文を登録し直すときは、Plus とシェアの段落を外す
+  - 1.4.0 の推し活らしい見た目（ホーム・予定の詳細・推しの一覧）と Plus の着せ替えの拡充は、1.4.0 から掲載文と whats-new に書いている。飾りの形と並べ方（#357）・カードの見た目（#356）も 1.4.0 に入った。選択肢の名前は、アプリの画面と同じ語にしている（[whats-new/1.4.0.md](whats-new/1.4.0.md) の冒頭）
   - Plus を書くときは、有料と分かるように「（有料）」を付け（審査ガイドライン 2.3.2）、今ある無料の機能（数える・ウィジェット・通知・ロック画面・ライブアクティビティ・シェア）はこれからも無料と書く。
     説明文には、自動更新・無料のお試しのあとの課金・解約の方法（3.1.2）と、利用規約（Apple の標準 EULA）・プライバシーポリシーの URL を全言語で載せる。価格の数字はどこにも書かない（国で変わる。アプリ名・サブタイトルは 2.3.7）
   - Plus の入口は `PlusEntryPolicy.showsEntry(in:)` が App Store 版で出すようにしてから、Plus を書いた掲載文を登録する（入口が無いのに説明文に書くと、審査で機能が見つからない）

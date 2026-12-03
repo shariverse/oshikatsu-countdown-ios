@@ -38,6 +38,8 @@ struct AppearanceSettingsTests {
         #expect(settings.decorationStyle.opacity == 0.4)
         #expect(settings.decorationStyle.amount == 0.25)
         #expect(settings.decorationStyle.excludedOshiIDs.isEmpty)
+        #expect(settings.decorationStyle.shape == .circle)
+        #expect(settings.decorationStyle.arrangement == .grid)
     }
 
     @Test("書いた設定を読める。写真を外して書くと、ファイル名のキーが消える")
@@ -48,7 +50,13 @@ struct AppearanceSettingsTests {
             isDecorationEnabled: true,
             backgroundStyle: AppearanceBackgroundStyle(scrim: 0.85, blur: 0.15),
             backgroundPhotoFileName: photoFileName,
-            decorationStyle: OshiPhotoDecorationStyle(opacity: 0.85, amount: 1, excludedOshiIDs: [UUID(), UUID()])
+            decorationStyle: OshiPhotoDecorationStyle(
+                opacity: 0.85,
+                amount: 1,
+                excludedOshiIDs: [UUID(), UUID()],
+                shape: .star,
+                arrangement: .scatter
+            )
         )
         settings.write(to: defaults)
         #expect(AppearanceSettings(defaults: defaults) == settings)
@@ -88,6 +96,30 @@ struct AppearanceSettingsTests {
         #expect(typeMismatch.backgroundStyle == .default)
         #expect(typeMismatch.decorationStyle.opacity == OshiPhotoDecorationStyle.defaultOpacity)
         #expect(typeMismatch.decorationStyle.amount == OshiPhotoDecorationStyle.defaultAmount)
+    }
+
+    @Test("飾りの形と並べ方は、知らない値・型の違う値なら既定（丸・ならべる）。ほかの飾りの設定はそのまま読む")
+    func invalidDecorationShapeAndArrangement() throws {
+        let defaults = try AppearanceFixtures.makeDefaults()
+        defaults.set(0.8, forKey: AppStorageKey.appearanceDecorationOpacity)
+        defaults.set("hexagon", forKey: AppStorageKey.appearanceDecorationShape)
+        defaults.set("spiral", forKey: AppStorageKey.appearanceDecorationArrangement)
+        let unknown = AppearanceSettings(defaults: defaults).decorationStyle
+        #expect(unknown.shape == .circle)
+        #expect(unknown.arrangement == .grid)
+        #expect(unknown.opacity == 0.8)
+
+        defaults.set(3, forKey: AppStorageKey.appearanceDecorationShape)
+        defaults.set(true, forKey: AppStorageKey.appearanceDecorationArrangement)
+        let typeMismatch = AppearanceSettings(defaults: defaults).decorationStyle
+        #expect(typeMismatch.shape == .circle)
+        #expect(typeMismatch.arrangement == .grid)
+
+        defaults.set("canBadge", forKey: AppStorageKey.appearanceDecorationShape)
+        defaults.set("scatter", forKey: AppStorageKey.appearanceDecorationArrangement)
+        let known = AppearanceSettings(defaults: defaults).decorationStyle
+        #expect(known.shape == .canBadge)
+        #expect(known.arrangement == .scatter)
     }
 
     @Test(
@@ -176,20 +208,26 @@ struct AppearanceSettingsTests {
         #expect(!AppearanceRendering(settings: settings, isPlusUnlocked: false).showsOshiPhotoDecoration)
     }
 
-    @Test("飾りを ON にしていれば、設定の濃さ・量・出す推しで描く。OFF なら濃さ・量を持たず、背景も無ければ標準の見た目")
+    @Test("飾りを ON にしていれば、設定の形・並べ方・濃さ・量・出す推しで描く。OFF なら持たず、背景も無ければ標準の見た目")
     func decorationStyle() {
-        let style = OshiPhotoDecorationStyle(opacity: 0.7, amount: 0.9, excludedOshiIDs: [UUID()])
+        let style = OshiPhotoDecorationStyle(opacity: 0.7, amount: 0.9, excludedOshiIDs: [UUID()], shape: .heart, arrangement: .scatter)
         let on = AppearanceRendering(
             settings: AppearanceSettings(isBackgroundEnabled: false, isDecorationEnabled: true, decorationStyle: style),
             isPlusUnlocked: true
         )
         #expect(on.decoration == style)
+        #expect(on.decoration?.shape == .heart)
+        #expect(on.decoration?.arrangement == .scatter)
         let off = AppearanceRendering(
             settings: AppearanceSettings(isBackgroundEnabled: false, isDecorationEnabled: false, decorationStyle: style),
             isPlusUnlocked: true
         )
         #expect(off.decoration == nil)
         #expect(off.isStandard)
+        // Plus でなければ、形と並べ方を選んでいても標準。設定は消さない
+        let settings = AppearanceSettings(isBackgroundEnabled: false, isDecorationEnabled: true, decorationStyle: style)
+        #expect(AppearanceRendering(settings: settings, isPlusUnlocked: false) == .standard)
+        #expect(settings.decorationStyle == style)
     }
 
     @Test("地に写真（背景の写真か飾り）を描くときだけ、文字の後ろに板を敷き、上の端を覆う")
@@ -223,6 +261,27 @@ struct OshiPhotoDecorationStyleTests {
         #expect(style.amount == 0)
         style.opacity = 0.55
         #expect(style.opacity == 0.55)
+    }
+
+    @Test("形と並べ方の既定は、初めの版の見た目（丸・ならべる）")
+    func defaultShapeAndArrangement() {
+        #expect(OshiPhotoDecorationStyle.default.shape == .circle)
+        #expect(OshiPhotoDecorationStyle.default.arrangement == .grid)
+        #expect(OshiPhotoDecorationShape.default == .circle)
+        #expect(OshiPhotoDecorationArrangement.default == .grid)
+        // UserDefaults に置く生の値（変えると、保存した設定が読めなくなる）
+        #expect(OshiPhotoDecorationShape.allCases.map(\.rawValue) == ["circle", "heart", "star", "canBadge", "cheki"])
+        #expect(OshiPhotoDecorationArrangement.allCases.map(\.rawValue) == ["grid", "scatter"])
+    }
+
+    @Test("形と並べ方の名前は画面の言語で出す")
+    func titles() {
+        let japanese = OshiPhotoDecorationShape.allCases.map { $0.title(locale: DomainFixtures.japanese) }
+        #expect(japanese == ["丸", "ハート", "星", "缶バッジ", "チェキ"])
+        let english = OshiPhotoDecorationShape.allCases.map { $0.title(locale: DomainFixtures.english) }
+        #expect(english == ["Circle", "Heart", "Star", "Badge", "Instant photo"])
+        #expect(OshiPhotoDecorationArrangement.allCases.map { $0.title(locale: DomainFixtures.japanese) } == ["ならべる", "ちらす"])
+        #expect(OshiPhotoDecorationArrangement.allCases.map { $0.title(locale: DomainFixtures.english) } == ["Grid", "Scatter"])
     }
 
     @Test("既定ではすべての推しを出し、外した推しだけを出さない")

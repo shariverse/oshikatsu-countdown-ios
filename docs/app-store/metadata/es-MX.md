@@ -32,12 +32,12 @@ Cuenta regresiva K-pop y shows
 ## プロモーションテキスト（170 文字まで）
 
 ```
-Nuevo: Oshi Countdown Plus pone la foto de tu oshi en widgets y en el fondo de la app (anual: 1 semana gratis). Compartir como imagen es gratis. Lo gratis sigue gratis.
+Nuevo look para Inicio, el detalle y la lista de oshis, gratis. Plus (de pago) suma un fondo por oshi y 12 colores de ícono, para probar antes. Lo gratis sigue gratis.
 ```
 
-（168 文字）
+（167 文字）
 
-es と同じ。価格の数字は書かない。
+es の icono を ícono にしたもの。価格の数字は書かない。
 
 ## 説明文（4,000 文字まで）
 
@@ -48,10 +48,10 @@ Cuenta los días que faltan para los conciertos, cumpleaños, lanzamientos y str
 En los eventos con hora de inicio, la Actividad en vivo empieza 3 horas antes, así ves el tiempo que falta sin abrir la app.
 
 ◆ Cuenta regresiva con el color de tu oshi
-Agrega a tu oshi (tu bias) con su nombre y su color de miembro, y sus eventos y cuentas regresivas aparecerán en ese color. Usa una foto de tu oshi como avatar y ordena a tus oshis como quieras: la app y los widgets toman el color del oshi que está arriba.
+Agrega a tu oshi (tu bias) con su nombre y su color de miembro, y sus eventos y cuentas regresivas aparecerán en ese color. Usa una foto de tu oshi como avatar y ordena a tus oshis como quieras: la app y los widgets toman el color del oshi que está arriba. En la pestaña Oshis, tu oshi n.º 1 tiene una gran tarjeta "¡Oshi n.º 1!".
 
 ◆ Tu próximo evento, al segundo
-El evento más cercano se muestra en grande arriba en Inicio. Abre un evento para ver cómo bajan los días, horas, minutos y segundos. Fija tu evento más importante y filtra por oshi.
+El evento más cercano se muestra en grande arriba en Inicio como un boleto. Abre un evento para ver "Faltan 10 días" y recuadros de horas, minutos y segundos que bajan. Fija tu evento más importante y filtra por oshi.
 
 ◆ Eventos que se repiten cada año
 Configura cumpleaños y aniversarios para que se repitan cada año: la app cuenta hasta la misma fecha del año siguiente. Los eventos del 29 de febrero se cuentan el 28 de febrero en los años no bisiestos.
@@ -68,7 +68,11 @@ Convierte "Faltan 10 días" en una tarjeta cuadrada con la foto y el color de tu
 
 ◆ Oshi Countdown Plus (de pago)
 • Widget con la foto de tu oshi: su foto detrás de los días que faltan
-• Fondos y adornos personalizados: decora la app con las fotos de tu oshi
+• Personalización: fondo y adornos con fotos de tu oshi, y un fondo para cada oshi
+• Formas de los adornos: círculos, corazones, estrellas, pines o fotos instantáneas, en fila o dispersos
+• Estilo de las tarjetas: color del miembro, vidrio o la foto de tu oshi
+• Ícono de la app: 12 colores del miembro a elegir
+Prueba todo antes en pantalla completa, aunque no tengas Plus.
 Elige una suscripción mensual o anual (la anual incluye 1 semana de prueba gratis) o un pago único, que también incluye las funciones Plus que lleguen en el futuro.
 Todo lo que hoy es gratis (cuentas regresivas, widgets, recordatorios, Actividades en vivo y compartir) seguirá siendo gratis. No lo pasaremos a Plus.
 
@@ -86,7 +90,7 @@ Términos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/de
 Política de privacidad: https://shilokuma.jp/privacy/oshikatsu-countdown/
 ```
 
-（3386 文字）
+（3797 文字）
 
 構成は es と同じ（冒頭に無料の当日の秒読み、Plus は有料と明記、サブスクリプションの自動更新・お試しのあとの課金・解約の方法、EULA とプライバシーポリシー）。
 

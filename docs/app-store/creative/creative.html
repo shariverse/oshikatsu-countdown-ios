@@ -3,7 +3,7 @@
   App Store のクリエイティブアセット（プロダクトページのヘッダー / 検索結果）の元。
   scripts/render-creative-assets.sh が Chrome のヘッドレスで開いて実寸で書き出す。直接開くときは
   creative.html?type=header&lang=ja&name=推し活カウントダウン のように指定する。同じフォルダに次のファイルが要る:
-    screens/<言語>/<名前>.png  6.9 インチで撮った画面（home-light・detail・oshi-list・share-card・appearance-home）
+    screens/<言語>/<名前>.png  6.9 インチで撮った画面（home・detail・oshi-list・share-card・appearance-home）
     fonts/                    Kaisei Decol（日本語の見出し）と Outfit（数字・ラテン文字の見出し）
     icon.png                  アプリアイコン（無ければ載せない）
 
@@ -221,14 +221,14 @@
     const sub = add(`<div class="sub" style="top:${120 + title.offsetHeight + 18}px;font-size:54px">${copy.header.sub}</div>`);
     fitWidth([title, sub], W * 0.86);
     const [home, detail, oshiList, share, appearance] = await Promise.all(
-      ["home-light", "detail", "oshi-list", "share-card", "appearance-home"].map(load));
+      ["home", "detail", "oshi-list", "share-card", "appearance-home"].map(load));
     const top = sub.getBoundingClientRect().bottom + 90;
     // 外側の 2 台（端末によって切れる）、内側の 2 台、中央の 1 台の順に、奥から置く
     phone("share-card", W / 2 - 1400, top + 250, 520, { rotate: -12, z: 1, edge: EDGE.green, image: share });
     phone("appearance-home", W / 2 + 1400, top + 250, 520, { rotate: 12, z: 1, edge: EDGE.red, image: appearance });
     phone("detail", W / 2 - 740, top + 90, 600, { rotate: -6, z: 2, edge: EDGE.orange, image: detail });
     phone("oshi-list", W / 2 + 740, top + 90, 600, { rotate: 6, z: 2, edge: EDGE.navy, image: oshiList });
-    phone("home-light", W / 2, top, 680, { z: 3, edge: EDGE.pink, image: home });
+    phone("home", W / 2, top, 680, { z: 3, edge: EDGE.pink, image: home });
   }
 
   // 検索結果（3:2）。左に何のアプリかと主な機能、右に実際の画面。
@@ -237,9 +237,9 @@
     drawPattern(3);
     add(`<div class="glow" style="background:radial-gradient(ellipse 45% 60% at 74% 62%, var(--glow), transparent 72%),` +
       `radial-gradient(ellipse 70% 40% at 50% 112%, rgba(255, 126, 179, 0.14), transparent 70%)"></div>`);
-    const [home, detail] = await Promise.all(["home-light", "detail"].map(load));
+    const [home, detail] = await Promise.all(["home", "detail"].map(load));
     const back = phone("detail", W - 1540, 520, 860, { rotate: -6, z: 1, edge: EDGE.orange, image: detail });
-    phone("home-light", W - 760, 360, 980, { rotate: 4, z: 2, edge: EDGE.pink, image: home });
+    phone("home", W - 760, 360, 980, { rotate: 4, z: 2, edge: EDGE.pink, image: home });
     const copyLeft = 250;
     const copyRight = back.getBoundingClientRect().left - 120;
     const brand = add(`<div class="brand" style="left:${copyLeft}px;top:220px;font-size:86px"><img src="icon.png" onerror="this.remove()">${appName}</div>`);
