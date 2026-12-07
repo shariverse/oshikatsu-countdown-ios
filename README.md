@@ -82,4 +82,9 @@
 
 ## License
 
-[MIT License](LICENSE)
+© 2024 Takumi Muraishi. All rights reserved. 詳しくは [LICENSE](LICENSE) を見てください。
+
+- リポジトリは開発の経過を読めるように public にしていますが、オープンソースではありません。ソースコード・絵（アイコン・ステッカー・テーマ）・App Store の掲載情報の複製、改変、再配布、ストアへの提出は、書面での許可がない限りできません（GitHub の利用規約が認める閲覧と fork は除きます）
+- 「推し活カウントダウン」「Oshi Countdown」「OshiCon」の名前とアイコンを、ほかのアプリに使うこともできません
+- 書体（Kaisei Decol・Outfit。SIL Open Font License 1.1）と App Store 用スクリーンショットの見本の写真（Pexels License・Pixabay Content License）は第三者の素材で、それぞれのライセンスのままです（`Shared/Resources/Fonts/`、[見本の推しの写真](docs/app-store/sample-oshi-photos.md)）
+- 2026 年 12 月 8 日にこの表示を入れる前の版は MIT License でした。その許諾は当時の版には引き続き及びますが、この表示を入れた後に加えた内容・変えた内容には及びません
