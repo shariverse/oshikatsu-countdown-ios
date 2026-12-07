@@ -206,6 +206,13 @@ final class OshiConUITests: XCTestCase {
             app.swipeUp()
         }
         XCTAssertTrue(version.waitForExistence(timeout: 2))
+        // 「このアプリについて」の下の著作権表示（表示は訳さない）
+        let copyright = app.staticTexts["settings.copyright"]
+        if !copyright.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(copyright.waitForExistence(timeout: 2))
+        XCTAssertTrue(copyright.label.contains("© 2024 Takumi Muraishi"))
 
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "オープンソースライセンス")).firstMatch.tap()
         XCTAssertTrue(app.navigationBars["オープンソースライセンス"].waitForExistence(timeout: 2))
