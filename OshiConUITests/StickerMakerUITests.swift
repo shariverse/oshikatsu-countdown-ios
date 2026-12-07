@@ -59,6 +59,7 @@ final class StickerMakerUITests: AppearanceUITestCase {
     @MainActor
     func testMakeFromTwoSubjectsAndPlace() throws {
         let app = launch()
+        let top = safeAreaTop(in: app)
         openMaker(in: app)
         waitForStep("切り抜く", in: app)
 
@@ -100,6 +101,7 @@ final class StickerMakerUITests: AppearanceUITestCase {
 
         // 置く画面に、作ったステッカーを足した状態で開く（影は OFF のまま）
         XCTAssertTrue(app.buttons["stickerPlacement.done"].waitForExistence(timeout: 10))
+        assertStickerPlacementControls(below: top, in: app)
         let count = app.staticTexts["stickerPlacement.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 5))
         XCTAssertTrue(count.label.hasPrefix("置いたステッカー 1 枚"), count.label)

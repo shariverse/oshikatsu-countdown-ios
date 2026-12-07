@@ -249,6 +249,32 @@ class AppearanceUITestCase: XCTestCase {
         }
     }
 
+    /// 安全領域の上の端（画面の座標）。着せ替えの画面のナビゲーションバーの上の端で測る（置く画面などの全画面を開く前に読む）。
+    @MainActor
+    func safeAreaTop(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> CGFloat {
+        let bar = app.navigationBars["着せ替え"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), file: file, line: line)
+        return bar.frame.minY
+    }
+
+    /// ステッカーを置く画面の上のバー（キャンセル・行き先・完了）と棚が、安全領域の上の端 `top` より下にあり、押せることを確かめる（#400）。
+    @MainActor
+    func assertStickerPlacementControls(
+        below top: CGFloat,
+        in app: XCUIApplication,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let shelf = app.buttons.matching(identifier: "stickerPlacement.shelfItem").firstMatch
+        let controls = ["stickerPlacement.cancel", "stickerPlacement.target", "stickerPlacement.done"].map { app.buttons[$0] } + [shelf]
+        for control in controls {
+            XCTAssertTrue(control.waitForExistence(timeout: 5), control.identifier, file: file, line: line)
+            let message = "\(control.identifier): \(control.frame)、安全領域の上の端: \(top)"
+            XCTAssertGreaterThanOrEqual(control.frame.minY, top - 0.5, message, file: file, line: line)
+            XCTAssertTrue(control.isHittable, control.identifier, file: file, line: line)
+        }
+    }
+
     /// 見本が画面の中にあり、`control`（いま動かしている設定）と重なっていないことを確かめる。
     @MainActor
     func assertPreviewVisible(
