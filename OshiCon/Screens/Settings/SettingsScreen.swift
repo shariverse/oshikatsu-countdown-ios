@@ -6,7 +6,7 @@
 import SwiftData
 import SwiftUI
 
-/// 設定。Plus と着せ替え（入口を出すときだけ）、終わった予定の表示、通知、データの保存先の説明、バージョンとオープンソースライセンス。
+/// 設定。Plus と着せ替え（入口を出すときだけ）、終わった予定の表示、通知、データの保存先の説明、バージョンとオープンソースライセンスと著作権表示。
 struct SettingsScreen: View {
     @AppStorage(AppStorageKey.showsPastEvents) private var showsPastEvents = false
     @Environment(\.appTheme) private var theme
@@ -43,7 +43,7 @@ struct SettingsScreen: View {
                 .accessibilityElement(children: .combine)
             }
             .themeRowBackground()
-            Section("このアプリについて") {
+            Section {
                 LabeledContent("バージョン", value: AppVersion.displayText())
                 NavigationLink {
                     OpenSourceLicenseListScreen()
@@ -55,6 +55,10 @@ struct SettingsScreen: View {
                             .foregroundStyle(theme.palette.onSurfaceVariant.color)
                     }
                 }
+            } header: {
+                Text("このアプリについて")
+            } footer: {
+                CopyrightNotice()
             }
             .themeRowBackground()
         }
@@ -64,6 +68,23 @@ struct SettingsScreen: View {
         .task {
             showsPlusEntry = PlusEntryPolicy.showsEntry(in: await distributionDetector())
         }
+    }
+}
+
+/// 「このアプリについて」の下の著作権表示。表示（`AppCopyright.notice`）は訳さず、説明文だけを訳す。
+private struct CopyrightNotice: View {
+    @Environment(\.appTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: AppCopyright.notice)
+            Text("このアプリのプログラム・絵・文章は、著作権で保護されています。許可なく複製・改変・再配布することはできません。")
+        }
+        .font(theme.typography.text(.footnote))
+        .foregroundStyle(theme.palette.onSurfaceVariant.color)
+        .padding(.top, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("settings.copyright")
     }
 }
 
