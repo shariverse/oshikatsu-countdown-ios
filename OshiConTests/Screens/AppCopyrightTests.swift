@@ -20,7 +20,7 @@ struct AppCopyrightTests {
 
     @Test("表示は © と年と名義だけで、訳さない")
     func notice() {
-        #expect(AppCopyright.notice == "© 2024 Takumi Muraishi")
+        #expect(AppCopyright.notice == "© 2026 Takumi Muraishi")
     }
 
     @Test("LICENSE の 1 行目と同じ年と名義")
