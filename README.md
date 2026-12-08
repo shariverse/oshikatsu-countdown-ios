@@ -82,7 +82,7 @@
 
 ## License
 
-© 2024 Takumi Muraishi. All rights reserved. 詳しくは [LICENSE](LICENSE) を見てください。
+© 2026 Takumi Muraishi. All rights reserved. 詳しくは [LICENSE](LICENSE) を見てください。
 
 - リポジトリは開発の経過を読めるように public にしていますが、オープンソースではありません。ソースコード・絵（アイコン・ステッカー・テーマ）・App Store の掲載情報の複製、改変、再配布、ストアへの提出は、書面での許可がない限りできません（GitHub の利用規約が認める閲覧と fork は除きます）
 - 「推し活カウントダウン」「Oshi Countdown」「OshiCon」の名前とアイコンを、ほかのアプリに使うこともできません
