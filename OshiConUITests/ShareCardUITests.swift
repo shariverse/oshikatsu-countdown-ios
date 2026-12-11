@@ -39,7 +39,8 @@ final class ShareCardUITests: XCTestCase {
         let done = app.buttons["photoCrop.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
-        XCTAssertTrue(app.buttons["写真を外す"].waitForExistence(timeout: 5))
+        // 写真が入ると、入口が「写真を編集」（メニュー）になる
+        XCTAssertTrue(app.buttons["写真を編集"].waitForExistence(timeout: 5))
         app.navigationBars["推しを登録"].buttons["保存"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "ミナト")).firstMatch.waitForExistence(timeout: 5))
         app.selectTab("ホーム")

@@ -12713,7 +12713,7 @@
       }
     },
     "位置を調整" : {
-      "comment" : "推しの登録・編集で、今の写真から写真の調整画面を開き直すボタン",
+      "comment" : "推しの登録・編集の「写真を編集」のメニューで、今の写真から写真の調整画面を開き直す項目",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -27175,6 +27175,40 @@
         "it" : { "stringUnit" : { "state" : "translated", "value" : "Trasparenza %@" } },
         "th" : { "stringUnit" : { "state" : "translated", "value" : "ความโปร่งใส %@" } },
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Transparansi %@" } }
+      }
+    },
+    "写真を編集" : {
+      "comment" : "推しの登録・編集で、写真があるときの写真の操作の入口のボタン。押すと「写真を変える」「位置を調整」「写真を外す」のメニューを開く",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Photo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "写真を編集" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "編輯照片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사진 편집" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Modifier la photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto bearbeiten" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Editar foto" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Editar foto" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Modifica foto" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "แก้ไขรูป" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Edit Foto" } }
+      }
+    },
+    "写真を元に戻す" : {
+      "comment" : "推しの登録・編集で、「写真を外す」のあと、保存する前に外す前の写真に戻すボタン",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Photo" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "写真を元に戻す" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复照片" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "復原照片" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사진 되돌리기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Restaurer la photo" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Foto wiederherstellen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar foto" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar foto" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ripristina foto" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "คืนรูปเดิม" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Kembalikan Foto" } }
       }
     }
   },
