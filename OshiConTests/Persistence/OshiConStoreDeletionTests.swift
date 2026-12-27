@@ -277,4 +277,61 @@ struct OshiConStoreDeletionTests {
         #expect(try store.labels() == [lumina])
         #expect(try store.events().count == 4)
     }
+
+    // MARK: - 失敗した直後の読み込み
+
+    // iOS 18・26 の SwiftData は、削除の保存に失敗して取り消した直後の最初の読み込みで、消そうとしたモデルを返さない（2 回目からは返す）。
+    // `OshiConStore.performChanges(_:)` が取り消した後に読み直すので抜けない。上の iOS 27 で止まる不具合のテストも、取り消した後の読み直しを
+    // 外すと iOS 26 で落ちるが、それは最後に確かめる読み込みがたまたま直後に当たるため。iOS 18・26 で起きることは、ここで名前にして確かめる。
+    // どれも、失敗の直後に間で読まずに確かめる。
+
+    /// 画面では、予定の詳細（`@Query(filter:)` で予定を引く）が、消せなかったのに前の画面に戻っていた（#426）。
+    @Test("予定の削除の保存に失敗した直後でも、その予定を引ける")
+    func eventFoundRightAfterDeleteFailure() throws {
+        _ = try seed(.file(url))
+        let restore = try makeStoreFilesReadOnly()
+        defer {
+            restore()
+        }
+        let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        #expect(throws: (any Error).self) {
+            try store.deleteEvent(id: minatoLive.id)
+        }
+        #expect(try store.event(id: minatoLive.id)?.id == minatoLive.id)
+    }
+
+    /// 引けないと「見つからない」として nil を返し、投げない。そうなると呼び出し側（`OshiEditing.delete(oshiID:)`）が、
+    /// 残っている推しの背景の写真とステッカーの置き方を消してしまう（画面の操作では、間に一覧の読み込みが入るので起きなかった）。
+    @Test("推しの削除の保存に失敗した直後に、もう一度消しても投げる（消せたことにしない）")
+    func oshiDeleteRetryThrowsRightAfterFailure() throws {
+        _ = try seed(.file(url))
+        let restore = try makeStoreFilesReadOnly()
+        defer {
+            restore()
+        }
+        let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        #expect(throws: (any Error).self) {
+            try store.deleteOshi(id: minato.id)
+        }
+        #expect(throws: (any Error).self) {
+            try store.deleteOshi(id: minato.id)
+        }
+    }
+
+    @Test("ラベルの削除の保存に失敗した直後に、もう一度消しても投げる（消せたことにしない）")
+    func labelDeleteRetryThrowsRightAfterFailure() throws {
+        _ = try seed(.file(url))
+        let lumina = try addLumina(to: [minato])
+        let restore = try makeStoreFilesReadOnly()
+        defer {
+            restore()
+        }
+        let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        #expect(throws: (any Error).self) {
+            try store.deleteLabel(id: lumina.id)
+        }
+        #expect(throws: (any Error).self) {
+            try store.deleteLabel(id: lumina.id)
+        }
+    }
 }
