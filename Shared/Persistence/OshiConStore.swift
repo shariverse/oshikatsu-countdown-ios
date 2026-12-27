@@ -368,7 +368,27 @@ final class OshiConStore {
             try context.save()
         } catch {
             context.rollback()
+            loadRelationships()
             throw error
+        }
+    }
+
+    /// 取り消した後に、推し・予定・ラベルの結び付きを読み直しておく。
+    ///
+    /// 取り消すと結び付きは「まだ読んでいない」状態に戻る。iOS 27 の SwiftData は、その結び付きに触れる次の変更も保存に失敗すると
+    /// （推しの削除の後にラベルの削除など）、2 回目の `rollback()` で未読の値を配列として扱って止まる
+    /// （`Could not cast value of type 'DefaultStoreSnapshotValueFuture' to 'Array<…>'`）。読んでおけば止まらない。
+    /// 読めなくても、元の失敗を伝えるほうを優先して投げない。
+    private func loadRelationships() {
+        do {
+            for oshi in try context.fetch(FetchDescriptor<StoredOshi>()) {
+                _ = (oshi.labels.count, oshi.events.count)
+            }
+            for label in try context.fetch(FetchDescriptor<StoredOshiLabel>()) {
+                _ = label.oshis.count
+            }
+        } catch {
+            Self.logger.error("取り消した後に結び付きを読み直せなかった: \(error.localizedDescription)")
         }
     }
 }

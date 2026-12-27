@@ -248,4 +248,33 @@ struct OshiConStoreDeletionTests {
         #expect(try reopened.labels() == [lumina])
         #expect(Set(try reopened.events().map(\.id)) == [minatoLive.id, minatoBirthday.id, haruLive.id, noOshiEvent.id])
     }
+
+    /// iOS 27 の SwiftData は、取り消した後に読み直していない結び付きに触れる変更がまた失敗すると、2 回目の取り消しで止まる
+    /// （`OshiConStore.performChanges(_:)` が取り消した後に読み直して防ぐ）。間で読まずに続けて失敗させる。
+    @Test("ラベルと、それを付けた推しの削除に、読み直さずに続けて失敗しても止まらず、元のまま")
+    func consecutiveDeleteFailures() throws {
+        _ = try seed(.file(url))
+        let lumina = try addLumina(to: [minato, haru])
+        let restore = try makeStoreFilesReadOnly()
+        defer {
+            restore()
+        }
+        let store = OshiConStore(context: ModelContext(try OshiConStore.makeContainer(.file(url))))
+        for _ in 0..<2 {
+            #expect(throws: (any Error).self) {
+                try store.deleteLabel(id: lumina.id)
+            }
+            #expect(throws: (any Error).self) {
+                try store.deleteOshi(id: minato.id)
+            }
+            #expect(throws: (any Error).self) {
+                try store.deleteOshi(id: haru.id)
+            }
+        }
+        #expect(!store.context.hasChanges)
+        #expect(try store.oshis().map(\.id) == [minato.id, haru.id])
+        #expect(try store.oshis().map(\.labelIDs) == [[lumina.id], [lumina.id]])
+        #expect(try store.labels() == [lumina])
+        #expect(try store.events().count == 4)
+    }
 }
