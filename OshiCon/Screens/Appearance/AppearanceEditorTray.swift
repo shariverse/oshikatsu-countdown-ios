@@ -7,6 +7,8 @@ import SwiftUI
 
 /// 着せ替えの画面の設定のトレー。見本の下（上の角を丸める）か、見本の右（角の丸い板。`AppearancePreviewLayout`）に置く。
 ///
+/// 見本の下に置くときは、上の端のつまみ（`AppearanceTrayHandle`）を引き上げるか押すと広がり、下げるか押すと戻る（タブの上でも引ける）。
+///
 /// 上から、推しの帯（見本の右に置くときだけ。縦向きの iPhone では見本の上に置く）、タブ（`AppearanceEditorTab`）、
 /// タブの下の札（効く画面と、推しごとか全員共通か。`AppearanceEditorEffects`）を並べ、その下に選んだタブの設定をスクロールで出す。
 /// いちばん下に Plus の案内を添える。見本はトレーの外にあるので、どの設定を変えているときも見える。
@@ -25,6 +27,8 @@ struct AppearanceEditorTray: View {
     @Binding var tab: AppearanceEditorTab
     /// 背景の写真を読んでいる・取り込んでいる間は true（推しの帯を替えさせない）。
     @Binding var isImportingPhoto: Bool
+    /// トレーを引き上げて広げているか（見本の下に置くときだけ使う）。
+    @Binding var isExpanded: Bool
     /// 「ステッカー」のタブで、置く画面を開く（棚のステッカーを押したときはそのステッカー、「置き方を変える」は nil）。
     var onPlaceSticker: (ShelfSticker?) -> Void = { _ in }
     /// 「ステッカー」のタブの「作る」を押したとき。
@@ -34,6 +38,7 @@ struct AppearanceEditorTray: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.isPlusUnlocked) private var isPlusUnlocked
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 見本の下に置くときの、上の角の丸み（pt）。
     private static let cornerRadius: CGFloat = 24
@@ -49,9 +54,12 @@ struct AppearanceEditorTray: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if arrangement == .pinnedTop {
+                AppearanceTrayHandle(isExpanded: isExpanded, onChange: setExpanded)
+            }
             header
                 .padding(.horizontal, 16)
-                .padding(.top, showsOshiBand ? 16 : 10)
+                .padding(.top, headerTopPadding)
                 .padding(.bottom, 6)
                 .frame(maxWidth: Self.maximumContentWidth)
             ScrollView {
@@ -99,6 +107,25 @@ struct AppearanceEditorTray: View {
         }
     }
 
+    // MARK: - 引き上げ
+
+    /// 見本の下に置くときは、つまみが余白を兼ねる。
+    private var headerTopPadding: CGFloat {
+        guard arrangement == .sideBySide else {
+            return 0
+        }
+        return showsOshiBand ? 16 : 10
+    }
+
+    private func setExpanded(_ expanded: Bool) {
+        guard expanded != isExpanded else {
+            return
+        }
+        withAnimation(reduceMotion ? nil : .snappy) {
+            isExpanded = expanded
+        }
+    }
+
     // MARK: - 上の部分（推しの帯・タブ・札）
 
     private var header: some View {
@@ -114,6 +141,11 @@ struct AppearanceEditorTray: View {
                 }
             }
             tabs
+                // つまみだけでは細いので、タブの上でも引き上げ・引き下げできるようにする（押すとタブを替える）
+                .highPriorityGesture(
+                    AppearanceTrayHandle.dragGesture(onChange: setExpanded),
+                    including: arrangement == .pinnedTop ? .all : .subviews
+                )
             AppearanceEditorEffects(tab: tab, editingOshiName: editingOshiName)
         }
     }
@@ -277,7 +309,8 @@ struct AppearanceEditorTray: View {
         showsOshiBand: false,
         editingOshiID: $oshiID,
         tab: $tab,
-        isImportingPhoto: .constant(false)
+        isImportingPhoto: .constant(false),
+        isExpanded: .constant(false)
     )
     .frame(height: 360)
     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -296,7 +329,8 @@ struct AppearanceEditorTray: View {
         showsOshiBand: true,
         editingOshiID: $oshiID,
         tab: $tab,
-        isImportingPhoto: .constant(false)
+        isImportingPhoto: .constant(false),
+        isExpanded: .constant(false)
     )
     .frame(width: 520, height: 640)
     .environment(\.isPlusUnlocked, true)

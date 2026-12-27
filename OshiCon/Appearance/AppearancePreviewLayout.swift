@@ -9,8 +9,9 @@ import CoreGraphics
 ///
 /// 見本はスクロールする設定の外に置き、どの設定を変えているときも見えるようにする。見本の下に、見本の切り替えと「全画面」のボタンの行を置く。
 /// - 幅の狭い画面（縦向きの iPhone・iPad の狭い分割）: 見本を上のまん中に大きく置き、その下に設定のトレーを置く（`.pinnedTop`）。
-///   見本の高さは中身の高さの 54%（縦向きの iPhone で画面の高さの 45% 前後）。トレーには 200pt より多く残す。
-///   アクセシビリティの大きな文字では 30% までにし、行が高くなった設定に場所を譲る
+///   見本の高さは中身の高さの 42%（縦向きの iPhone で画面の高さの 35% 前後）。トレーには 240pt より多く残す。
+///   トレーのつまみを引き上げている間（`isTrayExpanded`）は 26% までに小さくし、設定を広げる（見本は隠さない）。
+///   アクセシビリティの大きな文字では 30%（引き上げている間は 22%）までにし、行が高くなった設定に場所を譲る
 /// - 幅の広い画面（iPad・横向きの iPhone）: 見本を左、設定を右に並べる（`.sideBySide`）。見本は列の高さに収め、幅は 280pt・画面の幅の 40% まで
 ///
 /// 画面の大きさは、ナビゲーションバーを除いた中身の大きさ（`GeometryReader` の大きさ）。着せ替えの画面ではタブバーを隠す。
@@ -33,12 +34,16 @@ nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
     static let controlsHeight: CGFloat = 44
     /// アクセシビリティの大きな文字のときの `controlsHeight`（行の文字は `accessibility1` まで大きくする）。
     static let accessibilityControlsHeight: CGFloat = 60
-    /// 上に置く見本の高さが、中身の高さに占める割合。縦向きの iPhone で、画面の高さ（バーを含む）の 45% 前後になる。
-    static let pinnedPreviewFraction: CGFloat = 0.54
+    /// 上に置く見本の高さが、中身の高さに占める割合。縦向きの iPhone で、画面の高さ（バーを含む）の 35% 前後になる。
+    static let pinnedPreviewFraction: CGFloat = 0.42
+    /// 設定のトレーを引き上げている間の `pinnedPreviewFraction`。
+    static let expandedPinnedPreviewFraction: CGFloat = 0.26
     /// アクセシビリティの大きな文字のときの `pinnedPreviewFraction`。設定の行が高くなるので、見本を小さくして設定に場所を譲る。
     static let accessibilityPinnedPreviewFraction: CGFloat = 0.3
+    /// 設定のトレーを引き上げている間の `accessibilityPinnedPreviewFraction`。
+    static let expandedAccessibilityPreviewFraction: CGFloat = 0.22
     /// 上に置くとき、設定のトレーに残す高さの下限（pt）。いちばん小さい iPhone でも、タブと設定の 2〜3 行が見える。
-    static let minimumTrayHeight: CGFloat = 200
+    static let minimumTrayHeight: CGFloat = 240
     /// 上に置くときの見本の高さの上限（pt）。iPad の狭い分割などで縦に長いときに大きくしすぎない。
     static let maximumPinnedPreviewHeight: CGFloat = 480
     /// 左に並べるときの見本の幅の上限（pt）。
@@ -68,7 +73,8 @@ nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
 
     /// 中身の大きさ `containerSize` と、アクセシビリティの大きな文字か `isAccessibilitySize` から決める。
     /// `reservedTopHeight` は、上に置くとき見本の上に空ける高さ（推しの帯。pt）。並べ方は `containerSize` で決め、左右に並べるときは使わない。
-    init(containerSize: CGSize, isAccessibilitySize: Bool, reservedTopHeight: CGFloat = 0) {
+    /// `isTrayExpanded` は、上に置くとき設定のトレーを引き上げているか（見本を小さくする）。左右に並べるときは使わない。
+    init(containerSize: CGSize, isAccessibilitySize: Bool, reservedTopHeight: CGFloat = 0, isTrayExpanded: Bool = false) {
         let width = Self.sanitized(containerSize.width)
         let fullHeight = Self.sanitized(containerSize.height)
         let aspectRatio = AppearancePreview.canvasSize.width / AppearancePreview.canvasSize.height
@@ -87,7 +93,7 @@ nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
             stageWidth = max(min(controlsColumn, width * Self.maximumSideColumnFraction), previewColumn)
         } else {
             arrangement = .pinnedTop
-            let fraction = isAccessibilitySize ? Self.accessibilityPinnedPreviewFraction : Self.pinnedPreviewFraction
+            let fraction = Self.pinnedFraction(isAccessibilitySize: isAccessibilitySize, isTrayExpanded: isTrayExpanded)
             // トレーに `minimumTrayHeight` を残せる高さまで。細い窓では、見本が左右の余白の内側に収まる高さまで
             let widthLimit = max(width - Self.horizontalPadding * 2, 0) / aspectRatio
             let fittingHeight = min(height * fraction, height - chrome - Self.minimumTrayHeight, widthLimit)
@@ -121,6 +127,14 @@ nonisolated struct AppearancePreviewLayout: Equatable, Sendable {
     /// 見本と切り替えの行を合わせた高さ（余白を含む。pt）。`.pinnedTop` では、この下が設定のトレーになる。
     var stageHeight: CGFloat {
         previewSize.height + Self.controlsSpacing + controlsHeight + Self.verticalPadding * 2
+    }
+
+    /// 上に置く見本の高さが、中身の高さに占める割合。
+    private static func pinnedFraction(isAccessibilitySize: Bool, isTrayExpanded: Bool) -> CGFloat {
+        if isAccessibilitySize {
+            return isTrayExpanded ? expandedAccessibilityPreviewFraction : accessibilityPinnedPreviewFraction
+        }
+        return isTrayExpanded ? expandedPinnedPreviewFraction : pinnedPreviewFraction
     }
 
     /// 測れていない（0・負・無限・NaN）大きさは 0 として扱う。

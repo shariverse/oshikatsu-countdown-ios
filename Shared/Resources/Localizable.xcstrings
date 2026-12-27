@@ -23505,6 +23505,40 @@
         "id" : { "stringUnit" : { "state" : "translated", "value" : "Ada tampilan umum" } }
       }
     },
+    "設定を広げる" : {
+      "comment" : "着せ替えの画面の設定のトレーのつまみの読み上げの名前。押すと見本を小さくして設定の場所を広げる",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expand settings" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定を広げる" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "展开设置" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "展開設定" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정 넓히기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Agrandir les réglages" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Einstellungen vergrößern" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ampliar los ajustes" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Expandir os ajustes" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Espandi le impostazioni" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ขยายการตั้งค่า" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Perluas pengaturan" } }
+      }
+    },
+    "見本を大きくする" : {
+      "comment" : "着せ替えの画面の設定のトレーのつまみの読み上げの名前（広げているとき）。押すと設定を元の高さに戻して見本を大きくする",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enlarge preview" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "見本を大きくする" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "放大预览" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "放大預覽" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "미리보기 크게 보기" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Agrandir l'aperçu" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vorschau vergrößern" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ampliar la vista previa" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Ampliar a prévia" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ingrandisci l'anteprima" } },
+        "th" : { "stringUnit" : { "state" : "translated", "value" : "ขยายตัวอย่าง" } },
+        "id" : { "stringUnit" : { "state" : "translated", "value" : "Perbesar pratinjau" } }
+      }
+    },
     "効く画面" : {
       "comment" : "着せ替えの画面のタブの下の札の読み上げの名前。そのタブの設定が効く画面（ホーム・予定の詳細・シェア・ホーム画面）",
       "localizations" : {

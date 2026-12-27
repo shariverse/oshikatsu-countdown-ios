@@ -18,7 +18,8 @@ import SwiftUI
 /// - ステッカー: 「ステッカー」のタブの棚・「置き方を変える」と、見本の中のステッカーを押したときに、置く画面（`StickerPlacementScreen`）を全画面で開く。
 ///   行き先は、映している見本の画面（予定の詳細ならその画面、ほかはホーム）× 推しの帯で選んだ推し（「すべて」なら共通）。「作る」で作る画面を開く
 /// - 見本はスクロールする設定の外に置き、どの設定を変えているときも見えるようにする。幅の狭い画面では見本を上、トレーを下に置き、
-///   幅の広い画面では見本を左、トレーを右に並べる（`AppearancePreviewLayout`）
+///   幅の広い画面では見本を左、トレーを右に並べる（`AppearancePreviewLayout`）。
+///   見本の下のトレーは、つまみを引き上げると広がり、そのぶん見本を小さくする（`isTrayExpanded`）
 /// - Plus でない人も写真と設定を保存でき（`AppearanceStore`）、バーの「Plus で使う」から課金画面（`\.openPlusPaywall`）を開ける。
 ///   見本には「試着中」の札を添える。Plus の人には使えていることを示す
 ///
@@ -40,6 +41,8 @@ struct AppearanceSettingsScreen: View {
     @State private var editingOshiID: Oshi.ID?
     /// 設定のトレーで選んでいるタブ。
     @State private var editorTab = AppearanceEditorTab.background
+    /// 見本の下のトレーを引き上げて、設定を広げているか（左右に並べるときは使わない）。
+    @State private var isTrayExpanded = false
     /// 背景の写真を読んでいる・取り込んでいる間は true。推しの帯を替えさせない（取り込む先の推しを変えない）。
     @State private var isImportingPhoto = false
     /// 見本の上に置く推しの帯の高さ（pt。余白を含む）。見本の大きさを決めるときに空ける。
@@ -76,7 +79,8 @@ struct AppearanceSettingsScreen: View {
             let layout = AppearancePreviewLayout(
                 containerSize: proxy.size,
                 isAccessibilitySize: isAccessibilitySize,
-                reservedTopHeight: showsBandOnTop ? topBandHeight : 0
+                reservedTopHeight: showsBandOnTop ? topBandHeight : 0,
+                isTrayExpanded: isTrayExpanded
             )
             // 回転などで並べ方が変わっても、見本とトレーを作り直さない（スクロールの位置と読んだ写真を保つ）よう、並べ方だけを替える
             let stack = layout.arrangement == .sideBySide
@@ -117,6 +121,7 @@ struct AppearanceSettingsScreen: View {
                     editingOshiID: editingOshiBinding(validated: editingOshiID),
                     tab: $editorTab,
                     isImportingPhoto: $isImportingPhoto,
+                    isExpanded: $isTrayExpanded,
                     onPlaceSticker: { sticker in
                         placeSticker(sticker, oshiID: editingOshiID)
                     },
