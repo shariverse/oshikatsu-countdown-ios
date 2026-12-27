@@ -43,12 +43,12 @@ struct AppearancePreviewLayoutTests {
         #expect(abs(layout.previewSize.width / layout.previewSize.height - canvas.width / canvas.height) < 0.0001)
     }
 
-    @Test("縦向きの iPhone では見本を上に大きく置き、いちばん小さい iPhone でも設定のトレーに 200pt を残す", arguments: portraitPhones)
+    @Test("縦向きの iPhone では見本を上に大きく置き、いちばん小さい iPhone でも設定のトレーに 240pt を残す", arguments: portraitPhones)
     func portraitPhonePlacesPreviewOnTop(size: CGSize) {
         let layout = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
         #expect(layout.arrangement == .pinnedTop)
-        // 見本は中身の高さの半分より大きい
-        #expect(layout.previewSize.height > size.height / 2)
+        // 見本は中身の高さの 4 割前後で、トレーに見本より多く残す
+        #expect(layout.previewSize.height > size.height * 0.4)
         #expect(layout.previewSize.height <= size.height * AppearancePreviewLayout.pinnedPreviewFraction + 0.0001)
         #expect(size.height - layout.stageHeight >= AppearancePreviewLayout.minimumTrayHeight - 0.0001)
         // 見本はまん中に置き、左右に余白が残る
@@ -58,10 +58,10 @@ struct AppearancePreviewLayoutTests {
         expectAspectRatio(layout)
     }
 
-    @Test("縦向きの iPhone の見本の高さは、画面の高さの 45% 前後", arguments: zip(portraitPhones, portraitScreenHeights))
-    func portraitPhonePreviewIsAboutHalfOfScreen(size: CGSize, screenHeight: CGFloat) {
+    @Test("縦向きの iPhone の見本の高さは、画面の高さの 35% 前後", arguments: zip(portraitPhones, portraitScreenHeights))
+    func portraitPhonePreviewIsAboutThirdOfScreen(size: CGSize, screenHeight: CGFloat) {
         let layout = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
-        #expect((0.43...0.5).contains(layout.previewSize.height / screenHeight))
+        #expect((0.33...0.4).contains(layout.previewSize.height / screenHeight))
     }
 
     @Test("アクセシビリティの大きな文字では、上の見本を小さくし、設定のトレーに半分より多く残す", arguments: portraitPhones)
@@ -94,7 +94,7 @@ struct AppearancePreviewLayoutTests {
         expectAspectRatio(layout)
     }
 
-    @Test("縦向きの iPhone で見本の上に推しの帯を置くと、その高さを除いて見本を小さくし、設定のトレーに 200pt を残す", arguments: portraitPhones)
+    @Test("縦向きの iPhone で見本の上に推しの帯を置くと、その高さを除いて見本を小さくし、設定のトレーに 240pt を残す", arguments: portraitPhones)
     func portraitPhoneReservesOshiBand(size: CGSize) {
         let band: CGFloat = 52
         let plain = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
@@ -104,6 +104,31 @@ struct AppearancePreviewLayoutTests {
         #expect(size.height - band - layout.stageHeight >= AppearancePreviewLayout.minimumTrayHeight - 0.0001)
         #expect(layout.stageWidth == plain.stageWidth)
         expectAspectRatio(layout)
+    }
+
+    @Test("設定のトレーを引き上げると、見本を小さくして（隠さない）トレーを広げる", arguments: portraitPhones, [false, true])
+    func expandedTrayShrinksPinnedPreview(size: CGSize, isAccessibilitySize: Bool) {
+        let band: CGFloat = 52
+        let regular = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: isAccessibilitySize, reservedTopHeight: band)
+        let expanded = AppearancePreviewLayout(
+            containerSize: size,
+            isAccessibilitySize: isAccessibilitySize,
+            reservedTopHeight: band,
+            isTrayExpanded: true
+        )
+        #expect(expanded.arrangement == .pinnedTop)
+        #expect(expanded.previewSize.height < regular.previewSize.height)
+        #expect(expanded.previewSize.height >= AppearancePreviewLayout.minimumPreviewHeight)
+        // トレーに、推しの帯を除いた高さの半分より多く残す
+        #expect(size.height - band - expanded.stageHeight > (size.height - band) / 2)
+        #expect(expanded.controlsHeight == regular.controlsHeight)
+        expectAspectRatio(expanded)
+    }
+
+    @Test("見本を左に並べるときは、トレーの引き上げを使わない", arguments: wideScreens)
+    func sideBySideIgnoresExpandedTray(size: CGSize) {
+        let plain = AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false)
+        #expect(AppearancePreviewLayout(containerSize: size, isAccessibilitySize: false, isTrayExpanded: true) == plain)
     }
 
     @Test("見本を左に並べるときは、推しの帯を設定の列に置くので、空ける高さを使わない", arguments: wideScreens)
@@ -186,10 +211,10 @@ struct AppearancePreviewLayoutTests {
         #expect(layout.shareCardSide <= ShareCardSize.points)
     }
 
-    @Test("縦向きの iPhone 17 では、シェアのカードの見本を書き出す大きさのまま見せる")
-    func shareCardUsesFullSizeOnPhone() {
+    @Test("縦向きの iPhone 17 では、シェアのカードの見本を、ホームの見本と同じ高さで見せる")
+    func shareCardMatchesPreviewHeightOnPhone() {
         let layout = AppearancePreviewLayout(containerSize: CGSize(width: 402, height: 734), isAccessibilitySize: false)
-        #expect(layout.shareCardSide == ShareCardSize.points)
+        #expect(layout.shareCardSide == layout.previewSize.height)
     }
 
     @Test("幅の広いシェアのカードは、となりにのぞくときは右へ、映しているときはほかの見本を左へ、はみ出す幅だけよける")

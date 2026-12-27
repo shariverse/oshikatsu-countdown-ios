@@ -84,7 +84,7 @@ xcodebuild build -project OshiCon.xcodeproj -scheme OshiCon -destination 'platfo
 - Plus の着せ替え（背景の写真と推しの写真の飾り）は、規則・ストア・地の View が `OshiCon/Appearance/`、着せ替えの画面・見本（ホーム・予定の詳細・シェアのカード）・全画面の試着が `OshiCon/Screens/Appearance/`。
   着せ替えの画面は、推しの帯（どの推しの着せ替えを変えるか。「すべて」＝共通と推しごと。`AppearanceOshiBand`）、見本の舞台（見本の外側の横のスワイプと下の切り替えで見本を替える。「全画面」で全画面の試着を開く）と、
   設定のトレー（タブ「背景」「ステッカー」「飾り」「カード」「アイコン」と、タブの下の効く画面の札）に分ける（#323・#387・#394。デザインは 1.5.0 のキャンバスの B）。
-  見本はスクロールする設定の外に置き、縦向きの iPhone では推しの帯の下に大きく、iPad・横向きでは左に並べ、推しの帯は右の設定の列のいちばん上に置く（並べ方と大きさは `AppearancePreviewLayout`。#269）。開いている間はタブバーを隠す。
+  見本はスクロールする設定の外に置き、縦向きの iPhone では推しの帯の下に大きく、iPad・横向きでは左に並べ、推しの帯は右の設定の列のいちばん上に置く（並べ方と大きさは `AppearancePreviewLayout`。#269）。縦向きの iPhone では、トレーのつまみ（`AppearanceTrayHandle`）を引き上げると見本を小さくして設定を広げる。開いている間はタブバーを隠す。
   見本を押すと押した所を変えるタブを開き（地 → 背景、先頭のカード → カード、置いたステッカー → ステッカーと置く画面。`AppearancePreviewRegion`）、今のタブが変える所を点線で囲み、タブの設定が映らない見本には案内と「ホームで見る」を出す（`AppearancePreviewOverlay`）。
   タブを足すときは `AppearanceEditorTab` に case を足し（並びは「背景・ステッカー・飾り・カード・アイコン」）、推しごとか全員共通か・効く画面などの決まりを書き、`AppearanceEditorTray` の `content(of:)` に中身を足す。
   推しごとのタブには、推しの帯で選んでいる推し（`editingOshiID`）を渡す。選んでいるタブと推しは画面（`AppearanceSettingsScreen`）が持つ（「アイコン」のタブの間は、見本の舞台をアイコンの見本に替える）。

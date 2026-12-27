@@ -203,6 +203,41 @@ final class AppearanceUITests: AppearanceUITestCase {
         XCTAssertFalse((preview(in: app).value as? String ?? "").contains("試着中"))
     }
 
+    /// トレーのつまみを引き上げると、見本を小さくして（見えたまま）設定を広げ、押すと元に戻る。タブの上でも引ける（タブは替わらない）。
+    @MainActor
+    func testTrayHandleExpandsSettings() throws {
+        let app = launchSettings(arguments: ["-plusUnlocked", "-seedSampleData"])
+        openAppearance(in: app)
+        waitForPreviewLabel("ホームの見本", in: app)
+        let handle = app.buttons["appearance.trayHandle"]
+        let form = app.scrollViews["appearance.form"]
+        XCTAssertTrue(handle.waitForExistence(timeout: 5))
+        XCTAssertEqual(handle.label, "設定を広げる")
+        let regularHeight = form.frame.height
+
+        drag(handle, by: -120)
+        XCTAssertTrue(handle.wait(for: \.label, toEqual: "見本を大きくする", timeout: 5))
+        XCTAssertGreaterThan(form.frame.height, regularHeight + 40)
+        XCTAssertTrue(preview(in: app).isHittable)
+
+        handle.tap()
+        XCTAssertTrue(handle.wait(for: \.label, toEqual: "設定を広げる", timeout: 5))
+        XCTAssertEqual(form.frame.height, regularHeight, accuracy: 1)
+
+        drag(app.buttons["appearance.tab.card"], by: -120)
+        XCTAssertTrue(handle.wait(for: \.label, toEqual: "見本を大きくする", timeout: 5))
+        XCTAssertTrue(app.buttons["appearance.tab.background"].isSelected)
+        drag(handle, by: 120)
+        XCTAssertTrue(handle.wait(for: \.label, toEqual: "設定を広げる", timeout: 5))
+    }
+
+    /// `element` のまん中から、縦に `distance` だけ指を動かす（負なら上へ）。
+    @MainActor
+    private func drag(_ element: XCUIElement, by distance: CGFloat) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)))
+    }
+
     /// App Store 版でも、設定に「着せ替え」の行を出す。
     @MainActor
     func testAppearanceRowShownInAppStoreDistribution() throws {

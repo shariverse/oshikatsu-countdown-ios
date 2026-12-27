@@ -266,7 +266,8 @@ struct AppearanceTryOnTag: View {
 /// 見本にタブの設定が映らないときに、見本の上に出す案内（記号・見出し・理由と「ホームで見る」）。
 ///
 /// 見本を暗い幕で覆い、白い文字で出す（幕の濃さは、見本が真っ白でも文字が 4.5:1 以上になる濃さ）。
-/// 見本が小さいとき（大きな文字の設定など）は、理由を外し、それでも収まらなければ見出しも外して「ホームで見る」だけにする。
+/// 見本が小さいとき（大きな文字の設定・トレーを引き上げたときなど）は、理由を外し、それでも収まらなければ見出しも外して「ホームで見る」だけにする。
+/// 「ホームで見る」も幅に収まらなければ記号だけにし、名前は読み上げで伝える。
 private struct AppearanceUnsupportedNoticeView: View {
     let notice: AppearanceUnsupportedNotice
     let tab: AppearanceEditorTab
@@ -315,19 +316,32 @@ private struct AppearanceUnsupportedNoticeView: View {
                 .accessibilityIdentifier("appearance.preview.notice")
             }
             Button(action: onShowHome) {
-                Text("ホームで見る")
-                    .font(theme.typography.text(.footnote, weight: .bold))
-                    .lineLimit(1)
-                    .foregroundStyle(theme.palette.onBrand.color)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 38)
-                    .background(theme.palette.brand.color, in: Capsule())
-                    .contentShape(Capsule())
+                // 見本が細くて収まらないときは余白を詰め、それでも収まらなければ（トレーを引き上げたときなど）記号だけにする
+                ViewThatFits(in: .horizontal) {
+                    showHomeTitle
+                        .padding(.horizontal, 16)
+                    showHomeTitle
+                        .padding(.horizontal, 8)
+                    Image(systemName: AppearancePreview.Kind.home.systemImage)
+                        .padding(.horizontal, 14)
+                }
+                .font(theme.typography.text(.footnote, weight: .bold))
+                .foregroundStyle(theme.palette.onBrand.color)
+                .frame(minHeight: 38)
+                .background(theme.palette.brand.color, in: Capsule())
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .frame(minHeight: 44)
+            .accessibilityLabel("ホームで見る")
             .accessibilityIdentifier("appearance.preview.showHome")
         }
+    }
+
+    private var showHomeTitle: some View {
+        Text("ホームで見る")
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private var title: Text {
