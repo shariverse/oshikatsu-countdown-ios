@@ -79,6 +79,9 @@
   iOS 17 では「別の context で消して保存できてから、元の context でも同じモデルを消して保存する」と止まらない（ストアに無い行を消す保存は通る）。ただし iOS 18 からは、この形だと元の context の保存で `backing data could no longer be found` で止まるので、iOS 17 だけに使う（`OshiConStore.deleteAndSave`）（2026-12-01）
 - iOS 27.2 の SwiftData は、保存に失敗して `rollback()` した後、読み直していない多対多の関係（推しとラベル）に触れる変更がまた失敗すると、2 回目の `rollback()` で止まる（`Could not cast value of type 'DefaultStoreSnapshotValueFuture' to 'Array<…>'`）。1 回だけの失敗や、間で関係を読んだときは止まらない。
   消す前に関係を読むだけでは、操作の組み合わせによってまだ止まった。`OshiConStore.performChanges(_:)` で、取り消した直後に関係を読み直して防ぐ。CI は iOS 26 なので、iOS 27 の Simulator でも `OshiConStoreDeletionTests` を流す（2026-12-27）
+- iOS 27 で止まるのは、多対多の関係に反対の側から続けて触れて失敗したとき（推しの削除 → ラベルの削除、ラベルの削除 → 推しの削除）。同じ側の削除を続けて失敗したとき・1 対多（推しと予定）・付け外しだけ・名前の変更では止まらなかった（iOS 27.1 の Simulator）。
+  iOS 18.6・26.5 の SwiftData は別の不具合があり、削除の保存に失敗して `rollback()` した直後の最初の読み込みで、消そうとしたモデルを返さない（2 回目からは返す。27.1 では起きない）。予定の詳細（`@Query(filter:)`）が消せなかったのに閉じ、削除をやり直すと「見つからない」として投げずに戻っていた（#426）。
+  取り消した直後に読み直す（`performChanges(_:)`）と、どちらも起きない。CI の iOS 26 では後者を `OshiConStoreDeletionTests` で確かめる。画面で試すときは、見本を入れたファイルのストアを読み取り専用にして開く口を、コミットしない形で一時的に足すと再現できる（2026-12-27）
 - CI の Build は iOS 26 の Simulator でしか流れないので、iOS 17・18 でだけ起きる不具合に気づけない。1.2.0 から、iOS 17 では起動した直後に dyld が止めていた（#330）。Xcode 26.6 の SDK が `ActivityStyle` を `@available(iOS 16.1, *)` と宣言している（実際は iOS 18 から）ため、`#available(iOS 26.0, *)` の中で `.standard` を使っても強いリンクになる。ActivityKit を `-weak_framework` にして直した。新しい OS の API を使ったら、iOS 17.5 の Simulator（`xcodebuild -downloadPlatform iOS -buildVersion 17.5`）で起動を確かめ、`xcrun nm -m` で `(undefined) external`（weak でない）の記号に古い OS に無いものが無いかを見る（2026-11-26）
 - iOS 17・18 の iPad の縦向きでは、`NavigationSplitView` のサイドバーは右の列に重ねて出て（`UISplitViewController` の `oneOverSecondary`）、サイドバーの `List` で選んでも閉じない。
   閉じないまま右の列の行を押すと、最初のひと押しはサイドバーを閉じるだけになる（#339。iOS 26 の iPad は縦向きでも並べて出すか自分で閉じるので起きない）。
